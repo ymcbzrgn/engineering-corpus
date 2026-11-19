@@ -1,0 +1,54 @@
+name: A question the agents got wrong
+description: An agent answered a question wrongly, or a source it cites does not say what it claims.
+labels: [agent-wrong-answer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A vulnerability is not a wrong answer: use the private route in SECURITY.md.
+        Remove tokens, secrets and the names of private repos from anything you paste.
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: As you asked it.
+      placeholder: How do serious projects retry a failed HTTP request with exponential backoff, and which approach fits an app that runs as one process?
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: The agent
+      options:
+        - corpus-miner
+        - design-explorer
+        - precedent-reviewer
+        - prior-art-researcher
+        - provenance-guard
+        - test-scout
+        - usage-finder
+        - The tools alone, no agent
+    validations:
+      required: true
+  - type: textarea
+    id: receipt
+    attributes:
+      label: The receipt block
+      description: Paste the block that ends the agent's report, or the receipt line of the source that is wrong. If the report has no receipt block, say so.
+      placeholder: owner/repo@<commit> | path/to/file.py:10-40 | class P (MIT) | pattern only
+    validations:
+      required: false
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What was wrong
+      description: What the agent said, what is true, and how you know (a line of the cited file, a test you ran, the license text).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `corpus --version`.
+    validations:
+      required: true

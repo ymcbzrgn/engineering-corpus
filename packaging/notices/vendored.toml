@@ -1,0 +1,7 @@
+# Libraries that a crate carries as source, with the license file in a subfolder; cargo-about reads only a crate's top
+# level, so packaging/notices/generate.py appends these files, verbatim, to THIRD_PARTY_NOTICES.md. An entry for a crate
+# that is no longer linked stops the run.
+[[vendored]]
+crate = "onig_sys"
+library = "Oniguruma"
+path = "oniguruma/COPYING"

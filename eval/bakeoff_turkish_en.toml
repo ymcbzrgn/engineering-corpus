@@ -1,0 +1,62 @@
+# The ten Turkish gate queries of eval/bakeoff_gate.toml, translated into English the way an agent would before
+# searching (2026-11-04). Same ids and labels, so scoring both sets shows what translation alone is worth.
+
+[[queries]]
+id = "tr-hmac"
+stratum = "turkish-translated"
+query = "sign a value with HMAC and verify the signature"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/signer.py"]
+
+[[queries]]
+id = "tr-backoff"
+stratum = "turkish-translated"
+query = "retry a failed request with exponential backoff"
+relevant = ["github.com/sindresorhus/ky/source/utils/normalize.ts", "github.com/sindresorhus/ky/source/core/Ky.ts"]
+
+[[queries]]
+id = "tr-walk-depth"
+stratum = "turkish-translated"
+query = "recursively walk a directory tree with a minimum and maximum depth"
+relevant = ["github.com/burntsushi/walkdir/src/lib.rs"]
+
+[[queries]]
+id = "tr-pptx-notes"
+stratum = "turkish-translated"
+query = "convert a PowerPoint presentation to markdown and keep the speaker notes"
+relevant = ["github.com/microsoft/markitdown/packages/markitdown/src/markitdown/converters/_pptx_converter.py"]
+
+[[queries]]
+id = "tr-screenshot"
+stratum = "turkish-translated"
+query = "take a screenshot of the page or of a single element"
+relevant = ["github.com/chromedevtools/chrome-devtools-mcp/src/tools/screenshot.ts"]
+
+[[queries]]
+id = "tr-croc-encrypt"
+stratum = "turkish-translated"
+query = "encrypt and decrypt each transferred chunk with a symmetric key"
+relevant = ["github.com/schollz/croc/src/crypt/crypt.go"]
+
+[[queries]]
+id = "tr-scrcpy-record"
+stratum = "turkish-translated"
+query = "record the mirrored screen to an MP4 file"
+relevant = ["github.com/genymobile/scrcpy/app/src/recorder.c"]
+
+[[queries]]
+id = "tr-colour"
+stratum = "turkish-translated"
+query = "print coloured text to the terminal"
+relevant = ["github.com/fmtlib/fmt/include/fmt/color.h", "github.com/sherlock-project/sherlock/sherlock_project/notify.py", "github.com/schollz/croc/src/logger/logger.go", "github.com/schollz/croc/src/termui/termui.go"]
+
+[[queries]]
+id = "tr-localsend-discovery"
+stratum = "turkish-translated"
+query = "find other devices on the local network with multicast"
+relevant = ["github.com/localsend/localsend/packages/core/src/discovery/mod.rs"]
+
+[[queries]]
+id = "tr-container-pull"
+stratum = "turkish-translated"
+query = "pull an image from a registry"
+relevant = ["github.com/apple/container/Sources/ContainerCommands/Image/ImagePull.swift"]

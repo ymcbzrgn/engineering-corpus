@@ -1,0 +1,36 @@
+{
+ "data": "data",
+ "set": "gate",
+ "engine_line": 0.8298038244247437,
+ "shipped_line": 0.8298,
+ "answerable_flagged": 4,
+ "answerable_total": 133,
+ "controls_flagged": 7,
+ "controls_total": 7,
+ "flagged": {
+  "answerable": [
+   "cdm-telemetry",
+   "croc-relay",
+   "docs-markitdown-extras",
+   "scrcpy-cli"
+  ],
+  "controls": [
+   "none-apns",
+   "none-cnn",
+   "none-gc",
+   "none-quaternion",
+   "none-query-planner",
+   "none-raytrace",
+   "none-solidity"
+  ]
+ },
+ "status_counts": {
+  "answerable": {
+   "no_strong_match": 4,
+   "ok": 129
+  },
+  "controls": {
+   "no_strong_match": 7
+  }
+ }
+}

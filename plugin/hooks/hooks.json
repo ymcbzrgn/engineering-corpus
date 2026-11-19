@@ -1,0 +1,28 @@
+{
+  "description": "Engineering Corpus hooks: a provenance note when a prompt holds a code block of 12 or more non-blank lines, fenced or not, and, only with ENGINEERING_CORPUS_WRITE_HOOK=on, prior art when Claude Code writes a new code file of 10 or more non-blank lines. Each speaks at most 3 times a session; ENGINEERING_CORPUS_HOOKS=off silences both.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx engineering-corpus==0.1.0 hook write",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx engineering-corpus==0.1.0 hook prompt",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

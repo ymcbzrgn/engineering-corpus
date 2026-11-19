@@ -1,0 +1,26 @@
+name: Feature request
+description: A change you would like to see.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what stops you.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
+  - type: markdown
+    attributes:
+      value: |
+        A change to ranking has to hold the retrieval gate: Recall@20 and nDCG@10 must not fall on the seed queries
+        (`corpus eval`). If you have measured one, include the numbers.

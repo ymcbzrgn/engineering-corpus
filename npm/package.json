@@ -1,0 +1,17 @@
+{
+  "name": "engineering-corpus",
+  "version": "0.1.0",
+  "description": "Launcher for Engineering Corpus, research agents that study how open-source projects solved your problem and cite every source. Runs the MCP server from npx through uv.",
+  "license": "MIT",
+  "homepage": "https://engineeringcorpus.com",
+  "bugs": { "url": "https://github.com/ymcbzrgn/engineering-corpus/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ymcbzrgn/engineering-corpus.git",
+    "directory": "npm"
+  },
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "code-search", "ai-agents", "coding-agents", "claude-code", "codex", "prior-art", "open-source"],
+  "engines": { "node": ">=18" },
+  "bin": { "engineering-corpus": "bin/engineering-corpus.js" },
+  "files": ["bin", "README.md", "LICENSE"]
+}

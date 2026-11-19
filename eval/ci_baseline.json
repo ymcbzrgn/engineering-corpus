@@ -1,0 +1,36 @@
+{
+  "engine": "0.0.1",
+  "queries": 20,
+  "metrics": {
+    "recall@20": 1.0,
+    "ndcg@10": 0.9481243942480422,
+    "mrr": 1.0
+  },
+  "proof_metrics": {
+    "recall@20": 1.0,
+    "ndcg@10": 0.7910260851425176,
+    "mrr": 0.7474999999999999
+  },
+  "first_relevant_rank": {
+    "itsdangerous-hmac-sign-verify": 1,
+    "itsdangerous-max-age": 1,
+    "itsdangerous-derive-key": 1,
+    "itsdangerous-zlib-compress": 1,
+    "itsdangerous-base64-padding": 1,
+    "itsdangerous-key-rotation": 1,
+    "itsdangerous-bad-payload": 1,
+    "ky-exponential-backoff": 1,
+    "ky-retry-after": 1,
+    "ky-timeout-abort": 1,
+    "ky-http-error": 1,
+    "ky-merge-headers": 1,
+    "ky-download-progress": 1,
+    "ky-max-response-size": 1,
+    "ky-hooks": 1,
+    "walkdir-max-depth": 1,
+    "walkdir-symlink-loop": 1,
+    "walkdir-same-file-system": 1,
+    "walkdir-entry-depth": 1,
+    "walkdir-skip-dir": 1
+  }
+}

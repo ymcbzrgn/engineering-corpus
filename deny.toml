@@ -1,0 +1,37 @@
+# Rust crates linked into the wheel's native extension may carry only permissive licences (no strong copyleft,
+# weak copyleft only where named below). CI runs `cargo-deny --locked check licenses`; an unlisted licence fails the build.
+# A new licence is added here, with a reason, only after a person has read its terms.
+
+[graph]
+# Every target the wheels are built for (Linux, macOS, Windows), so no platform's crates escape the check.
+# Dev-only crates (the test helpers) are not bundled, so they are left out.
+exclude-dev = true
+
+[licenses]
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "Unlicense",
+    "CC0-1.0",
+    "Unicode-3.0",
+    # webpki-roots: the CA list, a data licence that is permissive.
+    "CDLA-Permissive-2.0",
+]
+# An expression such as "MIT OR Apache-2.0 OR LGPL-2.1-or-later" passes when one alternative is allowed, and the
+# engine uses the permissive one.
+
+# The one copyleft licence in the graph. MPL-2.0 applies per file: these crates' files stay under it, the rest of
+# the package stays MIT, and their source is on crates.io. Any other MPL-2.0 crate fails until it is named here.
+# option-ext comes in through dirs (hf-hub, lance-index); uluru through gix-pack.
+exceptions = [
+    { allow = ["MPL-2.0"], crate = "option-ext" },
+    { allow = ["MPL-2.0"], crate = "uluru" },
+]

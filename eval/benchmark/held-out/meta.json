@@ -1,0 +1,14 @@
+{
+ "dropped_for_57": [
+  "ar-slack-socket"
+ ],
+ "graded": "2026-11-13",
+ "graded_files": 916,
+ "judge": "one Sonnet model, one grade 0 to 3 per file; a file graded 2 or 3 is relevant",
+ "queries": 58,
+ "recorded": [
+  "2026-11-12",
+  "2026-11-12"
+ ],
+ "schema": 1
+}

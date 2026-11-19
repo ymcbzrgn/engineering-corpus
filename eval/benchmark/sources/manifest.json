@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "sources": {
+    "track-a.json": {
+      "origin": "data/bench/report/benchmark-track-a.json",
+      "date": "2026-11-12",
+      "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8"
+    },
+    "track-a-bound.json": {
+      "origin": "data/bench/final/validity-pool.json",
+      "date": "2026-11-13",
+      "sha256": "ee4eed8ad8036fb10fb671b26253c01882c8a75a97f655adb29fc31a91495704"
+    },
+    "track-a-threats.json": {
+      "origin": "data/bench/final/threats-figures.json",
+      "date": "2026-11-13",
+      "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420"
+    },
+    "first-run.json": {
+      "origin": "data/h35-logs/h35.progress",
+      "date": "2026-11-13",
+      "sha256": "5987c6e0b1536bd98eff58dfed6c13bd78e207d49209344504b21c7c23417a17"
+    },
+    "held-out-score.json": {
+      "origin": "eval/benchmark/held-out",
+      "date": "2026-11-13",
+      "sha256": "038fff1c90ec0ddc4adcb7cb915d4d2332ad377b6283f6d2a4e7a41bd41ee6b1"
+    },
+    "track-b.json": {
+      "origin": "data/bench/report-final-b/benchmark-track-b.json",
+      "date": "2026-11-13",
+      "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f"
+    },
+    "track-b-score.json": {
+      "origin": "data/bench/reports/o32-trackb-figures.json",
+      "date": "2026-11-13",
+      "sha256": "fcbb76c6ffa4bd17b2788830484382bafcfe8b2049b33d568837429678143c45"
+    },
+    "track-a-worlds.json": {
+      "origin": "data/bench/final/worlds-a.json",
+      "date": "2026-11-13",
+      "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69"
+    },
+    "ours-h28.json": {
+      "origin": "data/bench/reports/h28-ours-a.json",
+      "date": "2026-11-12",
+      "sha256": "d3f9c8c2240f55a75d0f65ea9b61069d7c1cdcfcba93b98a9985b5738526094f"
+    },
+    "ours-h29.json": {
+      "origin": "data/bench/reports/h29-ours-a.json",
+      "date": "2026-11-12",
+      "sha256": "d000b06e29bf7e0433727a4474ff9762ced89828bbef7c7697f7341b1b6ab599"
+    },
+    "abstention-gate.json": {
+      "origin": "data/bench/reports/h29-flag-data.json",
+      "date": "2026-11-12",
+      "sha256": "fa5143d1041371664361be8c0dcb06d8771fdcf0db1fb3e27691d424a5804ca9"
+    },
+    "abstention-compare.json": {
+      "origin": "data/bench/reports/h29-flag-compare.json",
+      "date": "2026-11-12",
+      "sha256": "edc1d53fea7f2170d5587b4737d08d26022cd7e4d66e0b6875374df3f8a3eab9"
+    },
+    "explore-score.json": {
+      "origin": "data/compare-judge/score-h29b/compare-score.json",
+      "date": "2026-11-12",
+      "sha256": "906f01c3b6c6a8bd35965ee925c7b3c125ddf6c2a03aa58da1fcf32dc0a3476a"
+    },
+    "explore-cut.json": {
+      "origin": "data/compare-judge/explore-cut/explore-cut.json",
+      "date": "2026-11-12",
+      "sha256": "e0bee8d4da168acd1345dc5a35d22f665f2aa1304bbe25bdefa7264cf19a4b50"
+    },
+    "agent-pilot.json": {
+      "origin": "data/agent-arms/pilot-1-out/result.json",
+      "date": "2026-11-12",
+      "sha256": "8614c263987ee520cc023414477d14df8889f2891a75433e1f6059513f6ddd62"
+    },
+    "brief-run.json": {
+      "origin": "data/agent-arms/brief-run/aggregate-result.json",
+      "date": "2026-11-13",
+      "sha256": "45796eee374f47cfe84c70da7aac118ec122f855a6a00e67c09bbd6836fa3a6b"
+    },
+    "agent-level.json": {
+      "origin": "data/bench/agent-level/agent-level.json",
+      "date": "2026-11-13",
+      "sha256": "a660e00a6087eab8f36145da323c369ef26e43b3c3f14cd5b7e8ab181641cfca"
+    }
+  }
+}

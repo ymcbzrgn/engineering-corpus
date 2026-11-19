@@ -1,0 +1,111 @@
+{
+  "manifest_version": "0.4",
+  "name": "engineering-corpus",
+  "display_name": "Engineering Corpus",
+  "version": "0.1.0",
+  "description": "Research agents that study how open-source projects solved your problem and cite every source, on this computer.",
+  "long_description": "Engineering Corpus gives Claude seven read-only research agents, one prompt for each, and the tools they use over the open-source repos you choose. Each report cites its sources as owner/repo@commit path:line, names the license of every file and ends with a receipt, one line per source. The verdicts are automated and are not legal advice. It runs on this computer and only reads.\n\nIndex some repos into the folder you choose here first; the guide is at https://engineeringcorpus.com. The first start installs the engine (about 100 MB) and the first search may download the embedding model (about 570 MB) if the folder has none, so the first minutes are slow and later starts are not.\n\nRuns on macOS with Apple silicon, Windows x64, and Linux (x86_64 and aarch64).",
+  "author": {
+    "name": "ymcbzrgn",
+    "url": "https://github.com/ymcbzrgn"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ymcbzrgn/engineering-corpus"
+  },
+  "homepage": "https://engineeringcorpus.com",
+  "support": "https://github.com/ymcbzrgn/engineering-corpus/issues",
+  "license": "MIT",
+  "keywords": [
+    "code search",
+    "engineering",
+    "mcp",
+    "licence",
+    "corpus"
+  ],
+  "server": {
+    "type": "uv",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "server/main.py",
+        "--data-dir",
+        "${user_config.data_dir}"
+      ]
+    }
+  },
+  "user_config": {
+    "data_dir": {
+      "type": "directory",
+      "title": "Corpus folder",
+      "description": "The folder holding your index, the one `corpus index` fills. The default is where the engine keeps it when you do not choose.",
+      "required": true,
+      "default": "${HOME}/.local/share/engineering-corpus"
+    }
+  },
+  "tools": [
+    {
+      "name": "corpus_search",
+      "description": "Search the code corpus"
+    },
+    {
+      "name": "corpus_compare",
+      "description": "Compare approaches to a problem"
+    },
+    {
+      "name": "corpus_explore",
+      "description": "Map the design space of a question"
+    },
+    {
+      "name": "corpus_read",
+      "description": "Read a file from the corpus"
+    },
+    {
+      "name": "corpus_grep",
+      "description": "Grep one repo of the corpus"
+    },
+    {
+      "name": "corpus_symbols",
+      "description": "Find where a symbol is defined"
+    },
+    {
+      "name": "corpus_references",
+      "description": "Find where a name is used"
+    },
+    {
+      "name": "corpus_context",
+      "description": "One symbol in context"
+    },
+    {
+      "name": "corpus_package",
+      "description": "Which repos depend on a package"
+    },
+    {
+      "name": "corpus_usage",
+      "description": "How real code calls an API"
+    },
+    {
+      "name": "corpus_repos",
+      "description": "List the indexed repos"
+    },
+    {
+      "name": "corpus_status",
+      "description": "Corpus status"
+    }
+  ],
+  "tools_generated": false,
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as the README or `corpus --help` says it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A vulnerability is not a bug report: use the private route in SECURITY.md.
+        Remove tokens, secrets and the names of private repos from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `corpus --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How it was installed
+      options:
+        - uvx or pip (the wheel from PyPI)
+        - Docker image
+        - From source (`uv sync`)
+        - Plugin for Claude Code or Codex
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and architecture
+      placeholder: macOS 15 arm64, Ubuntu 24.04 x86_64, Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The command or MCP request, and the output or error. Logs go to stderr.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The smallest slice config, query or repo that shows it.

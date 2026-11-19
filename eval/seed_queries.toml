@@ -1,0 +1,121 @@
+# Seed queries for the vertical slice. Relevant files were read in the repos, not guessed:
+# ky@3541888, itsdangerous@672971d, walkdir@6fd031c. Ids are "<canonical repo id>/<path>".
+
+[[queries]]
+id = "itsdangerous-hmac-sign-verify"
+query = "sign a value with HMAC and verify the signature"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/signer.py"]
+
+[[queries]]
+id = "itsdangerous-max-age"
+query = "reject a signed value whose timestamp is older than max_age"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/timed.py"]
+
+[[queries]]
+id = "itsdangerous-derive-key"
+query = "derive the signing key from the secret key and the salt"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/signer.py"]
+
+[[queries]]
+id = "itsdangerous-zlib-compress"
+query = "compress the payload with zlib so URL-safe tokens are shorter"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/url_safe.py"]
+
+[[queries]]
+id = "itsdangerous-base64-padding"
+query = "base64 encode for URLs and strip the = padding"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/encoding.py"]
+
+[[queries]]
+id = "itsdangerous-key-rotation"
+query = "key rotation: keep a list of old secret keys and sign with the newest one"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/signer.py"]
+
+[[queries]]
+id = "itsdangerous-bad-payload"
+query = "exception raised when the signed payload cannot be loaded or deserialized"
+relevant = ["github.com/pallets/itsdangerous/src/itsdangerous/exc.py"]
+
+[[queries]]
+id = "ky-exponential-backoff"
+query = "retry a failed request with exponential backoff and jitter"
+relevant = [
+    "github.com/sindresorhus/ky/source/utils/normalize.ts",
+    "github.com/sindresorhus/ky/source/core/Ky.ts",
+    "github.com/sindresorhus/ky/source/types/retry.ts",
+]
+
+[[queries]]
+id = "ky-retry-after"
+query = "respect the Retry-After header when deciding how long to wait before retrying"
+relevant = ["github.com/sindresorhus/ky/source/core/retry-timing.ts"]
+
+[[queries]]
+id = "ky-timeout-abort"
+query = "abort the fetch when the request takes longer than the timeout"
+relevant = [
+    "github.com/sindresorhus/ky/source/utils/timeout.ts",
+    "github.com/sindresorhus/ky/source/errors/TimeoutError.ts",
+]
+
+[[queries]]
+id = "ky-http-error"
+query = "throw an error with the response when the HTTP status is not 2xx"
+relevant = ["github.com/sindresorhus/ky/source/errors/HTTPError.ts"]
+
+[[queries]]
+id = "ky-merge-headers"
+query = "merge headers from the defaults and the per-request options"
+relevant = ["github.com/sindresorhus/ky/source/utils/merge.ts"]
+
+[[queries]]
+id = "ky-download-progress"
+query = "report download progress while streaming the response body"
+relevant = ["github.com/sindresorhus/ky/source/utils/body.ts"]
+
+[[queries]]
+id = "ky-max-response-size"
+query = "fail when the response body is larger than a maximum size"
+relevant = [
+    "github.com/sindresorhus/ky/source/utils/body.ts",
+    "github.com/sindresorhus/ky/source/errors/ResponseSizeError.ts",
+]
+
+[[queries]]
+id = "ky-hooks"
+query = "hooks that run before every request and after every response"
+relevant = [
+    "github.com/sindresorhus/ky/source/core/Ky.ts",
+    "github.com/sindresorhus/ky/source/types/hooks.ts",
+]
+
+[[queries]]
+id = "walkdir-max-depth"
+query = "recursively walk a directory tree with a minimum and maximum depth"
+relevant = ["github.com/burntsushi/walkdir/src/lib.rs"]
+
+[[queries]]
+id = "walkdir-symlink-loop"
+query = "detect a symbolic link loop while following links"
+relevant = [
+    "github.com/burntsushi/walkdir/src/lib.rs",
+    "github.com/burntsushi/walkdir/src/error.rs",
+]
+
+[[queries]]
+id = "walkdir-same-file-system"
+query = "do not cross into other file systems during the walk"
+relevant = [
+    "github.com/burntsushi/walkdir/src/lib.rs",
+    "github.com/burntsushi/walkdir/src/util.rs",
+]
+
+[[queries]]
+id = "walkdir-entry-depth"
+query = "get the depth, file name and file type of a directory entry"
+relevant = ["github.com/burntsushi/walkdir/src/dent.rs"]
+
+[[queries]]
+id = "walkdir-skip-dir"
+query = "skip a directory and everything below it while iterating"
+relevant = ["github.com/burntsushi/walkdir/src/lib.rs"]

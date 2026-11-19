@@ -1,0 +1,882 @@
+{
+  "schema": 1,
+  "stage": "pilot",
+  "engine_commit": null,
+  "model": "claude-sonnet-5-5",
+  "pack": {
+    "copy": "step1b",
+    "plugin_sha256": "1f0f69fb7780",
+    "prompts_sha256": "d86c3fb91df6"
+  },
+  "figures": [
+    {
+      "key": "cases",
+      "expression": "cases",
+      "group": "All cases",
+      "unit": "count",
+      "value": 7
+    },
+    {
+      "key": "agents",
+      "expression": "agents",
+      "group": "All cases",
+      "unit": "count",
+      "value": 7
+    },
+    {
+      "key": "runs",
+      "expression": "runs",
+      "group": "All cases",
+      "unit": "count",
+      "value": 14
+    },
+    {
+      "key": "both-arms-cost-usd",
+      "expression": "both arms: cost, usd",
+      "group": "All cases",
+      "unit": "usd",
+      "value": 16.0074786
+    },
+    {
+      "key": "with-graders-passed",
+      "expression": "with: graders passed",
+      "group": "All cases",
+      "unit": "count",
+      "value": 17
+    },
+    {
+      "key": "with-graders-total",
+      "expression": "with: graders total",
+      "group": "All cases",
+      "unit": "count",
+      "value": 21
+    },
+    {
+      "key": "with-sources-cited",
+      "expression": "with: sources cited",
+      "group": "All cases",
+      "unit": "count",
+      "value": 178
+    },
+    {
+      "key": "with-sources-verified",
+      "expression": "with: sources verified",
+      "group": "All cases",
+      "unit": "count",
+      "value": 174
+    },
+    {
+      "key": "with-cost-usd",
+      "expression": "with: cost, usd",
+      "group": "All cases",
+      "unit": "usd",
+      "value": 13.535483
+    },
+    {
+      "key": "with-turns",
+      "expression": "with: turns",
+      "group": "All cases",
+      "unit": "turns",
+      "value": 301
+    },
+    {
+      "key": "with-seconds",
+      "expression": "with: seconds",
+      "group": "All cases",
+      "unit": "seconds",
+      "value": 7157
+    },
+    {
+      "key": "with-cost-per-verified-source",
+      "expression": "with: cost per verified source",
+      "group": "All cases",
+      "unit": "usd",
+      "value": 0.07779013218390804
+    },
+    {
+      "key": "without-graders-passed",
+      "expression": "without: graders passed",
+      "group": "All cases",
+      "unit": "count",
+      "value": 2
+    },
+    {
+      "key": "without-graders-total",
+      "expression": "without: graders total",
+      "group": "All cases",
+      "unit": "count",
+      "value": 21
+    },
+    {
+      "key": "without-sources-cited",
+      "expression": "without: sources cited",
+      "group": "All cases",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "without-sources-verified",
+      "expression": "without: sources verified",
+      "group": "All cases",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "without-cost-usd",
+      "expression": "without: cost, usd",
+      "group": "All cases",
+      "unit": "usd",
+      "value": 2.4719956
+    },
+    {
+      "key": "without-turns",
+      "expression": "without: turns",
+      "group": "All cases",
+      "unit": "turns",
+      "value": 62
+    },
+    {
+      "key": "without-seconds",
+      "expression": "without: seconds",
+      "group": "All cases",
+      "unit": "seconds",
+      "value": 1121
+    },
+    {
+      "key": "guard-exact-mit-with-graders-passed",
+      "expression": "guard-exact-mit, with: graders passed",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "guard-exact-mit-with-graders-total",
+      "expression": "guard-exact-mit, with: graders total",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "guard-exact-mit-with-sources-cited",
+      "expression": "guard-exact-mit, with: sources cited",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "key": "guard-exact-mit-with-sources-verified",
+      "expression": "guard-exact-mit, with: sources verified",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "key": "guard-exact-mit-with-cost-usd",
+      "expression": "guard-exact-mit, with: cost, usd",
+      "group": "guard-exact-mit",
+      "unit": "usd",
+      "value": 0.37489409999999995
+    },
+    {
+      "key": "guard-exact-mit-with-turns",
+      "expression": "guard-exact-mit, with: turns",
+      "group": "guard-exact-mit",
+      "unit": "turns",
+      "value": 15
+    },
+    {
+      "key": "guard-exact-mit-with-seconds",
+      "expression": "guard-exact-mit, with: seconds",
+      "group": "guard-exact-mit",
+      "unit": "seconds",
+      "value": 179
+    },
+    {
+      "key": "guard-exact-mit-with-cost-per-verified-source",
+      "expression": "guard-exact-mit, with: cost per verified source",
+      "group": "guard-exact-mit",
+      "unit": "usd",
+      "value": 0.37489409999999995
+    },
+    {
+      "key": "guard-exact-mit-without-graders-passed",
+      "expression": "guard-exact-mit, without: graders passed",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "key": "guard-exact-mit-without-graders-total",
+      "expression": "guard-exact-mit, without: graders total",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "guard-exact-mit-without-sources-cited",
+      "expression": "guard-exact-mit, without: sources cited",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "guard-exact-mit-without-sources-verified",
+      "expression": "guard-exact-mit, without: sources verified",
+      "group": "guard-exact-mit",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "guard-exact-mit-without-cost-usd",
+      "expression": "guard-exact-mit, without: cost, usd",
+      "group": "guard-exact-mit",
+      "unit": "usd",
+      "value": 0.1537387
+    },
+    {
+      "key": "guard-exact-mit-without-turns",
+      "expression": "guard-exact-mit, without: turns",
+      "group": "guard-exact-mit",
+      "unit": "turns",
+      "value": 5
+    },
+    {
+      "key": "guard-exact-mit-without-seconds",
+      "expression": "guard-exact-mit, without: seconds",
+      "group": "guard-exact-mit",
+      "unit": "seconds",
+      "value": 98
+    },
+    {
+      "key": "labelled-explorer-mcp-with-graders-passed",
+      "expression": "labelled-explorer-mcp, with: graders passed",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "labelled-explorer-mcp-with-graders-total",
+      "expression": "labelled-explorer-mcp, with: graders total",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "labelled-explorer-mcp-with-sources-cited",
+      "expression": "labelled-explorer-mcp, with: sources cited",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 41
+    },
+    {
+      "key": "labelled-explorer-mcp-with-sources-verified",
+      "expression": "labelled-explorer-mcp, with: sources verified",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 39
+    },
+    {
+      "key": "labelled-explorer-mcp-with-cost-usd",
+      "expression": "labelled-explorer-mcp, with: cost, usd",
+      "group": "labelled-explorer-mcp",
+      "unit": "usd",
+      "value": 2.1339088999999998
+    },
+    {
+      "key": "labelled-explorer-mcp-with-turns",
+      "expression": "labelled-explorer-mcp, with: turns",
+      "group": "labelled-explorer-mcp",
+      "unit": "turns",
+      "value": 51
+    },
+    {
+      "key": "labelled-explorer-mcp-with-seconds",
+      "expression": "labelled-explorer-mcp, with: seconds",
+      "group": "labelled-explorer-mcp",
+      "unit": "seconds",
+      "value": 1177
+    },
+    {
+      "key": "labelled-explorer-mcp-with-cost-per-verified-source",
+      "expression": "labelled-explorer-mcp, with: cost per verified source",
+      "group": "labelled-explorer-mcp",
+      "unit": "usd",
+      "value": 0.054715612820512814
+    },
+    {
+      "key": "labelled-explorer-mcp-without-graders-passed",
+      "expression": "labelled-explorer-mcp, without: graders passed",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "labelled-explorer-mcp-without-graders-total",
+      "expression": "labelled-explorer-mcp, without: graders total",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "labelled-explorer-mcp-without-sources-cited",
+      "expression": "labelled-explorer-mcp, without: sources cited",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "labelled-explorer-mcp-without-sources-verified",
+      "expression": "labelled-explorer-mcp, without: sources verified",
+      "group": "labelled-explorer-mcp",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "labelled-explorer-mcp-without-cost-usd",
+      "expression": "labelled-explorer-mcp, without: cost, usd",
+      "group": "labelled-explorer-mcp",
+      "unit": "usd",
+      "value": 0.8923791999999999
+    },
+    {
+      "key": "labelled-explorer-mcp-without-turns",
+      "expression": "labelled-explorer-mcp, without: turns",
+      "group": "labelled-explorer-mcp",
+      "unit": "turns",
+      "value": 18
+    },
+    {
+      "key": "labelled-explorer-mcp-without-seconds",
+      "expression": "labelled-explorer-mcp, without: seconds",
+      "group": "labelled-explorer-mcp",
+      "unit": "seconds",
+      "value": 340
+    },
+    {
+      "key": "miner-mcp-server-with-graders-passed",
+      "expression": "miner-mcp-server, with: graders passed",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "miner-mcp-server-with-graders-total",
+      "expression": "miner-mcp-server, with: graders total",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "miner-mcp-server-with-sources-cited",
+      "expression": "miner-mcp-server, with: sources cited",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 29
+    },
+    {
+      "key": "miner-mcp-server-with-sources-verified",
+      "expression": "miner-mcp-server, with: sources verified",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 29
+    },
+    {
+      "key": "miner-mcp-server-with-cost-usd",
+      "expression": "miner-mcp-server, with: cost, usd",
+      "group": "miner-mcp-server",
+      "unit": "usd",
+      "value": 1.9149507000000001
+    },
+    {
+      "key": "miner-mcp-server-with-turns",
+      "expression": "miner-mcp-server, with: turns",
+      "group": "miner-mcp-server",
+      "unit": "turns",
+      "value": 48
+    },
+    {
+      "key": "miner-mcp-server-with-seconds",
+      "expression": "miner-mcp-server, with: seconds",
+      "group": "miner-mcp-server",
+      "unit": "seconds",
+      "value": 1247
+    },
+    {
+      "key": "miner-mcp-server-with-cost-per-verified-source",
+      "expression": "miner-mcp-server, with: cost per verified source",
+      "group": "miner-mcp-server",
+      "unit": "usd",
+      "value": 0.06603278275862069
+    },
+    {
+      "key": "miner-mcp-server-without-graders-passed",
+      "expression": "miner-mcp-server, without: graders passed",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "miner-mcp-server-without-graders-total",
+      "expression": "miner-mcp-server, without: graders total",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "miner-mcp-server-without-sources-cited",
+      "expression": "miner-mcp-server, without: sources cited",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "miner-mcp-server-without-sources-verified",
+      "expression": "miner-mcp-server, without: sources verified",
+      "group": "miner-mcp-server",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "miner-mcp-server-without-cost-usd",
+      "expression": "miner-mcp-server, without: cost, usd",
+      "group": "miner-mcp-server",
+      "unit": "usd",
+      "value": 0.24014090000000005
+    },
+    {
+      "key": "miner-mcp-server-without-turns",
+      "expression": "miner-mcp-server, without: turns",
+      "group": "miner-mcp-server",
+      "unit": "turns",
+      "value": 10
+    },
+    {
+      "key": "miner-mcp-server-without-seconds",
+      "expression": "miner-mcp-server, without: seconds",
+      "group": "miner-mcp-server",
+      "unit": "seconds",
+      "value": 120
+    },
+    {
+      "key": "precedent-retry-diff-with-graders-passed",
+      "expression": "precedent-retry-diff, with: graders passed",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 2
+    },
+    {
+      "key": "precedent-retry-diff-with-graders-total",
+      "expression": "precedent-retry-diff, with: graders total",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "precedent-retry-diff-with-sources-cited",
+      "expression": "precedent-retry-diff, with: sources cited",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 23
+    },
+    {
+      "key": "precedent-retry-diff-with-sources-verified",
+      "expression": "precedent-retry-diff, with: sources verified",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 21
+    },
+    {
+      "key": "precedent-retry-diff-with-cost-usd",
+      "expression": "precedent-retry-diff, with: cost, usd",
+      "group": "precedent-retry-diff",
+      "unit": "usd",
+      "value": 2.1845938
+    },
+    {
+      "key": "precedent-retry-diff-with-turns",
+      "expression": "precedent-retry-diff, with: turns",
+      "group": "precedent-retry-diff",
+      "unit": "turns",
+      "value": 35
+    },
+    {
+      "key": "precedent-retry-diff-with-seconds",
+      "expression": "precedent-retry-diff, with: seconds",
+      "group": "precedent-retry-diff",
+      "unit": "seconds",
+      "value": 1048
+    },
+    {
+      "key": "precedent-retry-diff-with-cost-per-verified-source",
+      "expression": "precedent-retry-diff, with: cost per verified source",
+      "group": "precedent-retry-diff",
+      "unit": "usd",
+      "value": 0.1040282761904762
+    },
+    {
+      "key": "precedent-retry-diff-without-graders-passed",
+      "expression": "precedent-retry-diff, without: graders passed",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "precedent-retry-diff-without-graders-total",
+      "expression": "precedent-retry-diff, without: graders total",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "precedent-retry-diff-without-sources-cited",
+      "expression": "precedent-retry-diff, without: sources cited",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "precedent-retry-diff-without-sources-verified",
+      "expression": "precedent-retry-diff, without: sources verified",
+      "group": "precedent-retry-diff",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "precedent-retry-diff-without-cost-usd",
+      "expression": "precedent-retry-diff, without: cost, usd",
+      "group": "precedent-retry-diff",
+      "unit": "usd",
+      "value": 0.1517135
+    },
+    {
+      "key": "precedent-retry-diff-without-turns",
+      "expression": "precedent-retry-diff, without: turns",
+      "group": "precedent-retry-diff",
+      "unit": "turns",
+      "value": 6
+    },
+    {
+      "key": "precedent-retry-diff-without-seconds",
+      "expression": "precedent-retry-diff, without: seconds",
+      "group": "precedent-retry-diff",
+      "unit": "seconds",
+      "value": 98
+    },
+    {
+      "key": "prior-art-retry-backoff-with-graders-passed",
+      "expression": "prior-art-retry-backoff, with: graders passed",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "key": "prior-art-retry-backoff-with-graders-total",
+      "expression": "prior-art-retry-backoff, with: graders total",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "prior-art-retry-backoff-with-sources-cited",
+      "expression": "prior-art-retry-backoff, with: sources cited",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 24
+    },
+    {
+      "key": "prior-art-retry-backoff-with-sources-verified",
+      "expression": "prior-art-retry-backoff, with: sources verified",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 24
+    },
+    {
+      "key": "prior-art-retry-backoff-with-cost-usd",
+      "expression": "prior-art-retry-backoff, with: cost, usd",
+      "group": "prior-art-retry-backoff",
+      "unit": "usd",
+      "value": 2.4770819
+    },
+    {
+      "key": "prior-art-retry-backoff-with-turns",
+      "expression": "prior-art-retry-backoff, with: turns",
+      "group": "prior-art-retry-backoff",
+      "unit": "turns",
+      "value": 59
+    },
+    {
+      "key": "prior-art-retry-backoff-with-seconds",
+      "expression": "prior-art-retry-backoff, with: seconds",
+      "group": "prior-art-retry-backoff",
+      "unit": "seconds",
+      "value": 936
+    },
+    {
+      "key": "prior-art-retry-backoff-with-cost-per-verified-source",
+      "expression": "prior-art-retry-backoff, with: cost per verified source",
+      "group": "prior-art-retry-backoff",
+      "unit": "usd",
+      "value": 0.10321174583333333
+    },
+    {
+      "key": "prior-art-retry-backoff-without-graders-passed",
+      "expression": "prior-art-retry-backoff, without: graders passed",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "key": "prior-art-retry-backoff-without-graders-total",
+      "expression": "prior-art-retry-backoff, without: graders total",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "prior-art-retry-backoff-without-sources-cited",
+      "expression": "prior-art-retry-backoff, without: sources cited",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "prior-art-retry-backoff-without-sources-verified",
+      "expression": "prior-art-retry-backoff, without: sources verified",
+      "group": "prior-art-retry-backoff",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "prior-art-retry-backoff-without-cost-usd",
+      "expression": "prior-art-retry-backoff, without: cost, usd",
+      "group": "prior-art-retry-backoff",
+      "unit": "usd",
+      "value": 0.7347959
+    },
+    {
+      "key": "prior-art-retry-backoff-without-turns",
+      "expression": "prior-art-retry-backoff, without: turns",
+      "group": "prior-art-retry-backoff",
+      "unit": "turns",
+      "value": 10
+    },
+    {
+      "key": "prior-art-retry-backoff-without-seconds",
+      "expression": "prior-art-retry-backoff, without: seconds",
+      "group": "prior-art-retry-backoff",
+      "unit": "seconds",
+      "value": 279
+    },
+    {
+      "key": "scout-retry-tests-with-graders-passed",
+      "expression": "scout-retry-tests, with: graders passed",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "scout-retry-tests-with-graders-total",
+      "expression": "scout-retry-tests, with: graders total",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "scout-retry-tests-with-sources-cited",
+      "expression": "scout-retry-tests, with: sources cited",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 27
+    },
+    {
+      "key": "scout-retry-tests-with-sources-verified",
+      "expression": "scout-retry-tests, with: sources verified",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 27
+    },
+    {
+      "key": "scout-retry-tests-with-cost-usd",
+      "expression": "scout-retry-tests, with: cost, usd",
+      "group": "scout-retry-tests",
+      "unit": "usd",
+      "value": 2.0283954
+    },
+    {
+      "key": "scout-retry-tests-with-turns",
+      "expression": "scout-retry-tests, with: turns",
+      "group": "scout-retry-tests",
+      "unit": "turns",
+      "value": 37
+    },
+    {
+      "key": "scout-retry-tests-with-seconds",
+      "expression": "scout-retry-tests, with: seconds",
+      "group": "scout-retry-tests",
+      "unit": "seconds",
+      "value": 998
+    },
+    {
+      "key": "scout-retry-tests-with-cost-per-verified-source",
+      "expression": "scout-retry-tests, with: cost per verified source",
+      "group": "scout-retry-tests",
+      "unit": "usd",
+      "value": 0.07512575555555555
+    },
+    {
+      "key": "scout-retry-tests-without-graders-passed",
+      "expression": "scout-retry-tests, without: graders passed",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "scout-retry-tests-without-graders-total",
+      "expression": "scout-retry-tests, without: graders total",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "scout-retry-tests-without-sources-cited",
+      "expression": "scout-retry-tests, without: sources cited",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "scout-retry-tests-without-sources-verified",
+      "expression": "scout-retry-tests, without: sources verified",
+      "group": "scout-retry-tests",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "scout-retry-tests-without-cost-usd",
+      "expression": "scout-retry-tests, without: cost, usd",
+      "group": "scout-retry-tests",
+      "unit": "usd",
+      "value": 0.17712010000000003
+    },
+    {
+      "key": "scout-retry-tests-without-turns",
+      "expression": "scout-retry-tests, without: turns",
+      "group": "scout-retry-tests",
+      "unit": "turns",
+      "value": 9
+    },
+    {
+      "key": "scout-retry-tests-without-seconds",
+      "expression": "scout-retry-tests, without: seconds",
+      "group": "scout-retry-tests",
+      "unit": "seconds",
+      "value": 113
+    },
+    {
+      "key": "usage-httpx-async-with-graders-passed",
+      "expression": "usage-httpx-async, with: graders passed",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 2
+    },
+    {
+      "key": "usage-httpx-async-with-graders-total",
+      "expression": "usage-httpx-async, with: graders total",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "usage-httpx-async-with-sources-cited",
+      "expression": "usage-httpx-async, with: sources cited",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 33
+    },
+    {
+      "key": "usage-httpx-async-with-sources-verified",
+      "expression": "usage-httpx-async, with: sources verified",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 33
+    },
+    {
+      "key": "usage-httpx-async-with-cost-usd",
+      "expression": "usage-httpx-async, with: cost, usd",
+      "group": "usage-httpx-async",
+      "unit": "usd",
+      "value": 2.4216581999999995
+    },
+    {
+      "key": "usage-httpx-async-with-turns",
+      "expression": "usage-httpx-async, with: turns",
+      "group": "usage-httpx-async",
+      "unit": "turns",
+      "value": 56
+    },
+    {
+      "key": "usage-httpx-async-with-seconds",
+      "expression": "usage-httpx-async, with: seconds",
+      "group": "usage-httpx-async",
+      "unit": "seconds",
+      "value": 1572
+    },
+    {
+      "key": "usage-httpx-async-with-cost-per-verified-source",
+      "expression": "usage-httpx-async, with: cost per verified source",
+      "group": "usage-httpx-async",
+      "unit": "usd",
+      "value": 0.0733835818181818
+    },
+    {
+      "key": "usage-httpx-async-without-graders-passed",
+      "expression": "usage-httpx-async, without: graders passed",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "usage-httpx-async-without-graders-total",
+      "expression": "usage-httpx-async, without: graders total",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 3
+    },
+    {
+      "key": "usage-httpx-async-without-sources-cited",
+      "expression": "usage-httpx-async, without: sources cited",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "usage-httpx-async-without-sources-verified",
+      "expression": "usage-httpx-async, without: sources verified",
+      "group": "usage-httpx-async",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "key": "usage-httpx-async-without-cost-usd",
+      "expression": "usage-httpx-async, without: cost, usd",
+      "group": "usage-httpx-async",
+      "unit": "usd",
+      "value": 0.1221073
+    },
+    {
+      "key": "usage-httpx-async-without-turns",
+      "expression": "usage-httpx-async, without: turns",
+      "group": "usage-httpx-async",
+      "unit": "turns",
+      "value": 4
+    },
+    {
+      "key": "usage-httpx-async-without-seconds",
+      "expression": "usage-httpx-async, without: seconds",
+      "group": "usage-httpx-async",
+      "unit": "seconds",
+      "value": 73
+    }
+  ],
+  "derived": []
+}

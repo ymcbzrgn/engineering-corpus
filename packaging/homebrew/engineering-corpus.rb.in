@@ -1,0 +1,28 @@
+# A launcher, not a source build: the engine is a Python package with a native extension, and building it here would
+# compile the Rust core and LanceDB on the user's machine. The script this installs hands over to uv, which fetches the
+# wheel built for this machine, pinned to this formula's version, so `brew upgrade` is what moves the engine.
+# The uv path is written out because an MCP client started from the desktop does not have Homebrew's bin on its PATH.
+# render.py fills in __VERSION__ and __SHA256__ (the tag's tarball) for each release.
+class EngineeringCorpus < Formula
+  desc "Local MCP server that searches real-world engineering code for AI agents"
+  homepage "https://engineeringcorpus.com"
+  url "https://github.com/ymcbzrgn/engineering-corpus/archive/refs/tags/v__VERSION__.tar.gz"
+  sha256 "__SHA256__"
+  license "MIT"
+
+  depends_on "uv"
+
+  def install
+    (bin/"engineering-corpus").write <<~SH
+      #!/bin/bash
+      exec "#{Formula["uv"].opt_bin}/uvx" "engineering-corpus@#{version}" "$@"
+    SH
+    chmod 0755, bin/"engineering-corpus"
+  end
+
+  test do
+    launcher = (bin/"engineering-corpus").read
+    assert_match "engineering-corpus@#{version}", launcher
+    assert_predicate bin/"engineering-corpus", :executable?
+  end
+end

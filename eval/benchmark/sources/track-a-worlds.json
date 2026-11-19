@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "figures": [
+  {
+   "key": "worlds",
+   "expression": "worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 128.0
+  },
+  {
+   "key": "ours-leads-in-worlds-recall-20",
+   "expression": "ours leads in worlds: recall@20",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 128.0
+  },
+  {
+   "key": "ours-recall-20-lowest-of-the-worlds",
+   "expression": "ours: recall@20, lowest of the worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.8226560098097704
+  },
+  {
+   "key": "ours-recall-20-smallest-margin-over-the-best-other-arm-in-the-worlds",
+   "expression": "ours: recall@20, smallest margin over the best other arm in the worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.3517064892304387
+  },
+  {
+   "key": "ours-leads-in-worlds-ndcg-10",
+   "expression": "ours leads in worlds: ndcg@10",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 128.0
+  },
+  {
+   "key": "ours-ndcg-10-lowest-of-the-worlds",
+   "expression": "ours: ndcg@10, lowest of the worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.6847787489884773
+  },
+  {
+   "key": "ours-ndcg-10-smallest-margin-over-the-best-other-arm-in-the-worlds",
+   "expression": "ours: ndcg@10, smallest margin over the best other arm in the worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.3091474246263323
+  },
+  {
+   "key": "ours-leads-in-worlds-mrr",
+   "expression": "ours leads in worlds: mrr",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 128.0
+  },
+  {
+   "key": "ours-mrr-lowest-of-the-worlds",
+   "expression": "ours: mrr, lowest of the worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.9946236559139786
+  },
+  {
+   "key": "ours-mrr-smallest-margin-over-the-best-other-arm-in-the-worlds",
+   "expression": "ours: mrr, smallest margin over the best other arm in the worlds",
+   "group": "Robustness: each combination of the seven arms whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.2800883256528419
+  }
+ ],
+ "derived": []
+}

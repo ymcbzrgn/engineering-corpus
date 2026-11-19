@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "benchmark": "public head-to-head",
+  "generated": "2026-11-13T17:05:12Z",
+  "inputs": "e93991adb2d96cf29da651010f43d4a5321f91e0b974f7fd843f42209057704b",
+  "tokenizer": "o200k_base",
+  "tracks": [
+    {
+      "id": "B",
+      "title": "Cross-repo: each query is asked across all the repos its relevant files live in",
+      "queries": 9,
+      "strata": {
+        "cross-repo": 8,
+        "turkish-translated": 1
+      },
+      "tools": [
+        {
+          "tool": "engineering-corpus",
+          "form": "query",
+          "queries": 9,
+          "answered": 9,
+          "errors": 0,
+          "partial": false,
+          "metrics": {
+            "recall@20": 0.8720344470344471,
+            "ndcg@10": 0.813085203760398,
+            "mrr": 0.9444444444444444
+          },
+          "unjudged_at_10": 0.0,
+          "latency_p50_ms": 297.20858397195116,
+          "latency_p95_ms": 1331.492400181014,
+          "tokens_per_relevant_hit": 2662.951612903226,
+          "strata": {
+            "cross-repo": {
+              "queries": 8,
+              "answered": 8,
+              "recall@20": 0.887288752913753,
+              "ndcg@10": 0.8136712043720218,
+              "mrr": 0.9375
+            },
+            "turkish-translated": {
+              "queries": 1,
+              "answered": 1,
+              "recall@20": 0.75,
+              "ndcg@10": 0.8083971988674071,
+              "mrr": 1.0
+            }
+          },
+          "other_forms": {}
+        },
+        {
+          "tool": "github",
+          "form": "keywords",
+          "queries": 9,
+          "answered": 9,
+          "errors": 0,
+          "partial": false,
+          "metrics": {
+            "recall@20": 0.31331908831908833,
+            "ndcg@10": 0.35995273190072347,
+            "mrr": 0.6111111111111112
+          },
+          "unjudged_at_10": 0.0392156862745098,
+          "latency_p50_ms": 1261.6927080089226,
+          "latency_p95_ms": 1952.594141382724,
+          "tokens_per_relevant_hit": 973.0384615384615,
+          "strata": {
+            "cross-repo": {
+              "queries": 8,
+              "answered": 8,
+              "recall@20": 0.3524839743589744,
+              "ndcg@10": 0.4049468233883139,
+              "mrr": 0.6875
+            },
+            "turkish-translated": {
+              "queries": 1,
+              "answered": 1,
+              "recall@20": 0.0,
+              "ndcg@10": 0.0,
+              "mrr": 0.0
+            }
+          },
+          "other_forms": {
+            "query": {
+              "answered": 9,
+              "errors": 0,
+              "recall@20": 0.16369895536562204,
+              "ndcg@10": 0.2569248345832053,
+              "mrr": 0.537037037037037
+            }
+          }
+        },
+        {
+          "tool": "searchcode",
+          "form": "keywords",
+          "queries": 9,
+          "answered": 9,
+          "errors": 0,
+          "partial": false,
+          "metrics": {
+            "recall@20": 0.33415242165242165,
+            "ndcg@10": 0.33396010610511745,
+            "mrr": 0.537037037037037
+          },
+          "unjudged_at_10": 0.0392156862745098,
+          "latency_p50_ms": 1395.20079101203,
+          "latency_p95_ms": 4472.662532771938,
+          "tokens_per_relevant_hit": 1588.576923076923,
+          "strata": {
+            "cross-repo": {
+              "queries": 8,
+              "answered": 8,
+              "recall@20": 0.3759214743589744,
+              "ndcg@10": 0.3757051193682571,
+              "mrr": 0.6041666666666666
+            },
+            "turkish-translated": {
+              "queries": 1,
+              "answered": 1,
+              "recall@20": 0.0,
+              "ndcg@10": 0.0,
+              "mrr": 0.0
+            }
+          },
+          "other_forms": {
+            "query": {
+              "answered": 9,
+              "errors": 0,
+              "recall@20": 0.2055860805860806,
+              "ndcg@10": 0.2847989733555505,
+              "mrr": 0.5555555555555556
+            }
+          }
+        },
+        {
+          "tool": "sourcegraph",
+          "form": "keywords",
+          "queries": 9,
+          "answered": 9,
+          "errors": 0,
+          "partial": false,
+          "metrics": {
+            "recall@20": 0.28598222764889436,
+            "ndcg@10": 0.25732337987532977,
+            "mrr": 0.4807692307692307
+          },
+          "unjudged_at_10": 0.0,
+          "latency_p50_ms": 13275.01670800848,
+          "latency_p95_ms": 20200.389866379555,
+          "tokens_per_relevant_hit": null,
+          "strata": {
+            "cross-repo": {
+              "queries": 8,
+              "answered": 8,
+              "recall@20": 0.3217300061050061,
+              "ndcg@10": 0.289488802359746,
+              "mrr": 0.5408653846153846
+            },
+            "turkish-translated": {
+              "queries": 1,
+              "answered": 1,
+              "recall@20": 0.0,
+              "ndcg@10": 0.0,
+              "mrr": 0.0
+            }
+          },
+          "other_forms": {}
+        }
+      ],
+      "asked": {
+        "engineering-corpus": "native",
+        "github": "native",
+        "searchcode": "round-robin",
+        "sourcegraph": "native"
+      }
+    }
+  ],
+  "method": [
+    "Each tool is scored on the query form that answered the most queries; ties break on Recall@20, then nDCG@10, then MRR (recall before precision). A form that lost queries to errors does not win on the queries it was left with.",
+    "Rows: ours first, then the public tools alphabetically; never ordered by score.",
+    "Recall@20, nDCG@10 and MRR are computed per file with ranx, as `corpus eval` does, over the queries a tool answered; an error is never counted as zero. A file is relevant when it is a proof or a judge graded it 2 or 3.",
+    "Judges: the labels of the bake-off's earlier rounds are Sonnet's grades (Haiku's where only Haiku graded a pair; Sonnet's grade where both graded), with no Opus round, so they are not the three-model median the bake-off planned. This benchmark round's new pairs are graded by one judge, Sonnet, on the first 10 files of every tool's answer. Pairs already graded keep their grades.",
+    "Latency is each request's round trip from the machine that ran the benchmark: ours is a local stdio server and the others are reached over the network, so it is not a like-for-like speed comparison."
+  ],
+  "notes": [
+    "Files a tool returned that are not judged yet count as not relevant, so every tool's numbers are lower bounds until its pool is judged (Unjudged@10 is the share of its top ten with no grade).",
+    "Not in the table because their answers are not recorded in full: sourcegraph (query).",
+    "Only the first 10 files of each answer were judged: a file ranked 11 to 20 that no earlier round graded counts as not relevant, so Recall@20 is a lower bound for every tool.",
+    "Track B has 9 queries, so a stratum holds a handful: read the means as a sample, and the per-stratum cells as counts, not rates.",
+    "How each tool was asked: engineering-corpus: native, github: native, searchcode: round-robin, sourcegraph: native. Native is one request across all the query's repos; round-robin is one request per repo, merged by rank (a tool that searches one repo at a time).",
+    "Tokens per relevant hit counts the answer as an agent reads it, in o200k_base tokens (an approximation of Claude's); n/a where a tool has no agent-facing answer."
+  ]
+}

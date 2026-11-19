@@ -1,0 +1,29 @@
+{
+  "name": "engineering-corpus",
+  "version": "0.1.0",
+  "description": "Seven read-only research agents for Claude Code that study how open-source projects solved your problem and cite every source: repo, commit, lines and license class.",
+  "author": {
+    "name": "Engineering Corpus",
+    "url": "https://engineeringcorpus.com"
+  },
+  "homepage": "https://engineeringcorpus.com",
+  "repository": "https://github.com/ymcbzrgn/engineering-corpus",
+  "license": "MIT",
+  "keywords": [
+    "code-search",
+    "mcp",
+    "mcp-server",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "rag",
+    "license",
+    "prior-art",
+    "open-source"
+  ],
+  "mcpServers": "./.mcp.json",
+  "icon": "./icon.png",
+  "documentationUrl": "https://engineeringcorpus.com/docs/",
+  "supportUrl": "https://github.com/ymcbzrgn/engineering-corpus/issues",
+  "privacyPolicyUrl": "https://engineeringcorpus.com/privacy"
+}

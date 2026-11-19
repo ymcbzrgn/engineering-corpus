@@ -1,0 +1,130 @@
+{
+ "components": {
+  "keywords": {
+   "count": 133,
+   "sha256": "a9a4cca4963b750ede6a76f75581d5a4cb7e37a6bc8698476b721ce2e897a022"
+  },
+  "labels": {
+   "grades": 2531,
+   "queries": 133,
+   "sha256": "c93de5d0d52d7d7d9a93d70dbb4f76a4be818aac063a3a92175605af0752b0a6"
+  },
+  "pins": {
+   "commits": {
+    "github.com/apple/container": "c6ca9a4b2251a503e5880cf385840b68a448ca64",
+    "github.com/burntsushi/walkdir": "6fd031c82ba5a4204b4ce6eae73dacb00dc072ec",
+    "github.com/chromedevtools/chrome-devtools-mcp": "4697482530cbe45e3f579d81f17d4bfc655c87b7",
+    "github.com/fmtlib/fmt": "f87a75e15262614ce8aa0e6a0664df9d0823fb92",
+    "github.com/genymobile/scrcpy": "a60891aea193d92e7e5c3942700eca63f9d19a5f",
+    "github.com/localsend/localsend": "500623358237f33112e816487d66d7d5a1beeb70",
+    "github.com/microsoft/markitdown": "7482c092d9c0074a89803c9fdb63a969e7fe17fc",
+    "github.com/openai/symphony": "be10a1b79df723d6d7612b5651c8522704dafb2e",
+    "github.com/pallets/itsdangerous": "672971d66a2ef9f85151e53283113f33d642dabd",
+    "github.com/schollz/croc": "ebcdc31b413991e4892260b9f43697eb1797f7ca",
+    "github.com/sherlock-project/sherlock": "e40a45ec2a074b90703b3b4b842c8a3adbd6ada3",
+    "github.com/sindresorhus/ky": "3541888878c4d303a8bc2ad61815f4e048f55a5d"
+   },
+   "sha256": "368d815b3a024c1034a121c523ab8eef0d61eafe7147494ae3e620e43792a3ed"
+  },
+  "queries": {
+   "count": 133,
+   "files": [
+    "eval/bakeoff_gate.toml",
+    "eval/bakeoff_turkish_en.toml"
+   ],
+   "sha256": "f1ca1022194ecf0a3e70838b2ec08dd1f15784651857d79e1010f5ff59631e42",
+   "strata": {
+    "config-docs": 16,
+    "cross-repo": 8,
+    "how-to": 85,
+    "identifier": 14,
+    "turkish-translated": 10
+   },
+   "track_a": 124,
+   "track_b": 9
+  },
+  "requests": {
+   "A/engineering-corpus/query": {
+    "requests": 124,
+    "sha256": "5f649202105ba5003d5691a23cd55ef5194b2d2ab6c3d2e5ba5dc0b7c5cc39b2"
+   },
+   "A/github/keywords": {
+    "requests": 124,
+    "sha256": "cecda587afc78d0cc9073db4cd83c45955205e8a21b6578bbc06c0cdb22e1fa6"
+   },
+   "A/github/query": {
+    "requests": 124,
+    "sha256": "bee1981625e5577bd75c3d1bc2a1bf634571e4d3cfd9809703c699f2b4411ab9"
+   },
+   "A/searchcode/keywords": {
+    "requests": 124,
+    "sha256": "f9d611abb2d24a663f0d11fafa50f7debe1add55335a92dccd55c53da6cba530"
+   },
+   "A/searchcode/query": {
+    "requests": 124,
+    "sha256": "5ca16f6e2c9098932877dc804ef89c6e4c7da49ba654c0f93b15891cfbc9f361"
+   },
+   "A/sourcegraph/keywords": {
+    "requests": 124,
+    "sha256": "80413d97bbbc6b988e4943dc11806605a7a4e69f5c7789e20c8d43f328681d95"
+   },
+   "A/sourcegraph/query": {
+    "requests": 124,
+    "sha256": "1a598101f96dcf83337eada2f870733ff18a48c97d7d365430b87fe324f2b6fb"
+   },
+   "B/engineering-corpus/query": {
+    "requests": 9,
+    "sha256": "02a007d51a2778977d58fdcc48e79417ff19b7b1e15855460431855ccb06b1e6"
+   },
+   "B/github/keywords": {
+    "method": "native",
+    "requests": 9,
+    "sha256": "f3273227437d4be5c1a5c7b0b113697a501ddf52ec0afa49166e5d1bd95558ad"
+   },
+   "B/github/query": {
+    "method": "native",
+    "requests": 9,
+    "sha256": "283a03ff4a0b6a7ac2fbee6bff05195655173bd42d943e39b4b6b2593004292e"
+   },
+   "B/searchcode/keywords": {
+    "method": "round-robin",
+    "requests": 9,
+    "sha256": "cca333aed7a2110e88d1f75b7283e04bdc3790f22aaee0371e11e6c17b624718"
+   },
+   "B/searchcode/query": {
+    "method": "round-robin",
+    "requests": 9,
+    "sha256": "b31595161105892d9c3e475719550f27c31073314dc1352b106430faf0f7c764"
+   },
+   "B/sourcegraph/keywords": {
+    "method": "native",
+    "requests": 9,
+    "sha256": "affa1af7b8206c9c3a38954c467a5559fee0883485daaf43a48cf82ace969b25"
+   },
+   "B/sourcegraph/query": {
+    "method": "native",
+    "requests": 9,
+    "sha256": "800c1932082fbfa155e1f35aa704ec6b8d3f7b44b4123b290203bd36ebede245"
+   }
+  },
+  "scoring": {
+   "judge_depth": 10,
+   "metrics": [
+    "recall@20",
+    "ndcg@10",
+    "mrr"
+   ],
+   "relevant_grade": 2,
+   "tokenizer": "o200k_base"
+  }
+ },
+ "digest": "e93991adb2d96cf29da651010f43d4a5321f91e0b974f7fd843f42209057704b",
+ "environment": {
+  "python": "3.13.7",
+  "ranx": "0.3.21",
+  "tiktoken": "0.14.0"
+ },
+ "frozen_on": "2026-11-12",
+ "schema": 1,
+ "status": "final"
+}

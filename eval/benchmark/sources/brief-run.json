@@ -1,0 +1,38 @@
+{
+  "case": "brief-retry-backoff",
+  "harness": "claude plugin eval 2.1.323",
+  "runs": 1,
+  "durationSeconds": 862,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "costUsd": 3.6848984,
+  "run": {
+    "output_tokens": 99224,
+    "thinking_tokens": 79495,
+    "cache_read_tokens": 1539847,
+    "cache_write_tokens": 262732
+  },
+  "subagent": {
+    "model_turns": 12,
+    "calls": 52,
+    "most_calls_in_a_turn": 6,
+    "output_tokens": 82741,
+    "thinking_tokens": 69331
+  },
+  "page": {
+    "words": 1648,
+    "complete": true,
+    "sources": 21,
+    "never_surfaced": 0,
+    "by_call": {
+      "10": 5,
+      "20": 17,
+      "30": 19,
+      "40": 20,
+      "50": 21
+    },
+    "last_90_call": 27,
+    "calls_after_90": 25
+  }
+}

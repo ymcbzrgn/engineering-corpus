@@ -1,0 +1,33 @@
+# Third-party notices
+
+The engine's native extension (`engineering_corpus._core`) is built from this project's own code (MIT, see `LICENSE`)
+and the Rust crates below, each under its own license. The table lists every crate linked on any platform the wheels
+are built for: its version, the license it is used under, and where its source is. The license texts follow, as the
+crates ship them, then the `NOTICE` files that some crates ship and the license files of libraries vendored inside
+crates.
+
+The Python packages the wheel depends on (`mcp`, `onnxruntime` and what they need) are installed beside it, each with
+its own license file in its `.dist-info` folder, and are not repeated here.
+
+This file is generated from `Cargo.lock` by cargo-about and `packaging/notices/generate.py`, and CI checks that it is
+current. Do not edit it by hand; to refresh it, follow the comment at the top of `packaging/notices/about.toml`.
+
+## Crates
+
+| Crate | Version | License | Source |
+|---|---|---|---|
+{{#each crates}}
+| {{package.name}} | {{package.version}} | {{{license}}} | https://crates.io/crates/{{package.name}}/{{package.version}} |
+{{/each}}
+
+## License texts
+{{#each licenses}}
+
+### {{{name}}}
+
+Used by: {{#each used_by}}{{crate.name}} {{crate.version}}{{#unless @last}}, {{/unless}}{{/each}}
+
+~~~~text
+{{{text}}}
+~~~~
+{{/each}}

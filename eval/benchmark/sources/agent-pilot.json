@@ -1,0 +1,24 @@
+{
+  "case": "labelled-explorer-mcp",
+  "harness": "claude plugin eval 2.1.322",
+  "runs_per_arm": 1,
+  "with": {
+    "score": 1,
+    "turns": 39,
+    "costUsd": 4.8053269,
+    "durationSeconds": 1211
+  },
+  "without": {
+    "score": 0,
+    "turns": 17,
+    "costUsd": 1.6827918,
+    "durationSeconds": 371
+  },
+  "findings_cited_with": 16,
+  "stopped_subagent": {
+    "model_calls": 22,
+    "output_tokens": 60247,
+    "thinking_tokens": 50309,
+    "seconds": 934.827
+  }
+}

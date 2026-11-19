@@ -1,0 +1,4 @@
+# maturin links the macOS extension with these flags. Using them for every macOS build lets `cargo test` and
+# `maturin develop` share one dependency build instead of compiling the whole tree twice.
+[target.'cfg(target_os = "macos")']
+rustflags = ["-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]

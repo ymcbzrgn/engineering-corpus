@@ -1,0 +1,165 @@
+"""Query forms for lexical tools: each gate query also goes out as keywords, made by one fixed rule from the
+query alone, so no competitor's query is tuned by hand and nothing looks at the answers. Each tool is scored on its
+better form.
+
+The rule: drop English function words and generic code nouns; keep identifier-like words first (a capital after the
+first letter, an underscore, a dot or a digit), then the longest words, at most MAX_TERMS, in the query's order. Three
+terms, because lexical tools AND their terms: every extra word is one more that must appear in the file.
+"""
+
+import re
+
+MAX_TERMS = 3
+_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+_IDENTIFIER = re.compile(r".[A-Z]|[_.0-9]")
+STOPWORDS = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "but",
+        "nor",
+        "of",
+        "to",
+        "in",
+        "on",
+        "at",
+        "by",
+        "for",
+        "from",
+        "with",
+        "without",
+        "into",
+        "onto",
+        "over",
+        "under",
+        "than",
+        "then",
+        "that",
+        "this",
+        "these",
+        "those",
+        "it",
+        "its",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "should",
+        "would",
+        "may",
+        "might",
+        "must",
+        "will",
+        "shall",
+        "not",
+        "no",
+        "so",
+        "as",
+        "if",
+        "when",
+        "while",
+        "whose",
+        "which",
+        "what",
+        "who",
+        "whom",
+        "where",
+        "how",
+        "why",
+        "all",
+        "any",
+        "each",
+        "every",
+        "some",
+        "such",
+        "only",
+        "own",
+        "same",
+        "other",
+        "one",
+        "two",
+        "up",
+        "down",
+        "out",
+        "off",
+        "again",
+        "once",
+        "there",
+        "here",
+        "very",
+        "just",
+        "also",
+        "more",
+        "most",
+        "less",
+        "least",
+        "too",
+        "i",
+        "me",
+        "my",
+        "we",
+        "us",
+        "our",
+        "you",
+        "your",
+        "he",
+        "him",
+        "his",
+        "she",
+        "her",
+        "they",
+        "them",
+        "their",
+        "class",
+        "classes",
+        "method",
+        "methods",
+        "function",
+        "functions",
+        "file",
+        "files",
+        "code",
+        "module",
+        "modules",
+        "type",
+        "types",
+        "way",
+        "ways",
+        "thing",
+        "things",
+        "base",
+        "use",
+        "using",
+        "used",
+        "make",
+        "makes",
+        "made",
+        "get",
+        "gets",
+    ]
+)
+
+
+def keywords(query: str) -> str:
+    """`query` as at most MAX_TERMS keywords; the query itself when nothing is left after the stopwords."""
+    seen: dict[str, str] = {}
+    for word in _WORD.findall(query):
+        if word.lower() not in STOPWORDS:
+            seen.setdefault(word.lower(), word)
+    words = list(seen.values())
+    if not words:
+        return query.strip()
+    ranked = sorted(range(len(words)), key=lambda i: (not _IDENTIFIER.search(words[i]), -len(words[i]), i))
+    keep = sorted(ranked[:MAX_TERMS])
+    return " ".join(words[i] for i in keep)

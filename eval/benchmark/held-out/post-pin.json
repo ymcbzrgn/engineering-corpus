@@ -1,0 +1,245 @@
+{
+ "github": {
+  "ar-doc-variables": [
+   "github.com/coleam00/archon/.claude/skills/archon-cli/authoring/authoring-workflows.md",
+   "github.com/coleam00/archon/.claude/skills/archon-cli/authoring/variables.md",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/guides/workflow-triggers.md",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/reference/workflow-language.md",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/loop-group/until-bash.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/workflow/workflow.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/references.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dry-run/context.ts",
+   "github.com/coleam00/archon/packages/workflows/src/include/command-prompts.ts",
+   "github.com/coleam00/archon/packages/workflows/src/schemas/node-validation.ts",
+   "github.com/coleam00/archon/packages/workflows/src/workflow-variables.ts"
+  ],
+  "ar-loop-until": [
+   "github.com/coleam00/archon/packages/core/src/operations/workflow/abandon.test.ts",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/reference/workflow-language.md"
+  ],
+  "ar-slack-socket": [
+   "github.com/coleam00/archon/packages/chat-contract/README.md",
+   "github.com/coleam00/archon/packages/core/src/providers/process-provider.ts",
+   "github.com/coleam00/archon/packages/core/src/workflows/sql-host.ts",
+   "github.com/coleam00/archon/packages/provider-contract/README.md",
+   "github.com/coleam00/archon/packages/providers/src/codex/scope.ts",
+   "github.com/coleam00/archon/packages/providers/src/codex/stream.ts",
+   "github.com/coleam00/archon/packages/workflows/src/provider-events.ts",
+   "github.com/coleam00/archon/packages/workflows/src/run-admission.ts",
+   "github.com/coleam00/archon/packages/workflows/src/run-paths.ts"
+  ],
+  "ar-worktree": [
+   "github.com/coleam00/archon/.archon/workflows/sdlc/review-eval/scripts/runs.ts",
+   "github.com/coleam00/archon/packages/cli/src/commands/workflow-transcript.ts",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/getting-started/why-archon.md",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/guides/worktrees.md",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/reference/workflow-language.md",
+   "github.com/coleam00/archon/packages/workflows/src/child-runs.ts",
+   "github.com/coleam00/archon/packages/workflows/src/schemas/workflow-node.ts"
+  ],
+  "cm-statusline": [
+   "github.com/juliusbrussee/caveman/docs/releases/v4.1.0.md"
+  ],
+  "df-compaction": [
+   "github.com/bytedance/deer-flow/docs/guide/configuration.md",
+   "github.com/bytedance/deer-flow/docs/guide/memory.md"
+  ],
+  "df-doc-config": [
+   "github.com/bytedance/deer-flow/docs/guide/configuration.md",
+   "github.com/bytedance/deer-flow/docs/guide/mcp.md",
+   "github.com/bytedance/deer-flow/docs/guide/sandbox.md"
+  ],
+  "df-doctor-keys": [
+   "github.com/bytedance/deer-flow/docs/guide/configuration.md",
+   "github.com/bytedance/deer-flow/docs/guide/context.md",
+   "github.com/bytedance/deer-flow/docs/guide/im-channels.md",
+   "github.com/bytedance/deer-flow/docs/guide/knowledge-retrieval.md",
+   "github.com/bytedance/deer-flow/docs/guide/mcp.md",
+   "github.com/bytedance/deer-flow/docs/guide/memory.md",
+   "github.com/bytedance/deer-flow/docs/guide/sandbox.md",
+   "github.com/bytedance/deer-flow/docs/guide/skills-and-tools.md"
+  ],
+  "df-memory-api": [
+   "github.com/bytedance/deer-flow/docs/guide/context.md",
+   "github.com/bytedance/deer-flow/docs/guide/deployment.md",
+   "github.com/bytedance/deer-flow/docs/guide/mcp.md",
+   "github.com/bytedance/deer-flow/docs/guide/memory.md",
+   "github.com/bytedance/deer-flow/docs/guide/sandbox.md"
+  ],
+  "mp-whisper-subtitles": [
+   "github.com/harry0703/moneyprinterturbo/docs/release-notes-v1.3.10.md"
+  ],
+  "pi-doc-compaction": [
+   "github.com/earendil-works/pi/apps/p3/docs/base-inventory/base-inventory-sol.md"
+  ],
+  "pi-doc-env": [
+   "github.com/earendil-works/pi/apps/p2/docs/handoff.md",
+   "github.com/earendil-works/pi/apps/p2/docs/mcp-durable.md",
+   "github.com/earendil-works/pi/apps/p2/docs/remote-envs.md"
+  ],
+  "pi-exec-killed": [
+   "github.com/earendil-works/pi/apps/p2/docs/chord-next-walkthrough.md",
+   "github.com/earendil-works/pi/apps/p2/docs/mcp-durable.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p2-notes.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-reviews/pl-agent.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-reviews/rev-ho-opus.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-reviews/rev-ho-sol.md",
+   "github.com/earendil-works/pi/apps/p3/docs/resources-code/book.md",
+   "github.com/earendil-works/pi/packages/chord/docs/design.md",
+   "github.com/earendil-works/pi/packages/chord/docs/guide-plugins-hosts/book.md",
+   "github.com/earendil-works/pi/packages/chord/docs/slice-7b/book.md",
+   "github.com/earendil-works/pi/packages/chord/docs/slice-7c.md",
+   "github.com/earendil-works/pi/packages/durable/docs/suspendable/spec.md"
+  ],
+  "pi-retry-dropped": [
+   "github.com/earendil-works/pi/apps/p2/README.md",
+   "github.com/earendil-works/pi/apps/p2/docs/mcp-durable.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-functions/README.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-reviews/rel-sol.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-reviews/v2-review-fable.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-walkthrough.md",
+   "github.com/earendil-works/pi/apps/p2/plugins/envs/sandbox/p2-sandbox.mjs",
+   "github.com/earendil-works/pi/apps/p2/src/hosts/tui-radius.ts",
+   "github.com/earendil-works/pi/apps/p2/src/runtime/fetch.ts",
+   "github.com/earendil-works/pi/apps/p3/docs/handoff.md",
+   "github.com/earendil-works/pi/apps/p3/docs/resources-code/book.md",
+   "github.com/earendil-works/pi/packages/chord/docs/slices.md",
+   "github.com/earendil-works/pi/packages/mcp/src/oauth/auth-provider.ts"
+  ],
+  "pi-skill-load": [
+   "github.com/earendil-works/pi/packages/chord/docs/design.md"
+  ],
+  "pi-truncate-tail": [
+   "github.com/earendil-works/pi/apps/p2/README.md",
+   "github.com/earendil-works/pi/apps/p2/docs/codemode-tools/brief.md",
+   "github.com/earendil-works/pi/apps/p2/docs/discord.md",
+   "github.com/earendil-works/pi/apps/p2/docs/mcp-durable.md",
+   "github.com/earendil-works/pi/apps/p2/docs/workflows.md",
+   "github.com/earendil-works/pi/apps/p2/plugins/discord/worker.ts",
+   "github.com/earendil-works/pi/apps/p2/plugins/terminals/main.ts",
+   "github.com/earendil-works/pi/apps/p2/src/runtime/shell.ts",
+   "github.com/earendil-works/pi/apps/p2/src/tui/components/bash-execution.ts"
+  ],
+  "sk-doc-presets": [
+   "github.com/github/spec-kit/docs/bundles/cli.md",
+   "github.com/github/spec-kit/docs/bundles/publishing.md",
+   "github.com/github/spec-kit/docs/how-to/customization.md",
+   "github.com/github/spec-kit/docs/overview/catalogs.md",
+   "github.com/github/spec-kit/docs/overview/history.md",
+   "github.com/github/spec-kit/docs/presets/api.md",
+   "github.com/github/spec-kit/docs/presets/catalogs.md",
+   "github.com/github/spec-kit/docs/presets/overview.md",
+   "github.com/github/spec-kit/docs/presets/publishing.md",
+   "github.com/github/spec-kit/newsletters/2026-October.md"
+  ],
+  "sk-remove-extension-skills": [
+   "github.com/github/spec-kit/docs/presets/cli.md"
+  ]
+ },
+ "searchcode": {
+  "ar-doc-variables": [
+   "github.com/coleam00/archon/packages/workflows/src/dag/loop-scope.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/loop-group/iteration.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/loop-group/loop-group-body-inputs.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/loop-group/resume.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/loop/iteration-stream.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/nodes/workflow/workflow.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/provider-resolution.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/references.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/run-layers.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dry-run/context.ts",
+   "github.com/coleam00/archon/packages/workflows/src/executor/test-utils.ts",
+   "github.com/coleam00/archon/packages/workflows/src/include/command-prompts.ts",
+   "github.com/coleam00/archon/packages/workflows/src/run-dispatch.ts",
+   "github.com/coleam00/archon/packages/workflows/src/schemas/node-validation.ts",
+   "github.com/coleam00/archon/packages/workflows/src/workflow-variables.ts"
+  ],
+  "ar-loop-until": [
+   "github.com/coleam00/archon/packages/core/src/operations/workflow/abandon.test.ts",
+   "github.com/coleam00/archon/packages/docs-web/src/content/docs/reference/workflow-language.md"
+  ],
+  "ar-slack-socket": [
+   "github.com/coleam00/archon/packages/core/src/db/workflow-gate-deferral.integration.test.ts",
+   "github.com/coleam00/archon/packages/core/src/db/workflows.origin.integration.test.ts",
+   "github.com/coleam00/archon/packages/core/src/providers/process-provider.ts",
+   "github.com/coleam00/archon/packages/core/src/workflows/sql-host.ts",
+   "github.com/coleam00/archon/packages/providers/src/codex/scope.ts",
+   "github.com/coleam00/archon/packages/providers/src/codex/stream.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/__tests__/retry-transient.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/pause.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/provider-resolution.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/executor.admission.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/provider-events.ts",
+   "github.com/coleam00/archon/packages/workflows/src/run-admission.ts",
+   "github.com/coleam00/archon/packages/workflows/src/run-paths.ts"
+  ],
+  "ar-worktree": [
+   "github.com/coleam00/archon/.archon/workflows/sdlc/review-eval/scripts/runs.ts",
+   "github.com/coleam00/archon/packages/cli/src/commands/workflow-inspect.test.ts",
+   "github.com/coleam00/archon/packages/cli/src/commands/workflow-runs.test.ts",
+   "github.com/coleam00/archon/packages/cli/src/commands/workflow-transcript.ts",
+   "github.com/coleam00/archon/packages/core/src/handlers/commands/workflow-runs.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/child-runs.fan-out-pauses.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/child-runs.fan-out.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/child-runs.lifecycle.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/child-runs.ts",
+   "github.com/coleam00/archon/packages/workflows/src/dag/run-terminal.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/executor.start.test.ts",
+   "github.com/coleam00/archon/packages/workflows/src/schemas-include.test.ts"
+  ],
+  "df-doctor-keys": [
+   "github.com/bytedance/deer-flow/frontend/src/components/workspace/settings/model-catalog-dialog.tsx"
+  ],
+  "dg-rate-limit": [
+   "github.com/dograh-hq/dograh/api/services/workflow/prompt_replay.py"
+  ],
+  "mp-whisper-subtitles": [
+   "github.com/harry0703/moneyprinterturbo/test/services/test_subtitle_alignment_publication.py"
+  ],
+  "pi-doc-env": [
+   "github.com/earendil-works/pi/apps/p2/plugins/envs/sandbox/p2-sandbox.mjs",
+   "github.com/earendil-works/pi/apps/p2/plugins/models/config-value.ts"
+  ],
+  "pi-exec-killed": [
+   "github.com/earendil-works/pi/apps/p2/docs/mcp-durable.md",
+   "github.com/earendil-works/pi/apps/p2/docs/p3-reviews/rev-ho-sol.md",
+   "github.com/earendil-works/pi/apps/p2/test/p2/agent-plugins.test.ts",
+   "github.com/earendil-works/pi/apps/p2/test/p2/terminal-tool-unit.test.ts",
+   "github.com/earendil-works/pi/apps/p3/docs/base-inventory/base-inventory-astra.md",
+   "github.com/earendil-works/pi/apps/p3/docs/resources-code/book.md",
+   "github.com/earendil-works/pi/packages/chord/docs/slice-7c.md"
+  ],
+  "pi-retry-dropped": [
+   "github.com/earendil-works/pi/apps/p2/plugins/chat/web.tsx",
+   "github.com/earendil-works/pi/apps/p2/plugins/envs/sandbox/p2-sandbox.mjs",
+   "github.com/earendil-works/pi/apps/p2/plugins/mcp/instances.ts",
+   "github.com/earendil-works/pi/apps/p2/plugins/radius/brain.ts",
+   "github.com/earendil-works/pi/apps/p2/src/hosts/server.ts",
+   "github.com/earendil-works/pi/apps/p2/src/hosts/tui-radius.ts",
+   "github.com/earendil-works/pi/apps/p2/src/runtime/worker.ts",
+   "github.com/earendil-works/pi/packages/mcp/src/oauth/auth-provider.ts",
+   "github.com/earendil-works/pi/packages/mcp/test/auth-provider.test.ts"
+  ],
+  "pi-skill-load": [
+   "github.com/earendil-works/pi/packages/chord/docs/decisions.md",
+   "github.com/earendil-works/pi/packages/chord/docs/design.md"
+  ],
+  "pi-truncate-tail": [
+   "github.com/earendil-works/pi/apps/p2/plugins/models/provider-config.ts",
+   "github.com/earendil-works/pi/apps/p2/plugins/terminals/Terminal.tsx",
+   "github.com/earendil-works/pi/apps/p2/plugins/terminals/main.ts",
+   "github.com/earendil-works/pi/apps/p2/src/hosts/server.ts",
+   "github.com/earendil-works/pi/apps/p2/src/hosts/tui-clipboard.ts"
+  ],
+  "sk-doc-presets": [
+   "github.com/github/spec-kit/docs/bundles/publishing.md",
+   "github.com/github/spec-kit/docs/presets/api.md",
+   "github.com/github/spec-kit/docs/presets/catalogs.md",
+   "github.com/github/spec-kit/docs/presets/overview.md",
+   "github.com/github/spec-kit/docs/presets/publishing.md"
+  ],
+  "sk-remove-extension-skills": [
+   "github.com/github/spec-kit/docs/presets/cli.md"
+  ]
+ }
+}

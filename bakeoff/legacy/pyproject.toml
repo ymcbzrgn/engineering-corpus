@@ -1,0 +1,18 @@
+[project]
+name = "corpus-bakeoff-legacy"
+version = "0.0.0"
+description = "Bake-off env for arms whose modeling code predates transformers 5: jina-v2-code and coderankembed."
+requires-python = ">=3.11"
+dependencies = [
+    # CodeRankEmbed's modeling code imports einops.
+    "einops>=0.8",
+    "numpy>=2.4.6",
+    "sentence-transformers>=5.1,<6",
+    "torch>=2.15",
+    # Jina's code (jina-bert-v2-qk-post-norm @ 3baf9e3a, its latest commit) imports a helper transformers 5 removed.
+    "transformers>=4.57,<5",
+]
+
+[tool.uv]
+# A measurement env, not a package; it runs ../embed.py.
+package = false

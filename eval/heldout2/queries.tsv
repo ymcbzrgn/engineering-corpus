@@ -1,0 +1,40 @@
+issue:bytedance/deer-flow#7573	where does start_run turn null or omitted input into an empty object before the graph runs
+issue:earendil-works/pi#11520	where does the agent session resolve OAuth for compaction summaries and pass the token as apiKey to the model runtime stream
+issue:github/spec-kit#5194	create_new_feature_branch.py --number validation regex and int conversion of a very long digit string
+issue:panniantong/agent-reach#823	opencli twitter subcommands documented in the social skill reference for reading a user's tweets
+issue:egonex-ai/understand-anything#484	merge-batch-graphs.py load_batch reads batch part files and merges multi-part batches
+issue:juliusbrussee/caveman#1222	tested_agent_version pin in the claude agent profile used by the conformance check
+issue:coleam00/archon#3403	registerRepository rewrites default_cwd of an existing codebase with the same repo name from a local checkout
+issue:d4vinci/scrapling#428	can the stealthy fetcher get past Akamai bot protection on a retailer site
+issue:shubhamsaboo/awesome-llm-apps#588	multi-agent team examples where agents coordinate through a shared repository or task board
+issue:dograh-hq/dograh#952	Dockerfile base image for the api service and whether the Node version is pinned
+issue:phodal/routa#393	tauri-release workflow that creates the GitHub release and how its release notes or changelog are produced
+issue:bytedance/deer-flow#7657	RunManager lock held during run admission blocks the heartbeat that renews leases of active runs
+issue:harry0703/moneyprinterturbo#1309	prompt that generates search terms for stock footage and what happens when a term returns no videos
+issue:earendil-works/pi#11611	TUI draws the cursor in the input editor; handle terminal focus in and focus out events to hide it
+issue:github/spec-kit#5086	PresetResolver resolve_with_source decides project override by checking the overrides directory path
+issue:panniantong/agent-reach#668	choose the browser reading tool per platform in configuration instead of hardcoding opencli
+issue:egonex-ai/understand-anything#536	React insertBefore NotFoundError and black screen when clicking a deeply nested node in the dashboard
+issue:juliusbrussee/caveman#1246	opencode plugin export format and plugin API version compatibility
+issue:coleam00/archon#3190	loop node until_bash timeout uses the default subprocess timeout instead of the node's timeout setting
+issue:d4vinci/scrapling#234	StealthyFetcher fails to fetch a site protected by a web application firewall
+issue:shubhamsaboo/awesome-llm-apps#1030	agent examples that adapt themselves from outcome feedback such as profit and loss
+issue:dograh-hq/dograh#675	Vertex AI configuration for Gemini LLM, realtime audio and TTS with service account credentials
+issue:phodal/routa#406	task changes API route is slow because the task list refresh serializes a heavy payload in Next.js
+issue:tauricresearch/tradingagents#1282	how does TradingAgents choose its LLM provider and how do I add support for another one
+issue:bytedance/deer-flow#7359	stage_document_bytes cancellation leaves the staging file and the open file handle behind
+issue:earendil-works/pi#11510	which provider errors are retried automatically and whether a generic failure from the openai-responses API is treated as transient
+docs-page:dograh-hq/dograh:docs/deployment/authentication.mdx	switch self-hosted Dograh from local login to Stack Auth social sign-in with environment variables
+docs-page:panniantong/agent-reach:README.md	how agent-reach falls back to a second tool when the preferred tool for a platform fails
+docs-page:shubhamsaboo/awesome-llm-apps:README.md	example apps that give an LLM agent long-term memory
+docs-page:juliusbrussee/caveman:docs/technical/stats-accounting.md	how caveman stats estimates tokens saved and the dollar value of the savings
+docs-page:coleam00/archon:packages/docs-web/src/content/docs/guides/remotion-workflow.md	archon workflow that generates a Remotion video and renders it with bash nodes
+docs-page:bytedance/deer-flow:backend/docs/extension-agent-runs.md	extension API to create a thread and start an agent run with an idempotency key
+docs-page:earendil-works/pi:packages/coding-agent/docs/usage.md	queue a follow-up message while the agent is still working in the terminal
+docs-page:tauricresearch/tradingagents:README.md	resume an interrupted trading analysis run from the last checkpoint
+docs-page:github/spec-kit:docs/integrations/docker-agent.md	set up the docker-agent integration with specify init and enable skills in the agent yaml
+docs-page:d4vinci/scrapling:docs/spiders/getting-started.md	write a spider with start_urls and a parse callback that yields items and follows links
+docs-page:harry0703/moneyprinterturbo:docs/release-notes-v1.3.9.md	mpt pip package commands to start the web UI and the new image zoom effects
+docs-page:egonex-ai/understand-anything:docs/superpowers/specs/2026-03-18-multi-platform-simple-design.md	design for making the skills work on Codex, OpenCode and Cursor without a build step
+docs-page:phodal/routa:docs/issues/2026-04-08-acp-deserialize-error-debugging-trace.md	ACP error failed to deserialize response after a permission request from codex
+docs-page:dograh-hq/dograh:docs/voice-agent/tools/mcp-tool.mdx	connect a remote MCP server to a voice agent and limit which of its tools are exposed

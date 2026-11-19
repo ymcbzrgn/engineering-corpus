@@ -1,0 +1,202 @@
+{
+  "deer-flow-i7573": {
+    "kind": "issue",
+    "source": "issue bytedance/deer-flow#7573",
+    "basis": "judgement"
+  },
+  "pi-i11520": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#11520",
+    "basis": "rule"
+  },
+  "spec-kit-i5194": {
+    "kind": "issue",
+    "source": "issue github/spec-kit#5194",
+    "basis": "rule"
+  },
+  "agent-reach-i823": {
+    "kind": "issue",
+    "source": "issue panniantong/agent-reach#823",
+    "basis": "judgement"
+  },
+  "understand-anything-i484": {
+    "kind": "issue",
+    "source": "issue egonex-ai/understand-anything#484",
+    "basis": "rule"
+  },
+  "caveman-i1222": {
+    "kind": "issue",
+    "source": "issue juliusbrussee/caveman#1222",
+    "basis": "rule"
+  },
+  "archon-i3403": {
+    "kind": "issue",
+    "source": "issue coleam00/archon#3403",
+    "basis": "rule"
+  },
+  "scrapling-i428": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#428",
+    "basis": "judgement"
+  },
+  "awesome-llm-apps-i588": {
+    "kind": "issue",
+    "source": "issue shubhamsaboo/awesome-llm-apps#588",
+    "basis": "judgement"
+  },
+  "dograh-i952": {
+    "kind": "issue",
+    "source": "issue dograh-hq/dograh#952",
+    "basis": "judgement"
+  },
+  "routa-i393": {
+    "kind": "issue",
+    "source": "issue phodal/routa#393",
+    "basis": "judgement"
+  },
+  "deer-flow-i7657": {
+    "kind": "issue",
+    "source": "issue bytedance/deer-flow#7657",
+    "basis": "rule"
+  },
+  "moneyprinterturbo-i1309": {
+    "kind": "issue",
+    "source": "issue harry0703/moneyprinterturbo#1309",
+    "basis": "judgement"
+  },
+  "pi-i11611": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#11611",
+    "basis": "judgement"
+  },
+  "spec-kit-i5086": {
+    "kind": "issue",
+    "source": "issue github/spec-kit#5086",
+    "basis": "judgement"
+  },
+  "agent-reach-i668": {
+    "kind": "issue",
+    "source": "issue panniantong/agent-reach#668",
+    "basis": "judgement"
+  },
+  "understand-anything-i536": {
+    "kind": "issue",
+    "source": "issue egonex-ai/understand-anything#536",
+    "basis": "judgement"
+  },
+  "caveman-i1246": {
+    "kind": "issue",
+    "source": "issue juliusbrussee/caveman#1246",
+    "basis": "judgement"
+  },
+  "archon-i3190": {
+    "kind": "issue",
+    "source": "issue coleam00/archon#3190",
+    "basis": "judgement"
+  },
+  "scrapling-i234": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#234",
+    "basis": "judgement"
+  },
+  "awesome-llm-apps-i1030": {
+    "kind": "issue",
+    "source": "issue shubhamsaboo/awesome-llm-apps#1030",
+    "basis": "judgement"
+  },
+  "dograh-i675": {
+    "kind": "issue",
+    "source": "issue dograh-hq/dograh#675",
+    "basis": "judgement"
+  },
+  "routa-i406": {
+    "kind": "issue",
+    "source": "issue phodal/routa#406",
+    "basis": "judgement"
+  },
+  "tradingagents-i1282": {
+    "kind": "issue",
+    "source": "issue tauricresearch/tradingagents#1282",
+    "basis": "judgement"
+  },
+  "deer-flow-i7359": {
+    "kind": "issue",
+    "source": "issue bytedance/deer-flow#7359",
+    "basis": "rule"
+  },
+  "pi-i11510": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#11510",
+    "basis": "judgement"
+  },
+  "dograh-p-authentication": {
+    "kind": "docs-page",
+    "source": "docs page dograh-hq/dograh:docs/deployment/authentication.mdx",
+    "basis": "rule"
+  },
+  "agent-reach-p-readme": {
+    "kind": "docs-page",
+    "source": "docs page panniantong/agent-reach:README.md",
+    "basis": "rule"
+  },
+  "awesome-llm-apps-p-readme": {
+    "kind": "docs-page",
+    "source": "docs page shubhamsaboo/awesome-llm-apps:README.md",
+    "basis": "rule"
+  },
+  "caveman-p-stats-accounting": {
+    "kind": "docs-page",
+    "source": "docs page juliusbrussee/caveman:docs/technical/stats-accounting.md",
+    "basis": "rule"
+  },
+  "archon-p-remotion-workflow": {
+    "kind": "docs-page",
+    "source": "docs page coleam00/archon:packages/docs-web/src/content/docs/guides/remotion-workflow.md",
+    "basis": "rule"
+  },
+  "deer-flow-p-extension-agent-runs": {
+    "kind": "docs-page",
+    "source": "docs page bytedance/deer-flow:backend/docs/extension-agent-runs.md",
+    "basis": "rule"
+  },
+  "pi-p-usage": {
+    "kind": "docs-page",
+    "source": "docs page earendil-works/pi:packages/coding-agent/docs/usage.md",
+    "basis": "rule"
+  },
+  "tradingagents-p-readme": {
+    "kind": "docs-page",
+    "source": "docs page tauricresearch/tradingagents:README.md",
+    "basis": "rule"
+  },
+  "spec-kit-p-docker-agent": {
+    "kind": "docs-page",
+    "source": "docs page github/spec-kit:docs/integrations/docker-agent.md",
+    "basis": "rule"
+  },
+  "scrapling-p-getting-started": {
+    "kind": "docs-page",
+    "source": "docs page d4vinci/scrapling:docs/spiders/getting-started.md",
+    "basis": "rule"
+  },
+  "moneyprinterturbo-p-release-notes-v1-3-9": {
+    "kind": "docs-page",
+    "source": "docs page harry0703/moneyprinterturbo:docs/release-notes-v1.3.9.md",
+    "basis": "rule"
+  },
+  "understand-anything-p-2026-03-18-multi-platform-simple-design": {
+    "kind": "docs-page",
+    "source": "docs page egonex-ai/understand-anything:docs/superpowers/specs/2026-03-18-multi-platform-simple-design.md",
+    "basis": "rule"
+  },
+  "routa-p-2026-04-08-acp-deserialize-error-debugging-trace": {
+    "kind": "docs-page",
+    "source": "docs page phodal/routa:docs/issues/2026-04-08-acp-deserialize-error-debugging-trace.md",
+    "basis": "rule"
+  },
+  "dograh-p-mcp-tool": {
+    "kind": "docs-page",
+    "source": "docs page dograh-hq/dograh:docs/voice-agent/tools/mcp-tool.mdx",
+    "basis": "rule"
+  }
+}

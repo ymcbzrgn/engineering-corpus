@@ -1,0 +1,89 @@
+# One path per line: `agent` or `other`, a tab, then the repo-relative path (case is ignored by the rule).
+# The Rust rule (`doc_kind::is_agent_instructions`) and the Python rule (`roles.is_agent_instructions`) must both
+# agree with every line: crates/corpus-core/src/doc_kind.rs and tests/test_roles.py read this file.
+#
+# Agent context files, by name.
+agent	AGENTS.md
+agent	elixir/AGENTS.md
+agent	CLAUDE.md
+agent	docs/CLAUDE.md
+agent	GEMINI.md
+agent	SKILL.md
+agent	skills/commit/SKILL.md
+agent	.agents/skills/slack/SKILL.md
+agent	.github/copilot-instructions.md
+agent	.cursorrules
+agent	.windsurfrules
+agent	.clinerules
+agent	Agents.MD
+# Prompt, instruction, chat mode and agent files, by suffix.
+agent	prompts/review.prompt.md
+agent	.github/instructions/ts.instructions.md
+agent	.github/chatmodes/plan.chatmode.md
+agent	.github/agents/fix-issue.agent.md
+agent	tools/triage.agent.md
+agent	.cursor/rules/style.mdc
+agent	review.prompty
+# Tool folders: every file in them.
+agent	.claude/settings.json
+agent	.claude/hooks/pre-commit.sh
+agent	.claude/commands/adr/new.md
+agent	.codex/skills/commit/SKILL.md
+agent	.cursor/rules/style.md
+agent	.windsurf/rules/a.md
+agent	.roo/rules/a.md
+agent	.kiro/steering/product.md
+agent	.gemini/commands/build.toml
+agent	.gemini/settings.json
+# Agent, subagent, command and prompt folders: text files only, wherever the folder sits.
+agent	agents/code-reviewer.md
+agent	agents/nested/deep/AGENT.md
+agent	plugins/caveman/agents/cavecrew-builder.md
+agent	Agents/Reviewer.MD
+agent	skills/skill-creator/agents/grader.md
+agent	subagents/planner.md
+agent	packages/coding-agent/examples/extensions/subagent/agents/planner.md
+agent	commands/plan.md
+agent	.archon/commands/defaults/archon-assist.md
+agent	plugins/ruview/commands/ruview-start.md
+agent	.opencode/commands/go-build.md
+agent	.opencode/prompts/agents/php-reviewer.txt
+agent	.pi/prompts/pr.md
+agent	prompts/system.md
+agent	crates/core/src/agent/prompts/SOUL.md
+agent	scripts/shortcuts/work/prompts/start.txt
+# Not agent instructions: ordinary docs and code that only share a word.
+other	README.md
+other	docs/claude-api.md
+other	docs/install/agent.md
+other	agent.md
+other	agents.txt
+other	my-agents/notes.md
+other	commands.md
+other	prompt-engineering.md
+other	src/prompts.py
+other	.claude-plugin/plugin.json
+other	.agents/adr/0002-ship-as-a-claude-code-plugin.md
+other	.gemini-notes/a.md
+# A folder named like an agent folder, but the file is code, data or an index page.
+other	src/agents/runner.py
+other	src/agents/runner.ts
+other	src/agents/config.yaml
+other	commands/build.ts
+other	src/commands/mod.rs
+other	agents/README.md
+other	agents/index.md
+other	agents/CHANGELOG.md
+other	prompts/LICENSE.md
+other	crates/core/src/agents/middlewares/mod.rs
+# Docs sites and the Mintlify and Docusaurus pages in them.
+other	docs/agents/overview.md
+other	docs/commands/build.md
+other	documentation/prompts/intro.md
+other	frontend/src/content/en/harness/subagents/delegation.mdx
+# Tests, fixtures and evals: inputs, not instructions.
+other	tests/fixtures/agents/a.md
+other	test/commands/x.md
+other	spec/prompts/a.md
+other	evals/prompts/en.txt
+other	benchmarks/ordinary-model-floor/prompts/cache-miss.md

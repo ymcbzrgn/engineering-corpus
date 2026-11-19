@@ -1,0 +1,27 @@
+# Rust
+/target/
+
+# Python
+/.venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/dist/
+
+# maturin develop puts the compiled extension next to the Python sources
+/python/engineering_corpus/*.so
+/python/engineering_corpus/*.pyd
+
+# Runtime data: clones, index, model cache
+/data/
+
+# Bake-off harness environment (its own uv project)
+/bakeoff/.venv/
+/bakeoff/legacy/.venv/
+
+# An agent's own memory folder never belongs in the repo.
+/.claude/agent-memory/
+
+# claude plugin eval writes its reports here (evals/README.md)
+/evals/results/
+/evals/mocks/

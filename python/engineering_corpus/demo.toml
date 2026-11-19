@@ -1,0 +1,15 @@
+# The `corpus demo` corpus: two small repos, pinned. At these commits Betterleaks 1.9.0 found no secrets
+# (2026-10-29), so the demo indexes them without the scan and works on a machine that has no Betterleaks.
+# Change a pin only after scanning the new commit.
+
+[[repos]]
+url = "https://github.com/pallets/itsdangerous"
+default_branch = "main"
+licence = "BSD-3-Clause"
+commit = "672971d66a2ef9f85151e53283113f33d642dabd"
+
+[[repos]]
+url = "https://github.com/BurntSushi/walkdir"
+default_branch = "master"
+licence = "Unlicense"
+commit = "6fd031c82ba5a4204b4ce6eae73dacb00dc072ec"

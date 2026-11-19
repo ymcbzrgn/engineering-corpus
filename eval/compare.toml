@@ -1,0 +1,87 @@
+# The multi-repo corpus for corpus_compare and the corpus_usage and corpus_compare eval strata: 14 permissive
+# repos that solve the same problems (agent loops, tool calls, memory, LLM clients), pinned, smallest first, about
+# 104,000 chunks. Indexing resumes by repo, so it can run a night at a time.
+
+[[repos]]
+url = "https://github.com/Panniantong/Agent-Reach"
+default_branch = "main"
+licence = "MIT"
+commit = "14c213405669414492bda0f8d52cc6531d062c45"
+
+[[repos]]
+url = "https://github.com/microsoft/markitdown"
+default_branch = "main"
+licence = "MIT"
+commit = "7482c092d9c0074a89803c9fdb63a969e7fe17fc"
+
+[[repos]]
+url = "https://github.com/TauricResearch/TradingAgents"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "c4544913a14ed3df5f1ed7b9e8483270ce20682a"
+
+[[repos]]
+url = "https://github.com/harry0703/MoneyPrinterTurbo"
+default_branch = "main"
+licence = "MIT"
+commit = "4318f3a02ea83b4a75efd68e35b8d88a1f3b9d28"
+
+[[repos]]
+url = "https://github.com/Egonex-AI/Understand-Anything"
+default_branch = "main"
+licence = "MIT"
+commit = "4e6d3299017a7432da15957874992837a315c5b4"
+
+[[repos]]
+url = "https://github.com/D4Vinci/Scrapling"
+default_branch = "main"
+licence = "BSD-3-Clause"
+commit = "26dc85a4fa307257fb5c669c80aa44b15acb84c4"
+
+[[repos]]
+url = "https://github.com/Shubhamsaboo/awesome-llm-apps"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "6c16b23f1bacd0fdf240bb5141ef45e59e82c306"
+
+[[repos]]
+url = "https://github.com/github/spec-kit"
+default_branch = "main"
+licence = "MIT"
+commit = "7370e592f3cd9c06e5b698983957e227c75b30e2"
+
+[[repos]]
+url = "https://github.com/dograh-hq/dograh"
+default_branch = "main"
+licence = "BSD-2-Clause"
+commit = "5166e406b48d12d8f4445423605c5f16b5797c41"
+
+[[repos]]
+url = "https://github.com/JuliusBrussee/caveman"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "9b68f7ed12b05e7efaff18e65c5a3fc2849fd0a4"
+
+[[repos]]
+url = "https://github.com/coleam00/Archon"
+default_branch = "dev"
+licence = "MIT"
+commit = "716bfc12208d3c9021e1bc0ccfb191069337f95c"
+
+[[repos]]
+url = "https://github.com/earendil-works/pi"
+default_branch = "main"
+licence = "MIT"
+commit = "8ffea8a1bfdc32523ab056549b26141018c1e700"
+
+[[repos]]
+url = "https://github.com/phodal/routa"
+default_branch = "main"
+licence = "MIT"
+commit = "9dc7b7be8fa92b760f6ebf0ac7f8b44db1b4dc34"
+
+[[repos]]
+url = "https://github.com/bytedance/deer-flow"
+default_branch = "main"
+licence = "MIT"
+commit = "35656d6a9fe2ac76ddcf40335ede7361504ddf5b"

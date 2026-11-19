@@ -1,0 +1,55 @@
+[package]
+name = "corpus-core"
+description = "Engine core behind `corpus index` and `corpus serve`."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+arrow-array = "58"
+arrow-schema = "58"
+futures = "0.3"
+# corpus_grep: the regex engine ripgrep uses.
+regex = "1.13"
+# Licence detection: SPDX expressions and text matching, with the licence texts built in.
+spdx = { version = "0.13", features = ["detection", "detection-inline-cache"] }
+# Secret masking: Betterleaks' JSON report, read from a temp copy of the walked files.
+serde_json = "1.0"
+# Incremental indexing: a chunk's vector is reused under the SHA-256 of the embedding profile and its text.
+sha2 = "0.10"
+tempfile = "3.27"
+gix = { version = "0.90", default-features = false, features = ["sha1", "max-performance"] }
+# Model files come from Hugging Face (blocking client, rustls).
+hf-hub = { version = "0.5", default-features = false, features = ["ureq", "rustls-tls"] }
+# lancedb 0.40.0 does not compile without `remote`: src/job.rs uses Error::Http, which only that feature defines.
+# The feature uses rustls (no OpenSSL). Drop it once a release fixes this.
+lancedb = { version = "0.40", features = ["remote"] }
+# The engine builds its own ONNX Runtime sessions so it can keep them on the CPU. It loads ONNX Runtime at run time
+# (`load-dynamic`) from the onnxruntime wheel, whose library installs from glibc 2.28; the binaries ort downloads need
+# glibc 2.39. The Python package points ORT_DYLIB_PATH at it.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-22", "load-dynamic"] }
+tokenizers = { version = "0.23", default-features = false, features = ["onig"] }
+# The symbol index: GitHub's tagging engine, and the grammars whose crates ship a tags query.
+tree-sitter = "0.27"
+tree-sitter-tags = "0.27"
+tree-sitter-c = "0.24"
+tree-sitter-c-sharp = "0.23"
+tree-sitter-cpp = "0.23"
+tree-sitter-dart = "0.3"
+tree-sitter-elixir = "0.3"
+tree-sitter-go = "0.25"
+tree-sitter-java = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-php = "0.25"
+tree-sitter-python = "0.25"
+tree-sitter-ruby = "0.23"
+tree-sitter-rust = "0.24"
+tree-sitter-swift = "0.7"
+tree-sitter-typescript = "0.23"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"

@@ -1,0 +1,621 @@
+# Wheels for Linux, macOS and Windows, and a clean-runner smoke test of each: the M2 exit check. Once every
+# wheel is built and every smoke test has passed, a v* tag publishes them to PyPI and a manual run to TestPyPI (M4).
+# Started by hand or by a v* tag, never by a push. The repo is private and GitHub Free gives $12 of compute a month,
+# after which runs stop: a full run costs about $4 (macOS bills $0.062 a minute), "linux" about $0.4.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "all, or linux to build and test only the Linux x86_64 wheel"
+        type: choice
+        default: linux
+        options: [linux, all]
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# protoc for LanceDB's build, pinned to the digests GitHub records for the release assets (protobuf publishes no
+# checksum files); lancedb/lancedb's setup-protoc action pins the same. To bump, read them from
+# `gh api repos/protocolbuffers/protobuf/releases/tags/v<version>`.
+env:
+  PROTOC_VERSION: "36.2"
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      wheels: ${{ steps.plan.outputs.wheels }}
+    steps:
+      - id: plan
+        env:
+          ALL: ${{ github.event_name == 'push' || inputs.platforms == 'all' }}
+        run: |
+          linux='{"name":"linux-x86_64","runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu","protoc":"linux-x86_64","sha256":"121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278"}'
+          arm='{"name":"linux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64-unknown-linux-gnu","protoc":"linux-aarch_64","sha256":"8b8f18bd2b30346efbc698dd5a73dd7c805f3ef8380f6dfc95c768f3f1852f6a"}'
+          macos='{"name":"macos-arm64","runner":"macos-15","target":"aarch64-apple-darwin","protoc":"osx-aarch_64","sha256":"9cd98a532c5c5e0c4161314de0225de27e4c8a323917b6ea7b1b714d3ae23466"}'
+          windows='{"name":"windows-x64","runner":"windows-2025","target":"x86_64-pc-windows-msvc","protoc":"win64","sha256":"f0c128dc0d8492eceece83bb459a4c0e316764b929ffbf1aa416357fd644edd3","timeout":150}'
+          if [ "$ALL" = true ]; then
+            echo "wheels=[$linux,$arm,$macos,$windows]" >> "$GITHUB_OUTPUT"
+          else
+            echo "wheels=[$linux]" >> "$GITHUB_OUTPUT"
+          fi
+
+  wheel:
+    needs: plan
+    name: wheel ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    # Windows' MSVC build took 105 of its 120 minutes on 2026-11-04 (run 41844847839), so it gets more room.
+    timeout-minutes: ${{ matrix.timeout || 120 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.wheels) }}
+    steps:
+      - uses: actions/checkout@v7
+      # On Linux the build runs in a manylinux_2_28 container, which installs protoc itself (before-script-linux).
+      - name: Install protoc
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.protoc }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          zip="$RUNNER_TEMP/protoc.zip"
+          curl -sSfL -o "$zip" "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-${PLATFORM}.zip"
+          # The checksum goes in a file that `-c` reads, from the folder of the zip: macOS 15 has a BSD `sha256sum` (so
+          # the command exists there) that rejects `--check` and a checksum on stdin, while GNU's on Windows, the BSD
+          # one and `shasum` all take a file.
+          echo "$SHA256  protoc.zip" > "$RUNNER_TEMP/protoc.sha256"
+          if command -v sha256sum > /dev/null; then
+            (cd "$RUNNER_TEMP" && sha256sum -c protoc.sha256)
+          else
+            (cd "$RUNNER_TEMP" && shasum -a 256 -c protoc.sha256)
+          fi
+          unzip -q "$zip" -d "$RUNNER_TEMP/protoc"
+          echo "PROTOC=$RUNNER_TEMP/protoc/bin/protoc" >> "$GITHUB_ENV"
+      - name: Build the wheel
+        uses: PyO3/maturin-action@v1
+        env:
+          # The minimum macOS of the wheel, which check-dist.sh requires in its tag (macosx_11_0_arm64), whatever SDK the
+          # runner image has. It changes nothing on Linux and Windows.
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        with:
+          maturin-version: "1.15.0"
+          target: ${{ matrix.target }}
+          manylinux: "2_28"
+          args: --release --strip --out dist
+          docker-options: >-
+            -e PROTOC=/usr/local/bin/protoc -e PROTOC_VERSION=${{ env.PROTOC_VERSION }}
+            -e PROTOC_PLATFORM=${{ matrix.protoc }} -e PROTOC_SHA256=${{ matrix.sha256 }}
+          before-script-linux: |
+            set -e
+            curl -fsSL -o /tmp/protoc.zip "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-${PROTOC_PLATFORM}.zip"
+            echo "${PROTOC_SHA256}  /tmp/protoc.zip" | sha256sum -c -
+            unzip -q /tmp/protoc.zip -d /usr/local
+            rm /tmp/protoc.zip
+            /usr/local/bin/protoc --version
+      # The zip writer inside maturin deflates the Windows extension 4.4 MB worse than zlib does at the same level (96.4
+      # against 91.9 MB, measured on the wheel of run 41844847839 on 2026-11-12). The script rewrites each wheel with zlib at
+      # level 9 into wheels/ and refuses to if any member, timestamp or RECORD hash would change; the smoke tests below
+      # install this rewritten wheel on every platform. Not the release profile: no code or setting of the engine changes.
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: Repack the wheel
+        shell: bash
+        run: uv run --no-project python .github/scripts/repack_wheel.py dist wheels
+      # PyPI takes files up to 100 MB without a support request; its page does not say whether that is 10^6 or 2^20 bytes,
+      # so the check counts the smaller. The Windows wheel was 96.2 MB on 2026-11-04 (run 41844847839): the warning keeps
+      # it in view long before the limit fails a release.
+      - name: Check the wheel size
+        shell: bash
+        run: |
+          set -euo pipefail
+          for wheel in wheels/*.whl; do
+            size=$(wc -c < "$wheel")
+            mb=$(awk -v bytes="$size" 'BEGIN { printf "%.1f", bytes / 1000000 }')
+            echo "$(basename "$wheel"): $mb MB of PyPI's 100 MB file limit"
+            if [ "$size" -gt 99000000 ]; then echo "::error::$(basename "$wheel") is $mb MB, over PyPI's 100 MB file limit" >&2; exit 1; fi
+            if [ "$size" -gt 95000000 ]; then echo "::warning::$(basename "$wheel") is $mb MB, close to PyPI's 100 MB file limit"; fi
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheel-${{ matrix.name }}
+          path: wheels/*.whl
+          if-no-files-found: error
+
+  # Each wheel on a clean runner, with no Rust and no checkout to shadow it: uvx installs it from the file, with its
+  # dependencies from PyPI, and runs the demo, which downloads the model (about 600 MB), clones two pinned repos,
+  # indexes them and runs sample searches.
+  smoke:
+    needs: [plan, wheel]
+    # Each platform's smoke runs when its own wheel exists: one failed wheel must not skip the others' tests.
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    name: smoke ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.wheels) }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheel-${{ matrix.name }}
+          path: ${{ runner.temp }}/wheel
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: Run the demo from the wheel
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          wheel=$(ls wheel/*.whl)
+          uvx --python 3.11 --from "$wheel" engineering-corpus demo --data-dir "$RUNNER_TEMP/demo" | tee demo.txt
+          # The demo exits 0 even when a search finds nothing, so check that each sample query found its file.
+          grep -q "signer.py" demo.txt
+          grep -q "src/lib.rs" demo.txt
+          # The third-party notices travel in the wheel's metadata.
+          uv run --no-project --python 3.11 python -I -c 'import sys, zipfile; names = [n for n in zipfile.ZipFile(sys.argv[1]).namelist() if ".dist-info/" in n]; assert any(n.endswith("/licenses/THIRD_PARTY_NOTICES.md") for n in names), names' "$wheel"
+
+  # The image from the Linux x86_64 wheel, run the same way; Linux minutes are cheap, so this runs every time.
+  # Pushing it is `publish-ghcr`, for a version tag only.
+  docker:
+    needs: wheel
+    # It needs only the Linux x86_64 wheel; its download fails if that one is missing.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: Dockerfile
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheel-linux-x86_64
+          path: wheel
+      - name: Build the image
+        run: docker build -f Dockerfile -t engineering-corpus:ci wheel
+      - name: Run the demo in the image
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint betterleaks engineering-corpus:ci version
+          docker run --rm -v corpus:/data engineering-corpus:ci demo --data-dir /data/demo | tee demo.txt
+          grep -q "signer.py" demo.txt
+          grep -q "src/lib.rs" demo.txt
+          # The licenses of what the image ships: the notices in the installed wheel's metadata, and Betterleaks' own.
+          docker run --rm --entrypoint python engineering-corpus:ci -c 'import importlib.metadata as m; assert any(str(f).endswith("licenses/THIRD_PARTY_NOTICES.md") for f in m.distribution("engineering-corpus").files)'
+          docker run --rm --entrypoint test engineering-corpus:ci -s /usr/share/doc/betterleaks/LICENSE
+          docker run --rm --entrypoint test engineering-corpus:ci -s /usr/share/doc/flatbuffers/LICENSE
+
+  # Publishing is the one step that cannot be taken back (PyPI never lets a file name be used twice), so it waits for
+  # every wheel and every smoke test, and the dist check refuses a wheel of another version than the tag. It uses
+  # trusted publishing: no token is stored, and PyPI accepts the job's OIDC identity (this repository, this workflow
+  # file and the environment named below). Set it up once with owner ymcbzrgn, repository engineering-corpus, workflow
+  # release.yml, and environment pypi on PyPI and testpypi on TestPyPI: on PyPI as a publisher of the existing project
+  # (its Publishing settings; the project holds a 0.0.1 placeholder, so it is not a pending publisher), on TestPyPI as
+  # a pending publisher until the first upload creates the project; and give the pypi environment a required reviewer
+  # in the repo's settings (a private repository cannot hold one: do it after the repository is public).
+  publish-pypi:
+    needs: [wheel, smoke]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.wheel.result == 'success' && needs.smoke.result == 'success' }}
+    name: publish to PyPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/p/engineering-corpus
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+          path: dist
+      - name: Check what is about to be published
+        run: bash .github/scripts/check-dist.sh dist "$GITHUB_REF_NAME"
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # PyPI takes the files one at a time. "Re-run failed jobs" re-uses this run's artifacts, so a job that died after
+          # two wheels finishes the upload instead of stopping at the two that are there. The check above has already
+          # refused wheels of another version than the tag or a missing platform.
+          skip-existing: true
+
+  publish-testpypi:
+    needs: [wheel, smoke]
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.wheel.result == 'success' && needs.smoke.result == 'success' }}
+    name: publish to TestPyPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/engineering-corpus
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+          path: dist
+      - name: Check what is about to be published
+        run: bash .github/scripts/check-dist.sh dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          # A second manual run builds the same version, and an index never takes a file name twice.
+          skip-existing: true
+
+  # The install a user would type, run against what this very run just published to TestPyPI, on a fresh runner with an
+  # empty uv cache, pinned to that exact version: an unpinned command resolves the PyPI placeholder whenever the version is
+  # a pre-release or has no wheel for the platform. It fails the run when TestPyPI's simple index (the one uvx resolves
+  # through, which can lag the upload) does not serve the file this run built (`skip-existing` above keeps an older file
+  # of the same name and stays green), when the program uvx ran is not that version, when the demo is the placeholder's or
+  # misses a sample file, or when any dependency came from TestPyPI.
+  # Manual runs only (a tag run has no `publish-testpypi`), and no publish job waits for it. The demo downloads the model,
+  # so it takes about six to ten minutes of Linux.
+  t3:
+    needs: [wheel, publish-testpypi]
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.publish-testpypi.result == 'success' }}
+    name: install from TestPyPI (T3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheel-linux-x86_64
+          path: wheel
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: false
+      - name: Wait until TestPyPI serves the wheel this run built
+        shell: bash
+        run: |
+          set -euo pipefail
+          wheel=$(ls wheel/*.whl)
+          name=$(basename "$wheel")
+          version=$(cut -d- -f2 <<<"$name")
+          want=$(sha256sum "$wheel" | cut -d' ' -f1)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            got=$(curl -fsS -H 'Accept: application/vnd.pypi.simple.v1+json' "https://test.pypi.org/simple/engineering-corpus/" | python3 -c 'import json, sys; d = json.load(sys.stdin); print(next((f["hashes"]["sha256"] for f in d["files"] if f["filename"] == sys.argv[1]), ""))' "$name" || true)
+            if [ "$got" = "$want" ]; then
+              echo "TestPyPI serves $name, sha256 $want"
+              exit 0
+            fi
+            echo "attempt $attempt of 10: TestPyPI has '${got:-nothing}' for $name; this run built $want"
+            sleep 30
+          done
+          echo "::error::TestPyPI does not serve the wheel this run built ($name); an earlier file of the same name may be kept by skip-existing"
+          exit 1
+      - name: Run the command a user types, pinned to this version
+        shell: bash
+        run: |
+          set -euo pipefail
+          # An empty cache is part of the check: the runner is fresh and setup-uv's cache is off.
+          cache=${UV_CACHE_DIR:-$HOME/.cache/uv}
+          [ -z "$(ls -A "$cache" 2>/dev/null || true)" ] || { echo "::error::the uv cache at $cache is not empty"; exit 1; }
+          mkdir "$RUNNER_TEMP/t3" && cd "$RUNNER_TEMP/t3"
+          flags=(--default-index https://test.pypi.org/simple/ --index https://pypi.org/simple/ --index-strategy unsafe-best-match)
+          expected=$(sed -E 's/\.dev([0-9]+)$/-dev.\1/' <<<"$VERSION")
+          shown=$(uvx "${flags[@]}" "engineering-corpus==$VERSION" --version)
+          echo "$shown"
+          [ "${shown##* }" = "$expected" ] || { echo "::error::uvx ran '$shown', not engineering-corpus $expected"; exit 1; }
+          uvx "${flags[@]}" "engineering-corpus==$VERSION" demo | tee demo.txt
+          if grep -q "is not out yet" demo.txt; then echo "::error::the demo that ran is the PyPI placeholder"; exit 1; fi
+          grep -q "signer.py" demo.txt
+          grep -q "src/lib.rs" demo.txt
+      - name: No dependency came from TestPyPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "engineering-corpus==$VERSION" | uv pip compile - --emit-index-annotation --default-index https://test.pypi.org/simple/ --index https://pypi.org/simple/ --index-strategy unsafe-best-match | tee "$RUNNER_TEMP/closure.txt"
+          awk '/^[A-Za-z0-9_.-]+==/ { pkg = $1 } /# from https:\/\/test\.pypi\.org\// && pkg !~ /^engineering-corpus==/ { print "::error::" pkg " came from TestPyPI"; bad = 1 } END { exit bad }' "$RUNNER_TEMP/closure.txt"
+
+  # The image goes public at the flip, so only a version tag pushes it, after every wheel, smoke test and the
+  # image build passed. Every other run builds it in `docker` above and pushes nothing. The job's own token is the only
+  # credential: no secret is stored. After the first push, make the package public in the package's settings (owner step).
+  publish-ghcr:
+    needs: [wheel, smoke, docker]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.wheel.result == 'success' && needs.smoke.result == 'success' && needs.docker.result == 'success' }}
+    name: publish the image to GHCR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: Dockerfile
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheel-linux-x86_64
+          path: wheel
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push the image
+        run: |
+          set -euo pipefail
+          image="ghcr.io/ymcbzrgn/engineering-corpus"
+          docker build -f Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$image:${GITHUB_REF_NAME#v}" -t "$image:latest" wheel
+          docker push "$image:${GITHUB_REF_NAME#v}"
+          docker push "$image:latest"
+
+  # The MCP Registry entry comes last, once the package and the image it names exist: the registry checks both.
+  # It authenticates with a DNS key for engineeringcorpus.com. The owner generates the key pair, publishes the public
+  # half as a TXT record and stores the private half as the secret MCP_REGISTRY_KEY of the `registry` environment
+  # (owner steps, done once). Without the secret this job publishes nothing.
+  registry:
+    needs: [publish-pypi, publish-ghcr]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.publish-pypi.result == 'success' && needs.publish-ghcr.result == 'success' }}
+    name: list the server in the MCP Registry
+    runs-on: ubuntu-24.04
+    # Up to 5 minutes for PyPI to serve the new version and 30 for the owner to make the image public (see the wait).
+    timeout-minutes: 45
+    environment:
+      name: registry
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: server.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check that there is a key to publish with
+        id: key
+        env:
+          MCP_REGISTRY_KEY: ${{ secrets.MCP_REGISTRY_KEY }}
+        run: |
+          if [ -z "$MCP_REGISTRY_KEY" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::no MCP_REGISTRY_KEY secret in the registry environment, so the registry entry is not published"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check that server.json is the tagged version
+        if: steps.key.outputs.present == 'true'
+        run: test "$(jq -r .version server.json)" = "${GITHUB_REF_NAME#v}"
+      # The registry reads both packages from outside, and says so itself: a release "can take a moment to appear on PyPI"
+      # (internal/validators/registries/pypi.go, v1.8.9), and an image that needs a login is refused, "only public images
+      # are supported" (oci.go:118). A new GHCR package is private until its owner makes it public (GitHub's package docs:
+      # "the default visibility is private"), and this job starts as soon as PyPI is approved, so it waits for both instead
+      # of failing: the owner makes the package public in the same minutes, and a run that gives up can be re-run alone.
+      - name: Wait until PyPI and GHCR serve what the registry reads
+        if: steps.key.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          name="com.engineeringcorpus/engineering-corpus"
+          path="ymcbzrgn/engineering-corpus"
+          accept="application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json"
+          pypi_ready() {
+            description=$(curl -fsS --connect-timeout 10 --max-time 30 "https://pypi.org/pypi/engineering-corpus/$version/json" | jq -er .info.description) || return 1
+            grep -qF -- "mcp-name: $name" <<< "$description"
+          }
+          ghcr_ready() {
+            token=$(curl -fsS --connect-timeout 10 --max-time 30 "https://ghcr.io/token?scope=repository:$path:pull" | jq -er .token) || return 1
+            curl -fsS --connect-timeout 10 --max-time 30 -o /dev/null -H "Authorization: Bearer $token" -H "Accept: $accept" "https://ghcr.io/v2/$path/manifests/$version"
+          }
+          for attempt in $(seq 1 20); do
+            if pypi_ready; then break; fi
+            if [ "$attempt" -eq 20 ]; then
+              echo "::error::PyPI does not serve engineering-corpus $version with 'mcp-name: $name' in its description after 5 minutes, so the registry would refuse the entry"
+              exit 1
+            fi
+            echo "PyPI does not serve $version with the ownership marker yet (try $attempt of 20)"
+            sleep 15
+          done
+          for attempt in $(seq 1 60); do
+            if ghcr_ready; then break; fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "::error::ghcr.io/$path:$version cannot be pulled without a login after 30 minutes. The registry reads it that way. Make the package public (GitHub profile, Packages, engineering-corpus, Package settings, Change visibility, Public), then re-run this job"
+              exit 1
+            fi
+            echo "ghcr.io/$path:$version cannot be pulled without a login yet: make the package public (try $attempt of 60)"
+            sleep 30
+          done
+      # mcp-publisher 1.8.9, pinned by the digest GitHub records for the release asset.
+      - name: Install mcp-publisher
+        if: steps.key.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL --connect-timeout 10 --max-time 120 -o mcp-publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.9/mcp-publisher_linux_amd64.tar.gz"
+          echo "4d527ca8f1ced0394c962dc925c2a4a4addef441cbefd62501c875e9481823a8  mcp-publisher.tar.gz" | sha256sum -c -
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+      - name: Log in with the DNS key and publish
+        if: steps.key.outputs.present == 'true'
+        env:
+          MCP_REGISTRY_KEY: ${{ secrets.MCP_REGISTRY_KEY }}
+        run: |
+          ./mcp-publisher login dns --domain engineeringcorpus.com --private-key "$MCP_REGISTRY_KEY"
+          ./mcp-publisher publish
+
+  # The npm launcher (`npx engineering-corpus`) runs `uvx engineering-corpus@<its own version>`, so it goes out
+  # after PyPI has that version. It uses npm's trusted publishing: the job's OIDC identity is the credential, so no
+  # npm token exists, in the repo or as a secret, and the package carries a provenance statement. One owner step comes
+  # first: publish `npm/` by hand once, then on npmjs.com
+  # add this repository, the workflow file release.yml and the environment `npm` as the package's trusted publisher,
+  # and set the repository variable NPM_TRUSTED_PUBLISHING to true. Until then the job says so and publishes nothing.
+  publish-npm:
+    needs: [publish-pypi]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.publish-pypi.result == 'success' }}
+    name: publish the npm launcher
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: npm
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check that the package is set up for trusted publishing
+        id: ready
+        env:
+          READY: ${{ vars.NPM_TRUSTED_PUBLISHING }}
+        run: |
+          if [ "$READY" != "true" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::NPM_TRUSTED_PUBLISHING is not true, so the npm launcher is not published"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check that package.json is the tagged version
+        if: steps.ready.outputs.present == 'true'
+        run: test "$(node -p "require('./npm/package.json').version")" = "${GITHUB_REF_NAME#v}"
+      # Trusted publishing needs npm 11.5.1 or newer, which Node 24 ships.
+      - uses: actions/setup-node@v7
+        if: steps.ready.outputs.present == 'true'
+        with:
+          node-version: 24
+      - name: Publish with provenance
+        if: steps.ready.outputs.present == 'true'
+        working-directory: npm
+        run: npm publish --provenance --access public
+
+  # The GitHub Release for this version, as a draft: its notes are that version's CHANGELOG section. The jobs below can
+  # attach the Homebrew formula and the Claude Desktop bundle to it, each only when its repository variable is true, and
+  # neither is for the first release. A draft is not public, and this workflow never publishes it: reading the notes, adding the rest and clicking Publish stay a person's steps. It uses
+  # the job's own token, which may write this repository's releases and nothing else, and a re-run leaves an existing
+  # release (or draft) as it is. A tag that is not a plain X.Y.Z gets no release; one that is not the engine's version
+  # fails here, in plain sight.
+  github-release:
+    needs: [publish-pypi]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.publish-pypi.result == 'success' }}
+    name: draft the GitHub Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      plain: ${{ steps.plain.outputs.present }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            /Cargo.toml
+            /CHANGELOG.md
+            /.github/scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check that this is a plain release of the engine's version
+        id: plain
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$GITHUB_REF_NAME is not a plain release, so it gets no GitHub Release draft and no Homebrew formula"
+            exit 0
+          fi
+          engine=$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version'])")
+          if [ "$engine" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME but Cargo.toml says $engine"
+            exit 1
+          fi
+          echo "present=true" >> "$GITHUB_OUTPUT"
+      - name: Draft the release from the CHANGELOG
+        if: steps.plain.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::notice::$GITHUB_REF_NAME already has a release, which is left as it is"
+            exit 0
+          fi
+          if ! bash .github/scripts/changelog-section.sh "${GITHUB_REF_NAME#v}" CHANGELOG.md > "$RUNNER_TEMP/notes.md"; then
+            echo "::warning::CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}, so the draft's notes need writing by hand"
+            echo "The notes for this release are not written yet: see CHANGELOG.md." > "$RUNNER_TEMP/notes.md"
+          fi
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
+  # The Homebrew formula for this release: packaging/homebrew/render.py fills the template with the tag's
+  # version and the SHA-256 of the tag's source tarball, and the result is attached to the draft Release as
+  # engineering-corpus.rb, for the PM or the owner to commit to the tap by hand. Nothing is pushed anywhere and no
+  # secret is used: the job's own token may write this repository's releases and nothing else. It runs only when the
+  # repository variable ATTACH_HOMEBREW_FORMULA is true, which it is not for the first release; nothing waits for it.
+  homebrew-formula:
+    needs: [publish-pypi, github-release]
+    if: ${{ vars.ATTACH_HOMEBREW_FORMULA == 'true' && startsWith(github.ref, 'refs/tags/v') && needs.publish-pypi.result == 'success' && needs.github-release.result == 'success' && needs.github-release.outputs.plain == 'true' }}
+    name: attach the Homebrew formula to the release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: /packaging/homebrew/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Render the formula from the tag's tarball
+        run: |
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors \
+            --output "$RUNNER_TEMP/source.tar.gz" \
+            "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${GITHUB_REF_NAME}.tar.gz"
+          python3 packaging/homebrew/render.py --version "${GITHUB_REF_NAME#v}" --archive "$RUNNER_TEMP/source.tar.gz" > engineering-corpus.rb
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" engineering-corpus.rb --clobber
+
+  # The Claude Desktop bundle: packaging/mcpb/build.py zips the manifest, the pyproject that pins
+  # engineering-corpus==<version>, the entry point and the LICENSE into engineering-corpus-<version>.mcpb, which is attached to the
+  # draft Release, and its SHA-256 goes to the run summary (the MCP Registry's `mcpb` package entry wants it). It runs
+  # after PyPI because the bundle installs that exact version. Same rights as the formula job: the job's own token may
+  # write this repository's releases and nothing else. Whether Claude Desktop runs a `uv` bundle is the owner's check.
+  # It runs only when the repository variable ATTACH_MCPB_BUNDLE is true, which it is not for the first release; nothing
+  # waits for it.
+  mcpb-bundle:
+    needs: [publish-pypi, github-release]
+    if: ${{ vars.ATTACH_MCPB_BUNDLE == 'true' && startsWith(github.ref, 'refs/tags/v') && needs.publish-pypi.result == 'success' && needs.github-release.result == 'success' && needs.github-release.outputs.plain == 'true' }}
+    name: attach the Claude Desktop bundle to the release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: /packaging/mcpb/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Build the bundle
+        run: |
+          python3 packaging/mcpb/build.py --out "$RUNNER_TEMP/bundle" | tee "$RUNNER_TEMP/bundle.sha256"
+          printf 'Claude Desktop bundle, SHA-256:\n\n    %s\n' "$(cat "$RUNNER_TEMP/bundle.sha256")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/bundle/engineering-corpus-${GITHUB_REF_NAME#v}.mcpb" --clobber

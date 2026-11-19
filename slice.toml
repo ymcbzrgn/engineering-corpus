@@ -1,0 +1,18 @@
+# The vertical slice: three small, permissively licensed repos.
+# `licence` is the repo-level SPDX identifier; per-file licence detection replaces it later.
+
+[[repos]]
+url = "https://github.com/sindresorhus/ky"
+default_branch = "main"
+licence = "MIT"
+
+[[repos]]
+url = "https://github.com/pallets/itsdangerous"
+default_branch = "main"
+licence = "BSD-3-Clause"
+
+[[repos]]
+# Dual-licensed Unlicense or MIT; GitHub reports Unlicense.
+url = "https://github.com/BurntSushi/walkdir"
+default_branch = "master"
+licence = "Unlicense"

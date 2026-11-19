@@ -1,0 +1,123 @@
+# The corpus_compare problems: design questions that several of the multi-repo corpus's repos
+# (`eval/compare.toml`) answer in different ways, written the way an agent would put them to a colleague. They carry no
+# `relevant` list on purpose: which files answer a problem, and which repos use the same mechanism, are what the judge
+# round labels. `topic` says what each is about; `coverage` is how many of the 12
+# repos indexed by 2026-11-12 had at least two source files matching the topic's terms when the problems were chosen
+# (a read-only `git grep` over the clones, handoff 017), so a problem is not picked that only one repo can answer.
+#
+# Two are narrow on purpose (`memory`, `html-to-markdown`): few repos hold them, so the tool should answer
+# `few_approaches` rather than invent groups.
+
+[[queries]]
+id = "cmp-retry-backoff"
+query = "retry a failed LLM or HTTP request with exponential backoff"
+topic = "retry"
+coverage = 12
+
+[[queries]]
+id = "cmp-structured-output"
+query = "validate and parse an LLM's structured JSON output against a schema"
+topic = "structured output"
+coverage = 12
+
+[[queries]]
+id = "cmp-sandbox"
+query = "run model-generated code or shell commands in a sandbox"
+topic = "sandbox"
+coverage = 11
+
+[[queries]]
+id = "cmp-rate-limit"
+query = "limit the rate of outbound API requests and handle 429 responses"
+topic = "rate limiting"
+coverage = 11
+
+[[queries]]
+id = "cmp-api-keys"
+query = "load API keys and provider settings from the environment and config files"
+topic = "configuration"
+coverage = 11
+
+[[queries]]
+id = "cmp-multi-agent"
+query = "coordinate several agents with handoff or sub-agents"
+topic = "multi-agent"
+coverage = 10
+
+[[queries]]
+id = "cmp-mcp"
+query = "expose or consume tools through the Model Context Protocol"
+topic = "MCP"
+coverage = 9
+
+[[queries]]
+id = "cmp-browser"
+query = "drive a headless browser to fetch a page and avoid bot detection"
+topic = "browser automation"
+coverage = 9
+
+[[queries]]
+id = "cmp-tool-loop"
+query = "run an agent loop that calls tools until the task is done"
+topic = "tool-call loop"
+coverage = 8
+
+[[queries]]
+id = "cmp-skills"
+query = "package reusable agent skills or slash commands as files"
+topic = "agent skills"
+coverage = 8
+
+[[queries]]
+id = "cmp-provider-routing"
+query = "route requests across several LLM providers with fallback"
+topic = "provider routing"
+coverage = 7
+
+[[queries]]
+id = "cmp-prompt-templates"
+query = "build and reuse prompt templates for an LLM application"
+topic = "prompt templates"
+coverage = 7
+
+[[queries]]
+id = "cmp-token-budget"
+query = "count tokens and keep a prompt inside the model's context window"
+topic = "token budget"
+coverage = 7
+
+[[queries]]
+id = "cmp-streaming"
+query = "stream a model's response to the user while it is generated"
+topic = "streaming"
+coverage = 6
+
+[[queries]]
+id = "cmp-caching"
+query = "cache model responses or prompt prefixes to save cost"
+topic = "caching"
+coverage = 6
+
+[[queries]]
+id = "cmp-state-machine"
+query = "run a multi-step workflow as a state machine with resumable state"
+topic = "workflow state"
+coverage = 6
+
+[[queries]]
+id = "cmp-text-to-speech"
+query = "turn text into speech for narration or a voice agent"
+topic = "text to speech"
+coverage = 4
+
+[[queries]]
+id = "cmp-html-to-markdown"
+query = "convert HTML pages into clean Markdown"
+topic = "html to markdown"
+coverage = 3
+
+[[queries]]
+id = "cmp-memory"
+query = "give an agent memory that persists across conversations"
+topic = "memory"
+coverage = 2

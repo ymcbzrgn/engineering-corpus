@@ -1,0 +1,59 @@
+{
+  "tools": [
+    {
+      "tool": "engineering-corpus",
+      "queries": 124,
+      "answered": 124,
+      "errors": 0,
+      "metrics": {
+        "recall@20": 0.9534209317846839,
+        "ndcg@10": 0.8714300564178598,
+        "mrr": 0.9946236559139786
+      },
+      "unjudged_at_10": 0.09135004042037187,
+      "latency_p50_ms": 162.46712501742877,
+      "latency_p95_ms": 470.37417770479806,
+      "failed": [],
+      "answer_tokens_mean": 17435.91129032258,
+      "tokens_per_relevant_hit": 3470.390048154093,
+      "strata": {
+        "config-docs": {
+          "queries": 16,
+          "answered": 16,
+          "metrics": {
+            "recall@20": 0.9070271924712714,
+            "ndcg@10": 0.7885125950962808,
+            "mrr": 1.0
+          }
+        },
+        "how-to": {
+          "queries": 85,
+          "answered": 85,
+          "metrics": {
+            "recall@20": 0.9576033443680503,
+            "ndcg@10": 0.8787696668999804,
+            "mrr": 0.992156862745098
+          }
+        },
+        "identifier": {
+          "queries": 14,
+          "answered": 14,
+          "metrics": {
+            "recall@20": 0.9702380952380951,
+            "ndcg@10": 0.8980531310253494,
+            "mrr": 1.0
+          }
+        },
+        "turkish-translated": {
+          "queries": 9,
+          "answered": 9,
+          "metrics": {
+            "recall@20": 0.9702380952380953,
+            "ndcg@10": 0.908106661491208,
+            "mrr": 1.0
+          }
+        }
+      }
+    }
+  ]
+}

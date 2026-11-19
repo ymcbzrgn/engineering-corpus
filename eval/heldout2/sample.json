@@ -1,0 +1,458 @@
+{
+ "frame_sha256": "9bdd7b17f046479720f0b59206a9fc56a09d633fc65a70b13d3776359762aa6b",
+ "seed": 11231268388477486999,
+ "quota": {
+  "issue": 26,
+  "docs-page": 14
+ },
+ "spares": {
+  "issue": 4,
+  "docs-page": 2
+ },
+ "items": [
+  {
+   "kind": "issue",
+   "repo": "bytedance/deer-flow",
+   "number": 7573,
+   "title": "[bug] Null-input Gateway runs re-enter static breakpoints instead of continuing",
+   "url": "https://github.com/bytedance/deer-flow/issues/7573",
+   "created": "2026-10-26T10:45:10Z",
+   "position": 1,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "harry0703/moneyprinterturbo",
+   "number": 1115,
+   "title": "[Feature]:",
+   "url": "https://github.com/harry0703/MoneyPrinterTurbo/issues/1115",
+   "created": "2026-07-13T10:13:58Z",
+   "position": 2,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "earendil-works/pi",
+   "number": 11520,
+   "title": "SDK sessions pass resolved OAuth back to ModelRuntime as an apiKey override for compaction and summaries",
+   "url": "https://github.com/earendil-works/pi/issues/11520",
+   "created": "2026-10-28T12:48:29Z",
+   "position": 3,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "github/spec-kit",
+   "number": 5194,
+   "title": "The Python branch-creation port accepts an oversized `--number` and crashes at `int()` instead of rejecting it",
+   "url": "https://github.com/github/spec-kit/issues/5194",
+   "created": "2026-10-30T02:07:21Z",
+   "position": 4,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "panniantong/agent-reach",
+   "number": 823,
+   "title": "skill: opencli twitter user-posts no longer exists in OpenCLI 2.0 (use tweets)",
+   "url": "https://github.com/Panniantong/Agent-Reach/issues/823",
+   "created": "2026-10-18T10:37:09Z",
+   "position": 5,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "egonex-ai/understand-anything",
+   "number": 484,
+   "title": "merge-batch-graphs.py occasionally drops a batch part — could not reproduce, leaving a paper trail",
+   "url": "https://github.com/Egonex-AI/Understand-Anything/issues/484",
+   "created": "2026-06-19T21:33:22Z",
+   "position": 6,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "juliusbrussee/caveman",
+   "number": 1222,
+   "title": "agent-drift: claude — installed 2.1.296 exceeds pinned 2.1.291",
+   "url": "https://github.com/JuliusBrussee/caveman/issues/1222",
+   "created": "2026-10-08T04:36:35Z",
+   "position": 7,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "coleam00/archon",
+   "number": 3403,
+   "title": "CLI run silently rewrites another host's codebase registration in a shared database",
+   "url": "https://github.com/coleam00/Archon/issues/3403",
+   "created": "2026-09-21T12:29:31Z",
+   "position": 8,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "d4vinci/scrapling",
+   "number": 428,
+   "title": "About Akamai hack",
+   "url": "https://github.com/D4Vinci/Scrapling/issues/428",
+   "created": "2026-08-28T16:33:24Z",
+   "position": 9,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "shubhamsaboo/awesome-llm-apps",
+   "number": 588,
+   "title": "Add GNAP: git-native coordination protocol for multi-agent LLM apps",
+   "url": "https://github.com/Shubhamsaboo/awesome-llm-apps/issues/588",
+   "created": "2026-03-15T22:22:27Z",
+   "position": 10,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "dograh-hq/dograh",
+   "number": 952,
+   "title": "Docker image: rebuild on Node 22.23.4 (CVE-2026-111497)",
+   "url": "https://github.com/dograh-hq/dograh/issues/952",
+   "created": "2026-10-28T07:53:51Z",
+   "position": 11,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "phodal/routa",
+   "number": 393,
+   "title": "Feature: Auto-generate changelog for Tauri releases and create changelog summary specialist",
+   "url": "https://github.com/phodal/routa/issues/393",
+   "created": "2026-04-07T11:35:18Z",
+   "position": 12,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "tauricresearch/tradingagents",
+   "number": 1400,
+   "title": "Work its out",
+   "url": "https://github.com/TauricResearch/TradingAgents/issues/1400",
+   "created": "2026-09-24T04:43:12Z",
+   "position": 13,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "bytedance/deer-flow",
+   "number": 7657,
+   "title": "[bug] Blocked run admission can starve unrelated run heartbeats",
+   "url": "https://github.com/bytedance/deer-flow/issues/7657",
+   "created": "2026-10-28T13:22:53Z",
+   "position": 14,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "harry0703/moneyprinterturbo",
+   "number": 1309,
+   "title": "【Feature】双通道素材词：stock-safe 术语 + 顺序拼接默认 + 空词补救",
+   "url": "https://github.com/harry0703/MoneyPrinterTurbo/issues/1309",
+   "created": "2026-09-03T21:22:49Z",
+   "position": 15,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "earendil-works/pi",
+   "number": 11611,
+   "title": "Proposal: TUI use focus reporting to hide the cursor in inactive panes",
+   "url": "https://github.com/earendil-works/pi/issues/11611",
+   "created": "2026-10-30T13:22:45Z",
+   "position": 16,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "github/spec-kit",
+   "number": 5086,
+   "title": "[Bug]: `resolve_with_source` reports a core template whose name starts with \"overrides\" as a project override",
+   "url": "https://github.com/github/spec-kit/issues/5086",
+   "created": "2026-10-23T17:20:14Z",
+   "position": 17,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "panniantong/agent-reach",
+   "number": 668,
+   "title": "[feat] ego lite 支持，底层读取浏览器工具是否可抽象出来单独配置，例如 opencli -> ego lite",
+   "url": "https://github.com/Panniantong/Agent-Reach/issues/668",
+   "created": "2026-09-04T03:02:50Z",
+   "position": 18,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "egonex-ai/understand-anything",
+   "number": 536,
+   "title": "bug: 点击三级节点时黑屏",
+   "url": "https://github.com/Egonex-AI/Understand-Anything/issues/536",
+   "created": "2026-07-03T05:39:04Z",
+   "position": 19,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "juliusbrussee/caveman",
+   "number": 1246,
+   "title": "opencode plugin targets the v1 plugin API — broken on OpenCode v2.x (verified breakdown + port spec)",
+   "url": "https://github.com/JuliusBrussee/caveman/issues/1246",
+   "created": "2026-10-10T10:33:23Z",
+   "position": 20,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "coleam00/archon",
+   "number": 3190,
+   "title": "A loop node's timeout is accepted, then dropped: until_bash is always killed at the 120s default",
+   "url": "https://github.com/coleam00/Archon/issues/3190",
+   "created": "2026-09-06T00:56:45Z",
+   "position": 21,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "d4vinci/scrapling",
+   "number": 234,
+   "title": "WAF Thunder Pool Detection",
+   "url": "https://github.com/D4Vinci/Scrapling/issues/234",
+   "created": "2026-04-07T03:19:39Z",
+   "position": 22,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "shubhamsaboo/awesome-llm-apps",
+   "number": 1030,
+   "title": "Feature request: Add section for 'Self-Evolving Agent' architectures (like ours)",
+   "url": "https://github.com/Shubhamsaboo/awesome-llm-apps/issues/1030",
+   "created": "2026-07-24T01:16:18Z",
+   "position": 23,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "dograh-hq/dograh",
+   "number": 675,
+   "title": "[Feature Request]: First-class Google Vertex AI and Gemini Enterprise Agent Platform support",
+   "url": "https://github.com/dograh-hq/dograh/issues/675",
+   "created": "2026-08-17T21:58:23Z",
+   "position": 24,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "phodal/routa",
+   "number": 406,
+   "title": "Performance: Next.js task APIs can be blocked by heavy Kanban task-list serialization",
+   "url": "https://github.com/phodal/routa/issues/406",
+   "created": "2026-04-09T05:06:50Z",
+   "position": 25,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "tauricresearch/tradingagents",
+   "number": 1282,
+   "title": "Any plans to add support for Trae Code?",
+   "url": "https://github.com/TauricResearch/TradingAgents/issues/1282",
+   "created": "2026-09-01T02:39:55Z",
+   "position": 26,
+   "spare": false
+  },
+  {
+   "kind": "issue",
+   "repo": "bytedance/deer-flow",
+   "number": 7359,
+   "title": "[bug] Cancelling shelf uploads can leave staging files and handles behind",
+   "url": "https://github.com/bytedance/deer-flow/issues/7359",
+   "created": "2026-10-23T11:39:05Z",
+   "position": 27,
+   "spare": true
+  },
+  {
+   "kind": "issue",
+   "repo": "harry0703/moneyprinterturbo",
+   "number": 1128,
+   "title": "[Bug]:",
+   "url": "https://github.com/harry0703/MoneyPrinterTurbo/issues/1128",
+   "created": "2026-07-23T09:51:59Z",
+   "position": 28,
+   "spare": true
+  },
+  {
+   "kind": "issue",
+   "repo": "earendil-works/pi",
+   "number": 11510,
+   "title": "Retry transient bare `Sorry, something went wrong.` failures from `openai-responses`",
+   "url": "https://github.com/earendil-works/pi/issues/11510",
+   "created": "2026-10-28T08:06:28Z",
+   "position": 29,
+   "spare": true
+  },
+  {
+   "kind": "issue",
+   "repo": "github/spec-kit",
+   "number": 4890,
+   "title": "[Extension]: Update AEE catalog entry to v1.2.0",
+   "url": "https://github.com/github/spec-kit/issues/4890",
+   "created": "2026-10-08T21:48:10Z",
+   "position": 30,
+   "spare": true
+  },
+  {
+   "kind": "docs-page",
+   "repo": "dograh-hq/dograh",
+   "path": "docs/deployment/authentication.mdx",
+   "bytes": 4647,
+   "url": "https://github.com/dograh-hq/dograh/blob/5166e406b48d12d8f4445423605c5f16b5797c41/docs/deployment/authentication.mdx",
+   "position": 1,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "panniantong/agent-reach",
+   "path": "README.md",
+   "bytes": 16010,
+   "url": "https://github.com/panniantong/agent-reach/blob/14c213405669414492bda0f8d52cc6531d062c45/README.md",
+   "position": 2,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "shubhamsaboo/awesome-llm-apps",
+   "path": "README.md",
+   "bytes": 25146,
+   "url": "https://github.com/shubhamsaboo/awesome-llm-apps/blob/6c16b23f1bacd0fdf240bb5141ef45e59e82c306/README.md",
+   "position": 3,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "juliusbrussee/caveman",
+   "path": "docs/technical/stats-accounting.md",
+   "bytes": 5378,
+   "url": "https://github.com/juliusbrussee/caveman/blob/9b68f7ed12b05e7efaff18e65c5a3fc2849fd0a4/docs/technical/stats-accounting.md",
+   "position": 4,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "coleam00/archon",
+   "path": "packages/docs-web/src/content/docs/guides/remotion-workflow.md",
+   "bytes": 7992,
+   "url": "https://github.com/coleam00/archon/blob/716bfc12208d3c9021e1bc0ccfb191069337f95c/packages/docs-web/src/content/docs/guides/remotion-workflow.md",
+   "position": 5,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "bytedance/deer-flow",
+   "path": "backend/docs/extension-agent-runs.md",
+   "bytes": 8524,
+   "url": "https://github.com/bytedance/deer-flow/blob/35656d6a9fe2ac76ddcf40335ede7361504ddf5b/backend/docs/extension-agent-runs.md",
+   "position": 6,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "earendil-works/pi",
+   "path": "packages/coding-agent/docs/usage.md",
+   "bytes": 5381,
+   "url": "https://github.com/earendil-works/pi/blob/8ffea8a1bfdc32523ab056549b26141018c1e700/packages/coding-agent/docs/usage.md",
+   "position": 7,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "tauricresearch/tradingagents",
+   "path": "README.md",
+   "bytes": 27608,
+   "url": "https://github.com/tauricresearch/tradingagents/blob/c4544913a14ed3df5f1ed7b9e8483270ce20682a/README.md",
+   "position": 8,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "github/spec-kit",
+   "path": "docs/integrations/docker-agent.md",
+   "bytes": 2618,
+   "url": "https://github.com/github/spec-kit/blob/7370e592f3cd9c06e5b698983957e227c75b30e2/docs/integrations/docker-agent.md",
+   "position": 9,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "d4vinci/scrapling",
+   "path": "docs/spiders/getting-started.md",
+   "bytes": 8678,
+   "url": "https://github.com/d4vinci/scrapling/blob/26dc85a4fa307257fb5c669c80aa44b15acb84c4/docs/spiders/getting-started.md",
+   "position": 10,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "harry0703/moneyprinterturbo",
+   "path": "docs/release-notes-v1.3.9.md",
+   "bytes": 14531,
+   "url": "https://github.com/harry0703/moneyprinterturbo/blob/4318f3a02ea83b4a75efd68e35b8d88a1f3b9d28/docs/release-notes-v1.3.9.md",
+   "position": 11,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "egonex-ai/understand-anything",
+   "path": "docs/superpowers/specs/2026-03-18-multi-platform-simple-design.md",
+   "bytes": 5331,
+   "url": "https://github.com/egonex-ai/understand-anything/blob/4e6d3299017a7432da15957874992837a315c5b4/docs/superpowers/specs/2026-03-18-multi-platform-simple-design.md",
+   "position": 12,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "phodal/routa",
+   "path": "docs/issues/2026-04-08-acp-deserialize-error-debugging-trace.md",
+   "bytes": 7799,
+   "url": "https://github.com/phodal/routa/blob/9dc7b7be8fa92b760f6ebf0ac7f8b44db1b4dc34/docs/issues/2026-04-08-acp-deserialize-error-debugging-trace.md",
+   "position": 13,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "dograh-hq/dograh",
+   "path": "docs/voice-agent/tools/mcp-tool.mdx",
+   "bytes": 4582,
+   "url": "https://github.com/dograh-hq/dograh/blob/5166e406b48d12d8f4445423605c5f16b5797c41/docs/voice-agent/tools/mcp-tool.mdx",
+   "position": 14,
+   "spare": false
+  },
+  {
+   "kind": "docs-page",
+   "repo": "panniantong/agent-reach",
+   "path": "docs/plans/2026-10-20-shared-cloak-browser.md",
+   "bytes": 2775,
+   "url": "https://github.com/panniantong/agent-reach/blob/14c213405669414492bda0f8d52cc6531d062c45/docs/plans/2026-10-20-shared-cloak-browser.md",
+   "position": 15,
+   "spare": true
+  },
+  {
+   "kind": "docs-page",
+   "repo": "juliusbrussee/caveman",
+   "path": "docs/PACKAGE_RELEASES.md",
+   "bytes": 29937,
+   "url": "https://github.com/juliusbrussee/caveman/blob/9b68f7ed12b05e7efaff18e65c5a3fc2849fd0a4/docs/PACKAGE_RELEASES.md",
+   "position": 16,
+   "spare": true
+  }
+ ]
+}

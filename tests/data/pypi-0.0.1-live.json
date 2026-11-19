@@ -1,0 +1,27 @@
+{
+  "info": {
+    "name": "engineering-corpus",
+    "version": "0.0.1",
+    "summary": "Placeholder for engineering-corpus; version 0.1 is not out yet.",
+    "yanked": false,
+    "yanked_reason": null
+  },
+  "last_serial": 43619226,
+  "urls": [
+    {
+      "filename": "engineering_corpus-0.0.1-py3-none-any.whl",
+      "packagetype": "bdist_wheel",
+      "python_version": "py3",
+      "yanked": false,
+      "yanked_reason": null
+    },
+    {
+      "filename": "engineering_corpus-0.0.1.tar.gz",
+      "packagetype": "sdist",
+      "python_version": "source",
+      "yanked": false,
+      "yanked_reason": null
+    }
+  ],
+  "vulnerabilities": []
+}

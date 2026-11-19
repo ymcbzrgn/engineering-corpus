@@ -1,0 +1,128 @@
+# Bake-off embedding arms, pinned and verified on Hugging Face on 2026-10-29.
+# Prompts are the ones each model ships in config_sentence_transformers.json; an empty string means none.
+# `code_revision` pins model code that lives in another repo; the code of every remote-code arm was read first.
+
+[[embedders]]
+name = "granite-small-r2"
+model = "ibm-granite/granite-embedding-small-english-r2"
+revision = "2ab6fa8ea2d674564defd37171ae19079b864b33"
+query_prompt = ""
+document_prompt = ""
+
+[[embedders]]
+name = "granite-r2"
+model = "ibm-granite/granite-embedding-english-r2"
+revision = "47ea694b257b703fee9253d75c2b1f2985180498"
+query_prompt = ""
+document_prompt = ""
+
+[[embedders]]
+name = "jina-v2-code"
+model = "jinaai/jina-embeddings-v2-base-code"
+revision = "516f4baf13dec4ddddda8631e019b5737c8bc250"
+trust_remote_code = true
+code_revision = "3baf9e3ac750e76e8edd3019170176884695fb94"
+# Its code (latest commit, 2024-05-07) imports a helper that transformers 5 removed: runs in bakeoff/legacy.
+env = "legacy"
+query_prompt = ""
+document_prompt = ""
+
+[[embedders]]
+name = "coderankembed"
+model = "nomic-ai/CodeRankEmbed"
+revision = "3c4b60807d71f79b43f3c4363786d9493691f8b1"
+trust_remote_code = true
+# Its code needs einops and looks up weights by repo id without the revision (and only as pytorch_model.bin),
+# so it runs in bakeoff/legacy and loads from a local snapshot of the pin.
+env = "legacy"
+local_snapshot = true
+query_prompt = "Represent this query for searching relevant code: "
+document_prompt = ""
+
+[[embedders]]
+name = "qwen3-0.6b"
+model = "Qwen/Qwen3-Embedding-0.6B"
+revision = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+query_prompt = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+document_prompt = ""
+
+[[embedders]]
+name = "papr-code-1-0.6b"
+model = "papr-ai/papr-embed-code-1-0.6b"
+revision = "43f82f3adbde6477d16d88746f018294fac3514c"
+query_prompt = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+document_prompt = ""
+
+[[embedders]]
+name = "c2llm-0.5b"
+model = "codefuse-ai/C2LLM-0.5B"
+revision = "bd6d0ddb29f0c9a3d0f14281aedc9f940bb8d67a"
+trust_remote_code = true
+query_prompt = "Given a query from a web search, retrieve code that is helpful in addressing the query.\n"
+document_prompt = "Retrieved Answer:"
+# Its modeling file imports peft and deepspeed at module level (plan 0.2); it runs last, once those are settled.
+needs = ["peft", "deepspeed"]
+
+# Added after the report, verified on Hugging Face on 2026-11-01. NightJar: Apache-2.0, a personal account's model.
+[[embedders]]
+name = "nightjar-codesearch"
+model = "Shuu12121/NightJar-CodeSearch-Embedding"
+revision = "d53613dac376a7177fd7089664124200f1dfd5a3"
+query_prompt = ""
+document_prompt = ""
+
+# Added with it. The prompts are the card's for code retrieval; the card's document title would be the file name, and a
+# constant prefix is all this table can hold. Text only: the vision and audio weights stay out of memory.
+[[embedders]]
+name = "embeddinggemma-2"
+model = "google/embeddinggemma-2"
+revision = "f9972ac22e696a105c482202646979e33e4b5a1e"
+text_only = true
+query_prompt = "task: code retrieval | query: "
+document_prompt = "title: none | text: "
+
+# Reranker arms, cross-encoders scored by rerank.py; pinned and verified on Hugging Face on 2026-10-29
+# (Apache-2.0, ModernBERT, loaded natively by transformers 5). mxbai-rerank-v2 and LateOn-Code need their own
+# libraries and follow once these four are measured.
+[[rerankers]]
+name = "gte-modernbert"
+model = "Alibaba-NLP/gte-reranker-modernbert-base"
+revision = "f7481e6055501a30fb19d090657df9ec1f79ab2c"
+
+[[rerankers]]
+name = "granite-reranker-r2"
+model = "ibm-granite/granite-embedding-reranker-english-r2"
+revision = "d09d3d6971b689bf9c23839e45a470874d46e13a"
+
+[[rerankers]]
+name = "ettin-17m"
+model = "cross-encoder/ettin-reranker-17m-v1"
+revision = "9e4aa35321a6dd1a43ca313f500c4b4f7cfb5cc6"
+
+[[rerankers]]
+name = "ettin-32m"
+model = "cross-encoder/ettin-reranker-32m-v1"
+revision = "b33e5ceb5110773ea9cf5e00c9bedc83a8c2afdd"
+
+# Added after the report, verified on Hugging Face on 2026-11-01.
+[[rerankers]]
+name = "ettin-68m"
+model = "cross-encoder/ettin-reranker-68m-v1"
+revision = "d166fa88ddde3c42bc3ee92f7df476d941c8204a"
+
+# A causal-LM reranker (Qwen2, about 0.5B) that sentence-transformers 6 loads through its LogitScore module, so no
+# library of its own is needed after all; verified on Hugging Face on 2026-11-04. Apache-2.0.
+[[rerankers]]
+name = "mxbai-rerank-v2"
+model = "mixedbread-ai/mxbai-rerank-base-v2"
+revision = "3ea9d4dffa7d12a4f366be8e275c349de9fc9865"
+
+# Late interaction (ColBERT-style MaxSim), 149M, Apache-2.0, not gated; revision pinned below and
+# checked on Hugging Face on 2026-11-11 (library PyLate, modules.json names `pylate.models.Dense.Dense`).
+# sentence-transformers 6 loads such checkpoints through its MultiVectorEncoder without PyLate, which would have
+# downgraded torch, transformers and sentence-transformers here (uv --dry-run, 2026-11-11); late.py scores with it.
+[[rerankers]]
+name = "lateon-code"
+model = "lightonai/LateOn-Code"
+revision = "ace431824f35db231178fc602e33296784762a2e"
+kind = "late-interaction"

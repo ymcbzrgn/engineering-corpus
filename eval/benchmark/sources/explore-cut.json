@@ -1,0 +1,212 @@
+{
+  "problems": 19,
+  "draws": 5000,
+  "seed": 20261112,
+  "grid": {
+    "0.10": {
+      "coverage": 0.2,
+      "purity": 0.7058823529411765,
+      "objective": 0.3116883116883117,
+      "status_ok": 13,
+      "leads_missed": 41,
+      "violations": 0
+    },
+    "0.15": {
+      "coverage": 0.3,
+      "purity": 0.5945945945945946,
+      "objective": 0.3987915407854985,
+      "status_ok": 13,
+      "leads_missed": 30,
+      "violations": 0
+    },
+    "0.20": {
+      "coverage": 0.3,
+      "purity": 0.5365853658536586,
+      "objective": 0.3848396501457726,
+      "status_ok": 13,
+      "leads_missed": 30,
+      "violations": 0
+    },
+    "0.25": {
+      "coverage": 0.3,
+      "purity": 0.5365853658536586,
+      "objective": 0.3848396501457726,
+      "status_ok": 13,
+      "leads_missed": 30,
+      "violations": 0
+    },
+    "0.30": {
+      "coverage": 0.3,
+      "purity": 0.5365853658536586,
+      "objective": 0.3848396501457726,
+      "status_ok": 13,
+      "leads_missed": 30,
+      "violations": 0
+    },
+    "0.35": {
+      "coverage": 0.3,
+      "purity": 0.5365853658536586,
+      "objective": 0.3848396501457726,
+      "status_ok": 13,
+      "leads_missed": 30,
+      "violations": 0
+    },
+    "0.40": {
+      "coverage": 0.3333333333333333,
+      "purity": 0.5555555555555556,
+      "objective": 0.4166666666666667,
+      "status_ok": 15,
+      "leads_missed": 27,
+      "violations": 0
+    },
+    "0.45": {
+      "coverage": 0.5666666666666667,
+      "purity": 0.5735294117647058,
+      "objective": 0.5700773860705073,
+      "status_ok": 13,
+      "leads_missed": 12,
+      "violations": 0
+    },
+    "0.50": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.55": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.60": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.65": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.70": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.75": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.80": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.85": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    },
+    "0.90": {
+      "coverage": 0.8,
+      "purity": 0.4215686274509804,
+      "objective": 0.5521669341894061,
+      "status_ok": 13,
+      "leads_missed": 0,
+      "violations": 0
+    }
+  },
+  "picks": {
+    "cmp-api-keys": 0.45,
+    "cmp-browser": 0.45,
+    "cmp-caching": 0.45,
+    "cmp-html-to-markdown": 0.45,
+    "cmp-mcp": 0.45,
+    "cmp-memory": 0.45,
+    "cmp-multi-agent": 0.45,
+    "cmp-prompt-templates": 0.45,
+    "cmp-provider-routing": 0.45,
+    "cmp-rate-limit": 0.45,
+    "cmp-retry-backoff": 0.45,
+    "cmp-sandbox": 0.45,
+    "cmp-skills": 0.45,
+    "cmp-state-machine": 0.45,
+    "cmp-streaming": 0.5,
+    "cmp-structured-output": 0.45,
+    "cmp-text-to-speech": 0.45,
+    "cmp-token-budget": 0.45,
+    "cmp-tool-loop": 0.45
+  },
+  "pick_counts": {
+    "0.45": 18,
+    "0.50": 1
+  },
+  "held_out": {
+    "coverage": {
+      "held_out": 0.5333333333333333,
+      "held_out_low": 0.32142857142857145,
+      "held_out_high": 0.75,
+      "shipped": 0.3333333333333333,
+      "change": 0.2,
+      "low": 0.0,
+      "high": 0.42857142857142855
+    },
+    "purity": {
+      "held_out": 0.5441176470588235,
+      "held_out_low": 0.4,
+      "held_out_high": 0.684931506849315,
+      "shipped": 0.5555555555555556,
+      "change": -0.011437908496732097,
+      "low": -0.08490566037735847,
+      "high": 0.07894736842105265
+    },
+    "objective": {
+      "held_out": 0.5386715195632392,
+      "held_out_low": 0.36869056327724936,
+      "held_out_high": 0.6846473029045643,
+      "shipped": 0.4166666666666667,
+      "change": 0.12200485289657254,
+      "low": -0.01360925533648355,
+      "high": 0.30123868012907246
+    }
+  },
+  "counts": {
+    "held_out": {
+      "status_ok": 12,
+      "leads_missed": 12,
+      "violations": 0
+    },
+    "shipped": {
+      "status_ok": 15,
+      "leads_missed": 27,
+      "violations": 0
+    }
+  },
+  "all_problems_cut": 0.45,
+  "recommended_cut": 0.4,
+  "reason": "the held-out objective's change has an interval (-0.014 to +0.301) that reaches zero"
+}

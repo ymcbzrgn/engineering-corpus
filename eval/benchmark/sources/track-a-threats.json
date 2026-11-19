@@ -1,0 +1,883 @@
+{
+ "schema": 1,
+ "generated": "2026-11-13T22:07:40Z",
+ "figures": [
+  {
+   "key": "gp-ghk-ndcg-10-high",
+   "expression": "gp('ghk','ndcg@10','high')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.49861644313523146
+  },
+  {
+   "key": "gp-ghk-ndcg-10-low",
+   "expression": "gp('ghk','ndcg@10','low')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.386495995909159
+  },
+  {
+   "key": "gp-ghk-ndcg-10-mean",
+   "expression": "gp('ghk','ndcg@10','mean')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "signed2",
+   "value": 0.4404971617637925
+  },
+  {
+   "key": "gp-ghk-recall-20-high",
+   "expression": "gp('ghk','recall@20','high')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.5634760606413567
+  },
+  {
+   "key": "gp-ghk-recall-20-low",
+   "expression": "gp('ghk','recall@20','low')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.45346508779216
+  },
+  {
+   "key": "gp-ghk-recall-20-mean",
+   "expression": "gp('ghk','recall@20','mean')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "signed2",
+   "value": 0.5085467812229273
+  },
+  {
+   "key": "gp-sck-ndcg-10-high",
+   "expression": "gp('sck','ndcg@10','high')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.5032064293810662
+  },
+  {
+   "key": "gp-sck-ndcg-10-low",
+   "expression": "gp('sck','ndcg@10','low')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.40447585661002705
+  },
+  {
+   "key": "gp-sck-ndcg-10-mean",
+   "expression": "gp('sck','ndcg@10','mean')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "signed2",
+   "value": 0.4540656856652749
+  },
+  {
+   "key": "gp-sck-recall-20-high",
+   "expression": "gp('sck','recall@20','high')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.5715057730370742
+  },
+  {
+   "key": "gp-sck-recall-20-low",
+   "expression": "gp('sck','recall@20','low')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.46900069315679516
+  },
+  {
+   "key": "gp-sck-recall-20-mean",
+   "expression": "gp('sck','recall@20','mean')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "signed2",
+   "value": 0.5208704719634262
+  },
+  {
+   "key": "gp-sgk-ndcg-10-high",
+   "expression": "gp('sgk','ndcg@10','high')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.5006326309565052
+  },
+  {
+   "key": "gp-sgk-ndcg-10-low",
+   "expression": "gp('sgk','ndcg@10','low')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.3784830139649795
+  },
+  {
+   "key": "gp-sgk-ndcg-10-mean",
+   "expression": "gp('sgk','ndcg@10','mean')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "signed2",
+   "value": 0.4370658865985939
+  },
+  {
+   "key": "gp-sgk-recall-20-high",
+   "expression": "gp('sgk','recall@20','high')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.5712556138743194
+  },
+  {
+   "key": "gp-sgk-recall-20-low",
+   "expression": "gp('sgk','recall@20','low')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "decimal2",
+   "value": 0.44984165199572174
+  },
+  {
+   "key": "gp-sgk-recall-20-mean",
+   "expression": "gp('sgk','recall@20','mean')",
+   "group": "Threat 10: There are 124 queries but 12 repositories, and the repository is the unit that counts",
+   "unit": "signed2",
+   "value": 0.5077596863144401
+  },
+  {
+   "key": "pub-ours-ndcg-10",
+   "expression": "pub('ours','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.8714300564178598
+  },
+  {
+   "key": "pub-ours-recall-20",
+   "expression": "pub('ours','recall@20')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.9534209317846839
+  },
+  {
+   "key": "sd-ghk-other-ndcg-10",
+   "expression": "sd('ghk','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.42861536472985856
+  },
+  {
+   "key": "sd-ghk-seed-ndcg-10",
+   "expression": "sd('ghk','seed','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.4429840502599511
+  },
+  {
+   "key": "sd-ours-other-ndcg-10",
+   "expression": "sd('ours','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.8584669801818764
+  },
+  {
+   "key": "sd-ours-other-recall-20",
+   "expression": "sd('ours','other','recall@20')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.945665341743277
+  },
+  {
+   "key": "sd-ours-seed-ndcg-10",
+   "expression": "sd('ours','seed','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.9388380528449721
+  },
+  {
+   "key": "sd-ours-seed-recall-20",
+   "expression": "sd('ours','seed','recall@20')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.99375
+  },
+  {
+   "key": "sd-sck-other-ndcg-10",
+   "expression": "sd('sck','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.4171881600018041
+  },
+  {
+   "key": "sd-sck-seed-ndcg-10",
+   "expression": "sd('sck','seed','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.4182806666566437
+  },
+  {
+   "key": "sd-sgk-other-ndcg-10",
+   "expression": "sd('sgk','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.4234153024186021
+  },
+  {
+   "key": "sd-sgk-seed-ndcg-10",
+   "expression": "sd('sgk','seed','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "fraction",
+   "value": 0.49129828030271616
+  },
+  {
+   "key": "x-queries-not-seed",
+   "expression": "x.queries_not_seed",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "count",
+   "value": 104.0
+  },
+  {
+   "key": "x-queries-seed",
+   "expression": "x.queries_seed",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "count",
+   "value": 20.0
+  },
+  {
+   "key": "x-queries-written",
+   "expression": "x.queries_written",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "unit": "count",
+   "value": 133.0
+  },
+  {
+   "key": "abs-max-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others",
+   "expression": "abs(max(lab(a,'judged','recall@20')-lab(a,'proofs_only','recall@20') for a in OTHERS))",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.01867630475585022
+  },
+  {
+   "key": "abs-min-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others",
+   "expression": "abs(min(lab(a,'judged','ndcg@10')-lab(a,'proofs_only','ndcg@10') for a in OTHERS))",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.010889007995584343
+  },
+  {
+   "key": "abs-min-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others",
+   "expression": "abs(min(lab(a,'judged','recall@20')-lab(a,'proofs_only','recall@20') for a in OTHERS))",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.09007208599738309
+  },
+  {
+   "key": "lab-ours-judged-ndcg-10",
+   "expression": "lab('ours','judged','ndcg@10')",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.8714300564178598
+  },
+  {
+   "key": "lab-ours-judged-recall-20",
+   "expression": "lab('ours','judged','recall@20')",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.9534209317846839
+  },
+  {
+   "key": "lab-ours-proofs-only-ndcg-10",
+   "expression": "lab('ours','proofs_only','ndcg@10')",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.7608622672124503
+  },
+  {
+   "key": "lab-ours-proofs-only-recall-20",
+   "expression": "lab('ours','proofs_only','recall@20')",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.9758064516129032
+  },
+  {
+   "key": "max-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others",
+   "expression": "max(lab(a,'judged','ndcg@10')-lab(a,'proofs_only','ndcg@10') for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "fraction",
+   "value": 0.07007321810720524
+  },
+  {
+   "key": "max-lab-a-proofs-only-ndcg-10-for-a-in-others",
+   "expression": "max(lab(a,'proofs_only','ndcg@10') for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "decimal2",
+   "value": 0.410477057911698
+  },
+  {
+   "key": "max-oe-a-for-a-in-others",
+   "expression": "max(oe(a) for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "percent",
+   "value": 0.10027855153203342
+  },
+  {
+   "key": "max-unj-a-for-a-in-others",
+   "expression": "max(unj(a) for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "percent0",
+   "value": 0.15877437325905291
+  },
+  {
+   "key": "min-lab-a-proofs-only-ndcg-10-for-a-in-others",
+   "expression": "min(lab(a,'proofs_only','ndcg@10') for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "decimal2",
+   "value": 0.19025286221995225
+  },
+  {
+   "key": "min-oe-a-for-a-in-others",
+   "expression": "min(oe(a) for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "percent",
+   "value": 0.060085836909871244
+  },
+  {
+   "key": "min-unj-a-for-a-in-others",
+   "expression": "min(unj(a) for a in OTHERS)",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "percent0",
+   "value": 0.11075949367088607
+  },
+  {
+   "key": "oe-ours",
+   "expression": "oe('ours')",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "percent0",
+   "value": 0.0
+  },
+  {
+   "key": "x-judge-share",
+   "expression": "x.judge_share",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "percent0",
+   "value": 0.809462915601023
+  },
+  {
+   "key": "x-judged-pq",
+   "expression": "x.judged_pq",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "decimal1",
+   "value": 6.306451612903226
+  },
+  {
+   "key": "x-never-graded",
+   "expression": "x.never_graded",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "count",
+   "value": 144.0
+  },
+  {
+   "key": "x-never-ours",
+   "expression": "x.never_ours",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "count",
+   "value": 113.0
+  },
+  {
+   "key": "x-proofs-pq",
+   "expression": "x.proofs_pq",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "decimal1",
+   "value": 1.2016129032258065
+  },
+  {
+   "key": "x-queries-gain",
+   "expression": "x.queries_gain",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "unit": "count",
+   "value": 121.0
+  },
+  {
+   "key": "jd-differ",
+   "expression": "jd('differ')",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "percent",
+   "value": 0.23424759080800592
+  },
+  {
+   "key": "jd-disagree-on-relevance",
+   "expression": "jd('disagree_on_relevance')",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "percent",
+   "value": 0.10081541882876205
+  },
+  {
+   "key": "jd-kappa",
+   "expression": "jd('kappa')",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "fraction",
+   "value": 0.8376424958923077
+  },
+  {
+   "key": "jd-pairs",
+   "expression": "jd('pairs')",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "count",
+   "value": 1349.0
+  },
+  {
+   "key": "max-abs-js-sck-first-ndcg-10-js-sgk-first-ndcg-10-abs-js-sck-second-ndcg-10-js-sgk-second-ndcg-10",
+   "expression": "max(abs(js('sck','first','ndcg@10')-js('sgk','first','ndcg@10')), abs(js('sck','second','ndcg@10')-js('sgk','second','ndcg@10')))",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "fraction",
+   "value": 0.0006793933174665812
+  },
+  {
+   "key": "max-abs-js-a-first-mrr-js-a-second-mrr-for-a-in-all",
+   "expression": "max(abs(js(a,'first','mrr')-js(a,'second','mrr')) for a in ALL)",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "fraction",
+   "value": 0.0317372311827957
+  },
+  {
+   "key": "max-abs-js-a-first-ndcg-10-js-a-second-ndcg-10-for-a-in-all",
+   "expression": "max(abs(js(a,'first','ndcg@10')-js(a,'second','ndcg@10')) for a in ALL)",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "fraction",
+   "value": 0.005633732207892789
+  },
+  {
+   "key": "max-abs-js-a-first-recall-20-js-a-second-recall-20-for-a-in-all",
+   "expression": "max(abs(js(a,'first','recall@20')-js(a,'second','recall@20')) for a in ALL)",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "fraction",
+   "value": 0.012697405640954007
+  },
+  {
+   "key": "x-new-tr",
+   "expression": "x.new_tr",
+   "group": "Threat 3: The judges are language models, and each pair has one grade",
+   "unit": "count",
+   "value": 78.0
+  },
+  {
+   "key": "1-kp-all-terms-present",
+   "expression": "(1-kp('all_terms_present'))",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "percent0",
+   "value": 0.4193548387096774
+  },
+  {
+   "key": "kp-all-terms-present",
+   "expression": "kp('all_terms_present')",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "percent0",
+   "value": 0.5806451612903226
+  },
+  {
+   "key": "kp-decoy-per-file-mean",
+   "expression": "kp('decoy_per_file_mean')",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "percent0",
+   "value": 0.20618279569892473
+  },
+  {
+   "key": "kp-per-file-mean",
+   "expression": "kp('per_file_mean')",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "percent0",
+   "value": 0.78584229390681
+  },
+  {
+   "key": "max-pr-a-all-terms-present-recall-20-for-a-in-kw",
+   "expression": "max(pr(a,'all_terms_present','recall@20') for a in KW)",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "decimal2",
+   "value": 0.6405667371127897
+  },
+  {
+   "key": "max-pr-a-some-missing-recall-20-for-a-in-kw",
+   "expression": "max(pr(a,'some_missing','recall@20') for a in KW)",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "decimal2",
+   "value": 0.17579210319594935
+  },
+  {
+   "key": "min-pr-a-all-terms-present-recall-20-for-a-in-kw",
+   "expression": "min(pr(a,'all_terms_present','recall@20') for a in KW)",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "decimal2",
+   "value": 0.6179870507173137
+  },
+  {
+   "key": "min-pr-a-some-missing-recall-20-for-a-in-kw",
+   "expression": "min(pr(a,'some_missing','recall@20') for a in KW)",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "decimal2",
+   "value": 0.17441847682232298
+  },
+  {
+   "key": "pr-ours-all-terms-present-recall-20",
+   "expression": "pr('ours','all_terms_present','recall@20')",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "fraction",
+   "value": 0.9567308503712013
+  },
+  {
+   "key": "pr-ours-some-missing-recall-20",
+   "expression": "pr('ours','some_missing','recall@20')",
+   "group": "Threat 4: The keyword form helps the lexical tools, and the queries share words with their answer files",
+   "unit": "fraction",
+   "value": 0.9488379675879676
+  },
+  {
+   "key": "x-drift-absent-keywords",
+   "expression": "x.drift_absent_keywords",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 34.0
+  },
+  {
+   "key": "x-drift-absent-query",
+   "expression": "x.drift_absent_query",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 17.0
+  },
+  {
+   "key": "x-drift-files-keywords",
+   "expression": "x.drift_files_keywords",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 663.0
+  },
+  {
+   "key": "x-drift-files-query",
+   "expression": "x.drift_files_query",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 357.0
+  },
+  {
+   "key": "x-drift-modified-pairs",
+   "expression": "x.drift_modified_pairs",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 158.0
+  },
+  {
+   "key": "x-drift-queries",
+   "expression": "x.drift_queries",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 75.0
+  },
+  {
+   "key": "x-drift-repos",
+   "expression": "x.drift_repos",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 7.0
+  },
+  {
+   "key": "x-drift-repos-total",
+   "expression": "x.drift_repos_total",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "unit": "count",
+   "value": 12.0
+  },
+  {
+   "key": "sgl-ghk-on-answered",
+   "expression": "sgl('ghk','on_answered')",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "fraction",
+   "value": 0.411024518410882
+  },
+  {
+   "key": "sgl-ghk-on-failed",
+   "expression": "sgl('ghk','on_failed')",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "fraction",
+   "value": 0.5276176958194502
+  },
+  {
+   "key": "sgl-ours-on-answered",
+   "expression": "sgl('ours','on_answered')",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "fraction",
+   "value": 0.9585752000524728
+  },
+  {
+   "key": "sgl-ours-on-failed",
+   "expression": "sgl('ours','on_failed')",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "fraction",
+   "value": 0.9408216093523111
+  },
+  {
+   "key": "x-sg-cd",
+   "expression": "x.sg_cd",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "count",
+   "value": 13.0
+  },
+  {
+   "key": "x-sg-ht",
+   "expression": "x.sg_ht",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "count",
+   "value": 2.0
+  },
+  {
+   "key": "x-sg-id",
+   "expression": "x.sg_id",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "count",
+   "value": 12.0
+  },
+  {
+   "key": "x-sg-lost",
+   "expression": "x.sg_lost",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "count",
+   "value": 36.0
+  },
+  {
+   "key": "x-sg-tr",
+   "expression": "x.sg_tr",
+   "group": "Threat 7: Sourcegraph's query form is incomplete",
+   "unit": "count",
+   "value": 9.0
+  },
+  {
+   "key": "dep-ghk-mean-files",
+   "expression": "dep('ghk','mean_files')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "decimal1",
+   "value": 7.346774193548387
+  },
+  {
+   "key": "dep-ours-mean-files",
+   "expression": "dep('ours','mean_files')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "decimal1",
+   "value": 19.29032258064516
+  },
+  {
+   "key": "dep-ours-share-below-20",
+   "expression": "dep('ours','share_below_20')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "percent0",
+   "value": 0.1532258064516129
+  },
+  {
+   "key": "dep-ours-share-empty",
+   "expression": "dep('ours','share_empty')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "percent0",
+   "value": 0.0
+  },
+  {
+   "key": "dep-sck-mean-files",
+   "expression": "dep('sck','mean_files')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "decimal1",
+   "value": 7.483870967741935
+  },
+  {
+   "key": "dep-sgk-mean-files",
+   "expression": "dep('sgk','mean_files')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "decimal1",
+   "value": 10.96774193548387
+  },
+  {
+   "key": "eq-ours-ndcg-5",
+   "expression": "eq('ours','ndcg@5')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "fraction",
+   "value": 0.8568459963225171
+  },
+  {
+   "key": "eq-ours-recall-10",
+   "expression": "eq('ours','recall@10')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "fraction",
+   "value": 0.8584531861272099
+  },
+  {
+   "key": "eq-ours-recall-5",
+   "expression": "eq('ours','recall@5')",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "fraction",
+   "value": 0.6576912476318248
+  },
+  {
+   "key": "max-dep-a-mean-files-for-a-in-query",
+   "expression": "max(dep(a,'mean_files') for a in QUERY)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "decimal1",
+   "value": 4.016129032258065
+  },
+  {
+   "key": "max-dep-a-share-below-20-for-a-in-others",
+   "expression": "max(dep(a,'share_below_20') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "percent0",
+   "value": 0.9659090909090909
+  },
+  {
+   "key": "max-dep-a-share-empty-for-a-in-others",
+   "expression": "max(dep(a,'share_empty') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "percent0",
+   "value": 0.3951612903225806
+  },
+  {
+   "key": "max-eq-a-ndcg-5-for-a-in-others",
+   "expression": "max(eq(a,'ndcg@5') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "fraction",
+   "value": 0.44511140480688866
+  },
+  {
+   "key": "max-eq-a-recall-10-for-a-in-others",
+   "expression": "max(eq(a,'recall@10') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "fraction",
+   "value": 0.39382846803262755
+  },
+  {
+   "key": "max-eq-a-recall-5-for-a-in-others",
+   "expression": "max(eq(a,'recall@5') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "fraction",
+   "value": 0.32417962861511246
+  },
+  {
+   "key": "min-dep-a-mean-files-for-a-in-query",
+   "expression": "min(dep(a,'mean_files') for a in QUERY)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "decimal1",
+   "value": 3.292682926829268
+  },
+  {
+   "key": "min-dep-a-share-below-20-for-a-in-others",
+   "expression": "min(dep(a,'share_below_20') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "percent0",
+   "value": 0.8387096774193549
+  },
+  {
+   "key": "min-dep-a-share-empty-for-a-in-others",
+   "expression": "min(dep(a,'share_empty') for a in OTHERS)",
+   "group": "Threat 8: The tools return different numbers of files",
+   "unit": "percent0",
+   "value": 0.14516129032258066
+  },
+  {
+   "key": "max-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent",
+   "expression": "max(1-tk(a,'o200k_base','per_hit_at_20')/tk(a,'o200k_base','per_hit_at_10') for a in AGENT)",
+   "group": "Threat 9: The cost metric is where we do worst",
+   "unit": "percent0",
+   "value": 0.161993769470405
+  },
+  {
+   "key": "max-abs-1-tk-a-cl100k-base-per-hit-at-10-tk-a-o200k-base-per-hit-at-10-for-a-in-agent",
+   "expression": "max(abs(1-tk(a,'cl100k_base','per_hit_at_10')/tk(a,'o200k_base','per_hit_at_10')) for a in AGENT)",
+   "group": "Threat 9: The cost metric is where we do worst",
+   "unit": "percent",
+   "value": 0.01432729393510912
+  },
+  {
+   "key": "min-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent",
+   "expression": "min(1-tk(a,'o200k_base','per_hit_at_20')/tk(a,'o200k_base','per_hit_at_10') for a in AGENT)",
+   "group": "Threat 9: The cost metric is where we do worst",
+   "unit": "percent0",
+   "value": 0.10759493670886078
+  },
+  {
+   "key": "tk-ours-o200k-base-per-hit-at-10",
+   "expression": "tk('ours','o200k_base','per_hit_at_10')",
+   "group": "Threat 9: The cost metric is where we do worst",
+   "unit": "tokens",
+   "value": 3470.390048154093
+  },
+  {
+   "key": "tk-ours-o200k-base-per-hit-at-20",
+   "expression": "tk('ours','o200k_base','per_hit_at_20')",
+   "group": "Threat 9: The cost metric is where we do worst",
+   "unit": "tokens",
+   "value": 2973.9381017881706
+  },
+  {
+   "key": "x-new-pairs",
+   "expression": "x.new_pairs",
+   "group": "Threats: the figures the section opens with",
+   "unit": "count",
+   "value": 506.0
+  }
+ ],
+ "derived": [
+  {
+   "expression": "pub('ours','ndcg@10')-sd('ours','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "formula": "difference",
+   "base": "sd('ours','other','ndcg@10')",
+   "new": "pub('ours','ndcg@10')"
+  },
+  {
+   "expression": "pub('ours','recall@20')-sd('ours','other','recall@20')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "formula": "difference",
+   "base": "sd('ours','other','recall@20')",
+   "new": "pub('ours','recall@20')"
+  },
+  {
+   "expression": "sd('ghk','seed','ndcg@10')-sd('ghk','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "formula": "difference",
+   "base": "sd('ghk','other','ndcg@10')",
+   "new": "sd('ghk','seed','ndcg@10')"
+  },
+  {
+   "expression": "sd('ours','seed','ndcg@10')-sd('ours','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "formula": "difference",
+   "base": "sd('ours','other','ndcg@10')",
+   "new": "sd('ours','seed','ndcg@10')"
+  },
+  {
+   "expression": "sd('sck','seed','ndcg@10')-sd('sck','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "formula": "difference",
+   "base": "sd('sck','other','ndcg@10')",
+   "new": "sd('sck','seed','ndcg@10')"
+  },
+  {
+   "expression": "sd('sgk','seed','ndcg@10')-sd('sgk','other','ndcg@10')",
+   "group": "Threat 1: The project that makes the engine chose the queries",
+   "formula": "difference",
+   "base": "sd('sgk','other','ndcg@10')",
+   "new": "sd('sgk','seed','ndcg@10')"
+  },
+  {
+   "expression": "abs(lab('ours','judged','recall@20')-lab('ours','proofs_only','recall@20'))",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "formula": "abs_difference",
+   "base": "lab('ours','proofs_only','recall@20')",
+   "new": "lab('ours','judged','recall@20')"
+  },
+  {
+   "expression": "lab('ours','judged','ndcg@10')-lab('ours','proofs_only','ndcg@10')",
+   "group": "Threat 2: The labels are pooled, and most of them come from judges, not from hand-checked proofs",
+   "formula": "difference",
+   "base": "lab('ours','proofs_only','ndcg@10')",
+   "new": "lab('ours','judged','ndcg@10')"
+  },
+  {
+   "expression": "x.drift_absent_share_keywords",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "formula": "share_percent",
+   "base": "x.drift_files_keywords",
+   "new": "x.drift_absent_keywords"
+  },
+  {
+   "expression": "x.drift_absent_share_query",
+   "group": "Threat 6: The public tools drift; our index does not",
+   "formula": "share_percent",
+   "base": "x.drift_files_query",
+   "new": "x.drift_absent_query"
+  },
+  {
+   "expression": "1-tk('ours','o200k_base','per_hit_at_20')/tk('ours','o200k_base','per_hit_at_10')",
+   "group": "Threat 9: The cost metric is where we do worst",
+   "formula": "reduction",
+   "base": "tk('ours','o200k_base','per_hit_at_10')",
+   "new": "tk('ours','o200k_base','per_hit_at_20')"
+  }
+ ]
+}

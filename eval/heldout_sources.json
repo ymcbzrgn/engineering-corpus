@@ -1,0 +1,234 @@
+{
+  "sc-proxy-rotate": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#215 (ProxyRotator)"
+  },
+  "sc-init-script": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#56 (init script for Playwright)"
+  },
+  "sc-retry-after": {
+    "kind": "layout",
+    "source": "scrapling/spiders (throttle): taken from the file layout, no doc page read"
+  },
+  "sc-locale": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#381 (locale defaults to en-US)"
+  },
+  "pi-copilot-login": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#6187 (Copilot device authorization hangs)"
+  },
+  "pi-skill-load": {
+    "kind": "layout",
+    "source": "pi README (skills): taken from the file layout, no doc page read"
+  },
+  "pi-branch-summary": {
+    "kind": "layout",
+    "source": "pi docs (compaction and branching): taken from the file layout, no doc page read"
+  },
+  "pi-doc-compaction": {
+    "kind": "docs-index",
+    "source": "pi docs index"
+  },
+  "pi-doc-env": {
+    "kind": "docs-index",
+    "source": "pi docs index"
+  },
+  "ar-loop-until": {
+    "kind": "layout",
+    "source": "archon README (loop nodes): taken from the file layout, no doc page read"
+  },
+  "ar-slack-socket": {
+    "kind": "layout",
+    "source": "archon README (chat adapters): taken from the file layout, no doc page read"
+  },
+  "ar-worktree": {
+    "kind": "layout",
+    "source": "archon README (isolation): taken from the file layout, no doc page read"
+  },
+  "ar-doc-variables": {
+    "kind": "docs-index",
+    "source": "archon docs reference index"
+  },
+  "df-sandbox-audit": {
+    "kind": "layout",
+    "source": "deer-flow backend docs (sandbox): taken from the file layout, no doc page read"
+  },
+  "df-memory-api": {
+    "kind": "layout",
+    "source": "deer-flow backend API docs: taken from the file layout, no doc page read"
+  },
+  "df-compaction": {
+    "kind": "layout",
+    "source": "deer-flow backend docs (extension API): taken from the file layout, no doc page read"
+  },
+  "df-doc-config": {
+    "kind": "docs-index",
+    "source": "deer-flow backend docs index"
+  },
+  "dg-circuit-breaker": {
+    "kind": "layout",
+    "source": "dograh campaign docs: taken from the file layout, no doc page read"
+  },
+  "dg-campaign-retry": {
+    "kind": "layout",
+    "source": "dograh campaign docs: taken from the file layout, no doc page read"
+  },
+  "dg-rate-limit": {
+    "kind": "layout",
+    "source": "dograh deployment docs: taken from the file layout, no doc page read"
+  },
+  "dg-mask-key": {
+    "kind": "layout",
+    "source": "dograh configuration service: taken from the file layout, no doc page read"
+  },
+  "dg-traffic-split": {
+    "kind": "layout",
+    "source": "dograh campaign docs: taken from the file layout, no doc page read"
+  },
+  "ta-bull-case": {
+    "kind": "layout",
+    "source": "tradingagents README (researcher debate): taken from the file layout, no doc page read"
+  },
+  "ta-vendor-fallback": {
+    "kind": "layout",
+    "source": "tradingagents README (data vendors): taken from the file layout, no doc page read"
+  },
+  "ta-extract-rating": {
+    "kind": "layout",
+    "source": "tradingagents agents package: taken from the file layout, no doc page read"
+  },
+  "ta-date-window": {
+    "kind": "layout",
+    "source": "tradingagents README (backtesting): taken from the file layout, no doc page read"
+  },
+  "ua-staleness": {
+    "kind": "issue",
+    "source": "issue egonex-ai/understand-anything#76 (running faster, re-analysis)"
+  },
+  "ua-ignore-filter": {
+    "kind": "layout",
+    "source": "understand-anything core package: taken from the file layout, no doc page read"
+  },
+  "ua-fingerprint": {
+    "kind": "issue",
+    "source": "issue egonex-ai/understand-anything#76 (running faster, re-analysis)"
+  },
+  "ua-node-search": {
+    "kind": "layout",
+    "source": "understand-anything README (search): taken from the file layout, no doc page read"
+  },
+  "mp-background-music": {
+    "kind": "layout",
+    "source": "moneyprinterturbo README (features): taken from the file layout, no doc page read"
+  },
+  "sk-register-integration": {
+    "kind": "layout",
+    "source": "spec-kit README (supported agents): taken from the file layout, no doc page read"
+  },
+  "sk-archive-format": {
+    "kind": "layout",
+    "source": "spec-kit installer: taken from the file layout, no doc page read"
+  },
+  "sk-install-ignore": {
+    "kind": "layout",
+    "source": "spec-kit installer: taken from the file layout, no doc page read"
+  },
+  "sk-doc-presets": {
+    "kind": "docs-index",
+    "source": "spec-kit docs index"
+  },
+  "cm-statusline": {
+    "kind": "layout",
+    "source": "caveman README (install): taken from the file layout, no doc page read"
+  },
+  "cm-session-mode": {
+    "kind": "issue",
+    "source": "issue juliusbrussee/caveman#141 (how to persist the mode)"
+  },
+  "ag-doctor": {
+    "kind": "layout",
+    "source": "agent-reach README (doctor): taken from the file layout, no doc page read"
+  },
+  "ag-transcribe-deps": {
+    "kind": "issue",
+    "source": "issue panniantong/agent-reach#566 (transcribe.sh)"
+  },
+  "ro-acp-session": {
+    "kind": "layout",
+    "source": "routa README (ACP): taken from the file layout, no doc page read"
+  },
+  "ro-kanban-cli": {
+    "kind": "layout",
+    "source": "routa README (CLI): taken from the file layout, no doc page read"
+  },
+  "al-legal-local": {
+    "kind": "layout",
+    "source": "awesome-llm-apps README (local legal agent): taken from the file layout, no doc page read"
+  },
+  "sc-doc-mcp": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#50 (MCP server output)"
+  },
+  "pi-truncate-tail": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#12062 (bash tool loses all output when the tail is one over-long line)"
+  },
+  "pi-retry-dropped": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#12064 (Retry 'Connection closed.' provider errors)"
+  },
+  "pi-exec-killed": {
+    "kind": "issue",
+    "source": "issue earendil-works/pi#12088 (pi.exec reports code 0 when the command is killed by a signal or times out)"
+  },
+  "sc-follow-credentials": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#558 (Response.follow() inherits credentials when following links to a different origin)"
+  },
+  "sc-relative-link": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#563 (<base href> ignored when resolving relative URLs)"
+  },
+  "sc-cookie-string": {
+    "kind": "issue",
+    "source": "issue d4vinci/scrapling#540 (Cookie strings with spaces or quotes in a value silently lose cookies)"
+  },
+  "df-doctor-keys": {
+    "kind": "issue",
+    "source": "issue bytedance/deer-flow#8182 (make doctor reports Ready when a model key is still a placeholder)"
+  },
+  "sk-ps1-new-feature": {
+    "kind": "issue",
+    "source": "issue github/spec-kit#5398 (create-new-feature.ps1 fails in a project whose path contains square brackets)"
+  },
+  "sk-remove-extension-skills": {
+    "kind": "issue",
+    "source": "issue github/spec-kit#5381 (Removing supplemental extension skills deletes unrelated user files)"
+  },
+  "dg-bedrock-models": {
+    "kind": "issue",
+    "source": "issue dograh-hq/dograh#964 (AWS Bedrock model list offers Claude Sonnet 4, which Bedrock has already retired)"
+  },
+  "ta-global-news": {
+    "kind": "issue",
+    "source": "issue tauricresearch/tradingagents#1678 (Global news returns an unrelated ticker's company news instead of macro news)"
+  },
+  "ua-dockerfile": {
+    "kind": "issue",
+    "source": "issue egonex-ai/understand-anything#730 (Dockerfile parser reads FROM --platform=... as the image and stage name)"
+  },
+  "cm-proxy-address": {
+    "kind": "issue",
+    "source": "issue juliusbrussee/caveman#1523 (Default proxy port 8787 is also wrangler dev's default)"
+  },
+  "ag-github-links": {
+    "kind": "issue",
+    "source": "issue panniantong/agent-reach#930 (read: github.com file / tree / release links fail with BAD_INPUT instead of falling back to web)"
+  },
+  "mp-whisper-subtitles": {
+    "kind": "issue",
+    "source": "issue harry0703/moneyprinterturbo#1761 (Whisper sentence subtitles get zero timestamps when the script splits into more lines)"
+  }
+}

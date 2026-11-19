@@ -1,0 +1,49 @@
+[workspace]
+members = ["crates/corpus-core"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# ort 2.0.0-rc.15 needs Rust 1.92 (LanceDB 0.40 needs 1.91).
+rust-version = "1.92"
+license = "MIT"
+repository = "https://github.com/ymcbzrgn/engineering-corpus"
+
+# The workspace root is also the PyO3 bindings crate, so maturin needs no manifest-path.
+[package]
+name = "engineering-corpus-py"
+description = "Python bindings for corpus-core, built by maturin as engineering_corpus._core."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+# Named apart from the Python package to avoid an import clash.
+# cdylib is the Python extension; rlib lets Rust tests link the crate.
+name = "engineering_corpus_py"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+corpus-core = { path = "crates/corpus-core" }
+# No `extension-module` feature: it is deprecated and breaks `cargo test`; maturin >= 1.9.4 links on its own.
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+# The dependency tree (LanceDB, DataFusion, ONNX Runtime) is large: without dependency debug info, debug builds stay
+# a few GB instead of 18 GB and link faster. Our own crates keep line tables for backtraces.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# Release wheels are built only in CI (release.yml), never on the dev Mac. Thin LTO: LanceDB's fat LTO "does not finish
+# within 90 minutes on the 4-core standard runner", and ours run on 2 cores. Unwinding stays on, since PyO3
+# turns panics into Python exceptions; maturin's --strip drops the symbols.
+[profile.release]
+lto = "thin"

@@ -1,0 +1,181 @@
+{
+ "schema": 1,
+ "figures": [
+  {
+   "key": "ours-unjudged-10",
+   "expression": "ours: unjudged@10",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.0
+  },
+  {
+   "key": "ours-unjudged-20",
+   "expression": "ours: unjudged@20",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.2808988764044944
+  },
+  {
+   "key": "github-keywords-unjudged-10",
+   "expression": "github keywords: unjudged@10",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.0392156862745098
+  },
+  {
+   "key": "github-keywords-unjudged-20",
+   "expression": "github keywords: unjudged@20",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.10588235294117647
+  },
+  {
+   "key": "searchcode-keywords-unjudged-10",
+   "expression": "searchcode keywords: unjudged@10",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.0392156862745098
+  },
+  {
+   "key": "searchcode-keywords-unjudged-20",
+   "expression": "searchcode keywords: unjudged@20",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.10588235294117647
+  },
+  {
+   "key": "sourcegraph-keywords-unjudged-10",
+   "expression": "sourcegraph keywords: unjudged@10",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.0
+  },
+  {
+   "key": "sourcegraph-keywords-unjudged-20",
+   "expression": "sourcegraph keywords: unjudged@20",
+   "group": "Main rule: a file no judge graded counts as not relevant",
+   "unit": "percent",
+   "value": 0.1686746987951807
+  },
+  {
+   "key": "github-keywords-post-pin-upper-bound-recall-20",
+   "expression": "github keywords, post-pin upper bound: recall@20",
+   "group": "Post-pin upper bound (every post-pin file in the first 20 counted relevant)",
+   "unit": "fraction",
+   "value": 0.33801044634377964
+  },
+  {
+   "key": "github-keywords-post-pin-upper-bound-ndcg-10",
+   "expression": "github keywords, post-pin upper bound: ndcg@10",
+   "group": "Post-pin upper bound (every post-pin file in the first 20 counted relevant)",
+   "unit": "fraction",
+   "value": 0.399126990136471
+  },
+  {
+   "key": "github-keywords-post-pin-upper-bound-mrr",
+   "expression": "github keywords, post-pin upper bound: mrr",
+   "group": "Post-pin upper bound (every post-pin file in the first 20 counted relevant)",
+   "unit": "fraction",
+   "value": 0.7222222222222222
+  },
+  {
+   "key": "searchcode-keywords-post-pin-upper-bound-recall-20",
+   "expression": "searchcode keywords, post-pin upper bound: recall@20",
+   "group": "Post-pin upper bound (every post-pin file in the first 20 counted relevant)",
+   "unit": "fraction",
+   "value": 0.358843779677113
+  },
+  {
+   "key": "searchcode-keywords-post-pin-upper-bound-ndcg-10",
+   "expression": "searchcode keywords, post-pin upper bound: ndcg@10",
+   "group": "Post-pin upper bound (every post-pin file in the first 20 counted relevant)",
+   "unit": "fraction",
+   "value": 0.3616851993031674
+  },
+  {
+   "key": "searchcode-keywords-post-pin-upper-bound-mrr",
+   "expression": "searchcode keywords, post-pin upper bound: mrr",
+   "group": "Post-pin upper bound (every post-pin file in the first 20 counted relevant)",
+   "unit": "fraction",
+   "value": 0.5925925925925926
+  },
+  {
+   "key": "queries-total",
+   "expression": "queries total",
+   "group": "Counts",
+   "unit": "count",
+   "value": 9.0
+  },
+  {
+   "key": "worlds",
+   "expression": "worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 16.0
+  },
+  {
+   "key": "ours-leads-in-worlds-recall-20",
+   "expression": "ours leads in worlds: recall@20",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 16.0
+  },
+  {
+   "key": "ours-recall-20-lowest-of-the-worlds",
+   "expression": "ours: recall@20, lowest of the worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.7661227661227661
+  },
+  {
+   "key": "ours-recall-20-smallest-margin-over-the-best-other-tool-in-the-worlds",
+   "expression": "ours: recall@20, smallest margin over the best other tool in the worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.4239416961639184
+  },
+  {
+   "key": "ours-leads-in-worlds-ndcg-10",
+   "expression": "ours leads in worlds: ndcg@10",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 16.0
+  },
+  {
+   "key": "ours-ndcg-10-lowest-of-the-worlds",
+   "expression": "ours: ndcg@10, lowest of the worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.7523129254805853
+  },
+  {
+   "key": "ours-ndcg-10-smallest-margin-over-the-best-other-tool-in-the-worlds",
+   "expression": "ours: ndcg@10, smallest margin over the best other tool in the worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.3697733412610963
+  },
+  {
+   "key": "ours-leads-in-worlds-mrr",
+   "expression": "ours leads in worlds: mrr",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "count",
+   "value": 16.0
+  },
+  {
+   "key": "ours-mrr-lowest-of-the-worlds",
+   "expression": "ours: mrr, lowest of the worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.9444444444444444
+  },
+  {
+   "key": "ours-mrr-smallest-margin-over-the-best-other-tool-in-the-worlds",
+   "expression": "ours: mrr, smallest margin over the best other tool in the worlds",
+   "group": "Robustness: each combination of the four tools whose unjudged top-20 files are all relevant",
+   "unit": "fraction",
+   "value": 0.2222222222222222
+  }
+ ],
+ "derived": []
+}

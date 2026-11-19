@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.engineeringcorpus/engineering-corpus",
+  "title": "Engineering Corpus",
+  "description": "Research agents over MCP that study open-source projects and cite lines, license and a receipt.",
+  "version": "0.1.0",
+  "websiteUrl": "https://engineeringcorpus.com",
+  "repository": {
+    "url": "https://github.com/ymcbzrgn/engineering-corpus",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "engineering-corpus",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "packageArguments": [{ "type": "positional", "value": "serve" }],
+      "transport": { "type": "stdio" }
+    },
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/ymcbzrgn/engineering-corpus:0.1.0",
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        { "type": "positional", "value": "-i" },
+        { "type": "positional", "value": "--rm" },
+        { "type": "positional", "value": "-v" },
+        { "type": "positional", "value": "corpus:/data" }
+      ],
+      "packageArguments": [
+        { "type": "positional", "value": "serve" },
+        { "type": "positional", "value": "--data-dir" },
+        { "type": "positional", "value": "/data" }
+      ],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

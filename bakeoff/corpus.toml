@@ -1,0 +1,74 @@
+# Bake-off and demo corpus: permissively licensed repos from the owner's stars, at pinned
+# commits. `licence` is the repo-level SPDX identifier, as in slice.toml; `commit` pins what every arm sees.
+
+[[repos]]
+url = "https://github.com/sindresorhus/ky"
+default_branch = "main"
+licence = "MIT"
+commit = "3541888878c4d303a8bc2ad61815f4e048f55a5d"
+
+[[repos]]
+url = "https://github.com/pallets/itsdangerous"
+default_branch = "main"
+licence = "BSD-3-Clause"
+commit = "672971d66a2ef9f85151e53283113f33d642dabd"
+
+[[repos]]
+url = "https://github.com/BurntSushi/walkdir"
+default_branch = "master"
+licence = "Unlicense"
+commit = "6fd031c82ba5a4204b4ce6eae73dacb00dc072ec"
+
+[[repos]]
+url = "https://github.com/microsoft/markitdown"
+default_branch = "main"
+licence = "MIT"
+commit = "7482c092d9c0074a89803c9fdb63a969e7fe17fc"
+
+[[repos]]
+url = "https://github.com/sherlock-project/sherlock"
+default_branch = "master"
+licence = "MIT"
+commit = "e40a45ec2a074b90703b3b4b842c8a3adbd6ada3"
+
+[[repos]]
+url = "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "4697482530cbe45e3f579d81f17d4bfc655c87b7"
+
+[[repos]]
+url = "https://github.com/schollz/croc"
+default_branch = "main"
+licence = "MIT"
+commit = "ebcdc31b413991e4892260b9f43697eb1797f7ca"
+
+[[repos]]
+url = "https://github.com/Genymobile/scrcpy"
+default_branch = "master"
+licence = "Apache-2.0"
+commit = "a60891aea193d92e7e5c3942700eca63f9d19a5f"
+
+[[repos]]
+url = "https://github.com/fmtlib/fmt"
+default_branch = "main"
+licence = "MIT"
+commit = "f87a75e15262614ce8aa0e6a0664df9d0823fb92"
+
+[[repos]]
+url = "https://github.com/apple/container"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "c6ca9a4b2251a503e5880cf385840b68a448ca64"
+
+[[repos]]
+url = "https://github.com/localsend/localsend"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "500623358237f33112e816487d66d7d5a1beeb70"
+
+[[repos]]
+url = "https://github.com/openai/symphony"
+default_branch = "main"
+licence = "Apache-2.0"
+commit = "be10a1b79df723d6d7612b5651c8522704dafb2e"

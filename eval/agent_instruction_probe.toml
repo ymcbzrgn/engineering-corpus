@@ -1,0 +1,65 @@
+# A small probe for a kind filter on agent-instruction files (skills, subagent definitions, AGENTS.md and CLAUDE.md,
+# Copilot instructions). Ten queries over the 14 repositories of eval/compare.toml, each written from one instruction file
+# alone (what the file tells an agent to do), so the answer is that file. No file here is a proof or a graded file of
+# either held-out query set. Run against data/compare; a filter on the kind should return the relevant file inside its
+# top 20, and the unfiltered answer shows where it stands today.
+
+[[queries]]
+id = "ai-silent-failures"
+stratum = "agent-instruction"
+query = "subagent that audits code changes for swallowed errors, empty catch blocks and fallbacks the user is never told about"
+relevant = ["github.com/coleam00/archon/.claude/agents/silent-failure-hunter.md"]
+
+[[queries]]
+id = "ai-regression-review"
+stratum = "agent-instruction"
+query = "skill for reviewing a pull request that asks for a regression test on every bug fix and checks the change against the design documents"
+relevant = ["github.com/github/spec-kit/.github/skills/code-review/SKILL.md"]
+
+[[queries]]
+id = "ai-browser-cli"
+stratum = "agent-instruction"
+query = "skill that teaches an agent to drive a browser from the command line: open a page, snapshot the elements, click and fill by reference"
+relevant = ["github.com/phodal/routa/.agents/skills/agent-browser/SKILL.md"]
+
+[[queries]]
+id = "ai-review-org-scoping"
+stratum = "agent-instruction"
+query = "pull request review checklist for missing organisation scoping, routes without authentication and unsigned webhook fields"
+relevant = ["github.com/dograh-hq/dograh/.agents/skills/review-pr/SKILL.md"]
+
+[[queries]]
+id = "ai-blocking-io-anchor"
+stratum = "agent-instruction"
+query = "skill that makes a contributor add a runtime anchor test so the blocking IO detector sees new async backend code"
+relevant = ["github.com/bytedance/deer-flow/.agent/skills/blocking-io-guard/SKILL.md"]
+
+[[queries]]
+id = "ai-copilot-onboarding"
+stratum = "agent-instruction"
+query = "onboarding instructions that tell Copilot how to start the dev environment and what the backend and frontend are built with"
+relevant = ["github.com/bytedance/deer-flow/.github/copilot-instructions.md"]
+
+[[queries]]
+id = "ai-diff-vs-graph"
+stratum = "agent-instruction"
+query = "skill to analyse a git diff against a knowledge graph and list the affected components and the risks"
+relevant = ["github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand-diff/SKILL.md"]
+
+[[queries]]
+id = "ai-why-code-exists"
+stratum = "agent-instruction"
+query = "skill that works out why a function exists from local git history before a rewrite or a risky edit"
+relevant = ["github.com/shubhamsaboo/awesome-llm-apps/agent_skills/commit-archaeologist/SKILL.md"]
+
+[[queries]]
+id = "ai-engine-layout-notes"
+stratum = "agent-instruction"
+query = "agent notes on how the content-aware engine detects a payload type, routes it to a compressor and keeps the original for recovery"
+relevant = ["github.com/juliusbrussee/caveman/engine/AGENTS.md", "github.com/juliusbrussee/caveman/engine/CLAUDE.md"]
+
+[[queries]]
+id = "ai-dev-rules-tone"
+stratum = "agent-instruction"
+query = "development rules telling the agent to keep answers short, use no emojis and say whether it agrees before it edits anything"
+relevant = ["github.com/earendil-works/pi/AGENTS.md"]

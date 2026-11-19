@@ -1,0 +1,78 @@
+{
+  "generated": "2026-11-13T07:59:36",
+  "repos": [
+    {
+      "name": "itsdangerous",
+      "commit": "672971d",
+      "files": 46,
+      "chunks": 85,
+      "skipped": 4,
+      "seconds": 51,
+      "peak_footprint_mb": 1157,
+      "tokens": 38753,
+      "chunks_per_second": 1.6666666666666667,
+      "tokens_per_second": 759.8627450980392
+    },
+    {
+      "name": "markitdown",
+      "commit": "7482c09",
+      "files": 131,
+      "chunks": 583,
+      "skipped": 66,
+      "seconds": 410,
+      "peak_footprint_mb": 1176,
+      "tokens": 351103,
+      "chunks_per_second": 1.421951219512195,
+      "tokens_per_second": 856.3487804878049
+    },
+    {
+      "name": "fmt",
+      "commit": "f87a75e",
+      "files": 139,
+      "chunks": 1122,
+      "skipped": 6,
+      "seconds": 915,
+      "peak_footprint_mb": 1491,
+      "tokens": 740851,
+      "chunks_per_second": 1.2262295081967214,
+      "tokens_per_second": 809.6732240437159
+    },
+    {
+      "name": "moneyprinterturbo",
+      "commit": "4318f3a",
+      "files": 389,
+      "chunks": 2298,
+      "skipped": 77,
+      "seconds": 1990,
+      "peak_footprint_mb": 1588,
+      "tokens": 1564510,
+      "chunks_per_second": 1.1547738693467338,
+      "tokens_per_second": 786.1859296482412
+    },
+    {
+      "name": "rtk",
+      "commit": "16d1ccf",
+      "files": 863,
+      "chunks": 5448,
+      "skipped": 20,
+      "seconds": 4147,
+      "peak_footprint_mb": 1565,
+      "tokens": 3400787,
+      "chunks_per_second": 1.313720761996624,
+      "tokens_per_second": 820.0595611285266
+    }
+  ],
+  "total": {
+    "files": 1568,
+    "chunks": 9536,
+    "seconds": 7513,
+    "tokens": 6096004,
+    "peak_footprint_mb": 1588,
+    "chunks_per_second": 1.2692666045521097,
+    "tokens_per_second": 811.3941168641022
+  },
+  "calculated": {
+    "chunks_1000_minutes": 13.130942393736017,
+    "chunks_10000_hours": 2.188490398956003
+  }
+}

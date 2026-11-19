@@ -1,0 +1,21 @@
+{
+  "pool": {
+    "headline": {
+      "recall@20": {
+        "best_other": "searchcode/keywords",
+        "best_other_best_case": 0.5005516099278989,
+        "ours_published": 0.9534209317846839
+      },
+      "ndcg@10": {
+        "best_other": "github/keywords",
+        "best_other_best_case": 0.47836663477082864,
+        "ours_published": 0.8714300564178598
+      },
+      "mrr": {
+        "best_other": "github/keywords",
+        "best_other_best_case": 0.7145353302611367,
+        "ours_published": 0.9946236559139786
+      }
+    }
+  }
+}

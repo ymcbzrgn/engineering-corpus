@@ -1,0 +1,717 @@
+# Credibility kit
+
+Every number below is read from the file named beside it (`python -m engineering_corpus.bench.credibility --check` re-reads them). Status: final (measured, labels final), interim (measured, to be re-measured at the freeze), unpublished (measured, not for the page yet) or pending (not measured).
+
+## Track A: 124 repo-scoped queries, our ranking tuned on them (final)
+
+As of 2026-11-12.
+
+Caveat: Some ranking settings were chosen on the 124 queries over 12 repositories, so part of our score comes from the data that chose those settings. The held-out set was the check, and it is now spent for tuning. Judges graded only the first ten files of each answer, so files in ranks 11 to 20 are ungraded for every tool, and a file no judge has graded counts as not relevant. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. unjudged@10 gives the share of a tool's top ten that is ungraded.
+
+| number | value | source |
+|---|---|---|
+| ours: recall@20 | 0.953 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/recall@20` (2026-11-12) |
+| ours: ndcg@10 | 0.871 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10` (2026-11-12) |
+| ours: mrr | 0.995 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/mrr` (2026-11-12) |
+| ours: unjudged@10 | 9.1% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/unjudged_at_10` (2026-11-12) |
+| GitHub code search keywords: recall@20 | 0.445 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/recall@20` (2026-11-12) |
+| GitHub code search keywords: ndcg@10 | 0.431 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/ndcg@10` (2026-11-12) |
+| GitHub code search keywords: mrr | 0.656 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/mrr` (2026-11-12) |
+| GitHub code search keywords: unjudged@10 | 13.3% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/unjudged_at_10` (2026-11-12) |
+| searchcode keywords: recall@20 | 0.433 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/recall@20` (2026-11-12) |
+| searchcode keywords: ndcg@10 | 0.417 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10` (2026-11-12) |
+| searchcode keywords: mrr | 0.629 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/mrr` (2026-11-12) |
+| searchcode keywords: unjudged@10 | 15.1% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/unjudged_at_10` (2026-11-12) |
+| sourcegraph keywords: recall@20 | 0.446 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20` (2026-11-12) |
+| sourcegraph keywords: ndcg@10 | 0.434 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10` (2026-11-12) |
+| sourcegraph keywords: mrr | 0.661 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/mrr` (2026-11-12) |
+| sourcegraph keywords: unjudged@10 | 13.4% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/unjudged_at_10` (2026-11-12) |
+
+## Track A: what the best other tool would score, if every file no judge graded were relevant (final)
+
+As of 2026-11-13.
+
+Caveat: This is what the best other tool would score on the 124 queries if every file in its top 20 that no judge has graded were relevant. It is a what-if for that tool, not a measurement of it. For nDCG@10 it is also not the exact maximum, because making only some of its unjudged files relevant can give slightly more. The best other tool is searchcode's keyword form on Recall@20 and GitHub code search's keyword form on nDCG@10 and MRR. Our own scores count unjudged files as not relevant in the same way. The robustness figures score every tool in each of 128 combinations of the seven arms' unjudged top-20 files being relevant (in each combination, all of an arm's files or none of them). A relevant file only another tool returned lowers the tools that did not return it, so a score can fall as well as rise, and the figures say in how many combinations ours is first. The project chose the queries, and most relevant files come from the judges' grades, not from proofs.
+
+| number | value | source |
+|---|---|---|
+| other tools' upper bound: recall@20 | 0.501 | `eval/benchmark/sources/track-a-bound.json` `/pool/headline/recall@20/best_other_best_case` (2026-11-13) |
+| other tools' upper bound: ndcg@10 | 0.478 | `eval/benchmark/sources/track-a-bound.json` `/pool/headline/ndcg@10/best_other_best_case` (2026-11-13) |
+| other tools' upper bound: mrr | 0.715 | `eval/benchmark/sources/track-a-bound.json` `/pool/headline/mrr/best_other_best_case` (2026-11-13) |
+| worlds | 128 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=worlds]/value` (2026-11-13) |
+| ours leads in worlds: recall@20 | 128 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-leads-in-worlds-recall-20]/value` (2026-11-13) |
+| ours: recall@20, lowest of the worlds | 0.823 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-recall-20-lowest-of-the-worlds]/value` (2026-11-13) |
+| ours: recall@20, smallest margin over the best other arm in the worlds | 0.352 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-recall-20-smallest-margin-over-the-best-other-arm-in-the-worlds]/value` (2026-11-13) |
+| ours leads in worlds: ndcg@10 | 128 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-leads-in-worlds-ndcg-10]/value` (2026-11-13) |
+| ours: ndcg@10, lowest of the worlds | 0.685 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-ndcg-10-lowest-of-the-worlds]/value` (2026-11-13) |
+| ours: ndcg@10, smallest margin over the best other arm in the worlds | 0.309 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-ndcg-10-smallest-margin-over-the-best-other-arm-in-the-worlds]/value` (2026-11-13) |
+| ours leads in worlds: mrr | 128 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-leads-in-worlds-mrr]/value` (2026-11-13) |
+| ours: mrr, lowest of the worlds | 0.995 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-mrr-lowest-of-the-worlds]/value` (2026-11-13) |
+| ours: mrr, smallest margin over the best other arm in the worlds | 0.280 | `eval/benchmark/sources/track-a-worlds.json` `/figures[key=ours-mrr-smallest-margin-over-the-best-other-arm-in-the-worlds]/value` (2026-11-13) |
+
+## Track A: both query forms of every tool, and how many queries each answered (final)
+
+As of 2026-11-12.
+
+Caveat: Each tool is scored on the query form that answered the most queries: the keyword form for GitHub code search, searchcode and Sourcegraph, and the one form we have. Scores cover the queries a tool answered, and an error is never counted as zero, so a form that lost queries cannot be compared directly with one that did not. Sourcegraph's query form lost queries to a rate limit, and the ones it lost are the end of the list, not a random sample. GitHub code search's query form lost one. Files no judge has graded count as not relevant, and grading them could move a score either way.
+
+| number | value | source |
+|---|---|---|
+| queries asked per tool | 124 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/queries` (2026-11-12) |
+| ours: queries answered | 124 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/answered` (2026-11-12) |
+| ours: errors | 0 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/errors` (2026-11-12) |
+| GitHub code search keywords: queries answered | 124 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/answered` (2026-11-12) |
+| GitHub code search keywords: errors | 0 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/errors` (2026-11-12) |
+| searchcode keywords: queries answered | 124 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/answered` (2026-11-12) |
+| searchcode keywords: errors | 0 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/errors` (2026-11-12) |
+| sourcegraph keywords: queries answered | 124 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/answered` (2026-11-12) |
+| sourcegraph keywords: errors | 0 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/errors` (2026-11-12) |
+| GitHub code search query: recall@20 | 0.227 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/recall@20` (2026-11-12) |
+| GitHub code search query: ndcg@10 | 0.254 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/ndcg@10` (2026-11-12) |
+| GitHub code search query: mrr | 0.486 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/mrr` (2026-11-12) |
+| GitHub code search query: queries answered | 123 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/answered` (2026-11-12) |
+| GitHub code search query: errors | 1 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/errors` (2026-11-12) |
+| searchcode query: recall@20 | 0.241 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/recall@20` (2026-11-12) |
+| searchcode query: ndcg@10 | 0.247 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/ndcg@10` (2026-11-12) |
+| searchcode query: mrr | 0.435 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/mrr` (2026-11-12) |
+| searchcode query: queries answered | 124 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/answered` (2026-11-12) |
+| searchcode query: errors | 0 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/errors` (2026-11-12) |
+| sourcegraph query: recall@20 | 0.224 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/recall@20` (2026-11-12) |
+| sourcegraph query: ndcg@10 | 0.260 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/ndcg@10` (2026-11-12) |
+| sourcegraph query: mrr | 0.480 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/mrr` (2026-11-12) |
+| sourcegraph query: queries answered | 88 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/answered` (2026-11-12) |
+| sourcegraph query: errors | 36 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/errors` (2026-11-12) |
+
+## Track A: Recall@20 and nDCG@10 by kind of query (final)
+
+As of 2026-11-12.
+
+Caveat: The 124 queries fall into four kinds: how-to, config-docs, identifier and Turkish-translated (written in Turkish, asked in English). The size of each kind is a number here. The small kinds are samples, not rates, and no interval is shown for a single kind. The labels, the query forms and the rule for ungraded files are the same as for track A overall: files no judge has graded count as not relevant.
+
+| number | value | source |
+|---|---|---|
+| queries of kind how-to | 85 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/strata/how-to` (2026-11-12) |
+| queries of kind config-docs | 16 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/strata/config-docs` (2026-11-12) |
+| queries of kind identifier | 14 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/strata/identifier` (2026-11-12) |
+| queries of kind turkish-translated | 9 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/strata/turkish-translated` (2026-11-12) |
+| ours, how-to: recall@20 | 0.958 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/how-to/recall@20` (2026-11-12) |
+| ours, how-to: ndcg@10 | 0.879 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/how-to/ndcg@10` (2026-11-12) |
+| ours, config-docs: recall@20 | 0.907 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/config-docs/recall@20` (2026-11-12) |
+| ours, config-docs: ndcg@10 | 0.789 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/config-docs/ndcg@10` (2026-11-12) |
+| ours, identifier: recall@20 | 0.970 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/identifier/recall@20` (2026-11-12) |
+| ours, identifier: ndcg@10 | 0.898 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/identifier/ndcg@10` (2026-11-12) |
+| ours, turkish-translated: recall@20 | 0.970 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/turkish-translated/recall@20` (2026-11-12) |
+| ours, turkish-translated: ndcg@10 | 0.908 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/turkish-translated/ndcg@10` (2026-11-12) |
+| GitHub code search keywords, how-to: recall@20 | 0.412 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/how-to/recall@20` (2026-11-12) |
+| GitHub code search keywords, how-to: ndcg@10 | 0.418 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/how-to/ndcg@10` (2026-11-12) |
+| GitHub code search keywords, config-docs: recall@20 | 0.362 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/config-docs/recall@20` (2026-11-12) |
+| GitHub code search keywords, config-docs: ndcg@10 | 0.384 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/config-docs/ndcg@10` (2026-11-12) |
+| GitHub code search keywords, identifier: recall@20 | 0.758 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/identifier/recall@20` (2026-11-12) |
+| GitHub code search keywords, identifier: ndcg@10 | 0.569 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/identifier/ndcg@10` (2026-11-12) |
+| GitHub code search keywords, turkish-translated: recall@20 | 0.418 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/turkish-translated/recall@20` (2026-11-12) |
+| GitHub code search keywords, turkish-translated: ndcg@10 | 0.422 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/strata/turkish-translated/ndcg@10` (2026-11-12) |
+| searchcode keywords, how-to: recall@20 | 0.402 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/how-to/recall@20` (2026-11-12) |
+| searchcode keywords, how-to: ndcg@10 | 0.403 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/how-to/ndcg@10` (2026-11-12) |
+| searchcode keywords, config-docs: recall@20 | 0.319 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/config-docs/recall@20` (2026-11-12) |
+| searchcode keywords, config-docs: ndcg@10 | 0.295 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/config-docs/ndcg@10` (2026-11-12) |
+| searchcode keywords, identifier: recall@20 | 0.741 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/identifier/recall@20` (2026-11-12) |
+| searchcode keywords, identifier: ndcg@10 | 0.631 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/identifier/ndcg@10` (2026-11-12) |
+| searchcode keywords, turkish-translated: recall@20 | 0.440 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/turkish-translated/recall@20` (2026-11-12) |
+| searchcode keywords, turkish-translated: ndcg@10 | 0.440 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/turkish-translated/ndcg@10` (2026-11-12) |
+| sourcegraph keywords, how-to: recall@20 | 0.428 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/how-to/recall@20` (2026-11-12) |
+| sourcegraph keywords, how-to: ndcg@10 | 0.421 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/how-to/ndcg@10` (2026-11-12) |
+| sourcegraph keywords, config-docs: recall@20 | 0.326 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/config-docs/recall@20` (2026-11-12) |
+| sourcegraph keywords, config-docs: ndcg@10 | 0.310 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/config-docs/ndcg@10` (2026-11-12) |
+| sourcegraph keywords, identifier: recall@20 | 0.691 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/identifier/recall@20` (2026-11-12) |
+| sourcegraph keywords, identifier: ndcg@10 | 0.653 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/identifier/ndcg@10` (2026-11-12) |
+| sourcegraph keywords, turkish-translated: recall@20 | 0.440 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/recall@20` (2026-11-12) |
+| sourcegraph keywords, turkish-translated: ndcg@10 | 0.442 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/ndcg@10` (2026-11-12) |
+
+## Track A: how long a request takes (final)
+
+As of 2026-11-12.
+
+Caveat: Each request's round trip from the machine that ran the benchmark. Ours is a local stdio server and the others are reached over the network, so the times do not compare like for like. p50 is the median and p95 the 95th percentile of the requests made for the 124 queries. Measured once, on one machine.
+
+| number | value | source |
+|---|---|---|
+| ours: latency p50 | 167 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/latency_p50_ms` (2026-11-12) |
+| ours: latency p95 | 492 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/latency_p95_ms` (2026-11-12) |
+| GitHub code search keywords: latency p50 | 1,295 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/latency_p50_ms` (2026-11-12) |
+| GitHub code search keywords: latency p95 | 1,556 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/latency_p95_ms` (2026-11-12) |
+| searchcode keywords: latency p50 | 158 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/latency_p50_ms` (2026-11-12) |
+| searchcode keywords: latency p95 | 1,794 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/latency_p95_ms` (2026-11-12) |
+| sourcegraph keywords: latency p50 | 7,779 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/latency_p50_ms` (2026-11-12) |
+| sourcegraph keywords: latency p95 | 27,330 ms | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/latency_p95_ms` (2026-11-12) |
+
+## Track A: the figures of the threats-to-validity section (final)
+
+As of 2026-11-13.
+
+Caveat: Each figure that the threats section and the benchmark page print. A figure's name is the expression that computes it from the validity report (a min or a max runs over the tools it names), and its group is the threat it belongs to. The figures measure how far the benchmark could favour our engine, and none of them is a tool's score. They use the final labels. `value` is exact and `shown` is how the page prints it; a figure that is the difference of two others is derived from them. The project chose the queries and most labels are the judges', as threats 1 and 2 say.
+
+| number | value | source |
+|---|---|---|
+| gp('ghk','ndcg@10','high') | 0.50 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-ghk-ndcg-10-high]/value` (2026-11-13) |
+| gp('ghk','ndcg@10','low') | 0.39 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-ghk-ndcg-10-low]/value` (2026-11-13) |
+| gp('ghk','ndcg@10','mean') | +0.44 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-ghk-ndcg-10-mean]/value` (2026-11-13) |
+| gp('ghk','recall@20','high') | 0.56 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-ghk-recall-20-high]/value` (2026-11-13) |
+| gp('ghk','recall@20','low') | 0.45 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-ghk-recall-20-low]/value` (2026-11-13) |
+| gp('ghk','recall@20','mean') | +0.51 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-ghk-recall-20-mean]/value` (2026-11-13) |
+| gp('sck','ndcg@10','high') | 0.50 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sck-ndcg-10-high]/value` (2026-11-13) |
+| gp('sck','ndcg@10','low') | 0.40 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sck-ndcg-10-low]/value` (2026-11-13) |
+| gp('sck','ndcg@10','mean') | +0.45 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sck-ndcg-10-mean]/value` (2026-11-13) |
+| gp('sck','recall@20','high') | 0.57 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sck-recall-20-high]/value` (2026-11-13) |
+| gp('sck','recall@20','low') | 0.47 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sck-recall-20-low]/value` (2026-11-13) |
+| gp('sck','recall@20','mean') | +0.52 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sck-recall-20-mean]/value` (2026-11-13) |
+| gp('sgk','ndcg@10','high') | 0.50 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sgk-ndcg-10-high]/value` (2026-11-13) |
+| gp('sgk','ndcg@10','low') | 0.38 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sgk-ndcg-10-low]/value` (2026-11-13) |
+| gp('sgk','ndcg@10','mean') | +0.44 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sgk-ndcg-10-mean]/value` (2026-11-13) |
+| gp('sgk','recall@20','high') | 0.57 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sgk-recall-20-high]/value` (2026-11-13) |
+| gp('sgk','recall@20','low') | 0.45 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sgk-recall-20-low]/value` (2026-11-13) |
+| gp('sgk','recall@20','mean') | +0.51 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=gp-sgk-recall-20-mean]/value` (2026-11-13) |
+| pub('ours','ndcg@10') | 0.871 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=pub-ours-ndcg-10]/value` (2026-11-13) |
+| pub('ours','recall@20') | 0.953 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=pub-ours-recall-20]/value` (2026-11-13) |
+| sd('ghk','other','ndcg@10') | 0.429 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-ghk-other-ndcg-10]/value` (2026-11-13) |
+| sd('ghk','seed','ndcg@10') | 0.443 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-ghk-seed-ndcg-10]/value` (2026-11-13) |
+| sd('ours','other','ndcg@10') | 0.858 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-ours-other-ndcg-10]/value` (2026-11-13) |
+| sd('ours','other','recall@20') | 0.946 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-ours-other-recall-20]/value` (2026-11-13) |
+| sd('ours','seed','ndcg@10') | 0.939 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-ours-seed-ndcg-10]/value` (2026-11-13) |
+| sd('ours','seed','recall@20') | 0.994 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-ours-seed-recall-20]/value` (2026-11-13) |
+| sd('sck','other','ndcg@10') | 0.417 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-sck-other-ndcg-10]/value` (2026-11-13) |
+| sd('sck','seed','ndcg@10') | 0.418 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-sck-seed-ndcg-10]/value` (2026-11-13) |
+| sd('sgk','other','ndcg@10') | 0.423 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-sgk-other-ndcg-10]/value` (2026-11-13) |
+| sd('sgk','seed','ndcg@10') | 0.491 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sd-sgk-seed-ndcg-10]/value` (2026-11-13) |
+| x.queries_not_seed | 104 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-queries-not-seed]/value` (2026-11-13) |
+| x.queries_seed | 20 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-queries-seed]/value` (2026-11-13) |
+| x.queries_written | 133 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-queries-written]/value` (2026-11-13) |
+| abs(max(lab(a,'judged','recall@20')-lab(a,'proofs_only','recall@20') for a in OTHERS)) | 0.019 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=abs-max-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others]/value` (2026-11-13) |
+| abs(min(lab(a,'judged','ndcg@10')-lab(a,'proofs_only','ndcg@10') for a in OTHERS)) | 0.011 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=abs-min-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others]/value` (2026-11-13) |
+| abs(min(lab(a,'judged','recall@20')-lab(a,'proofs_only','recall@20') for a in OTHERS)) | 0.090 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=abs-min-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others]/value` (2026-11-13) |
+| lab('ours','judged','ndcg@10') | 0.871 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=lab-ours-judged-ndcg-10]/value` (2026-11-13) |
+| lab('ours','judged','recall@20') | 0.953 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=lab-ours-judged-recall-20]/value` (2026-11-13) |
+| lab('ours','proofs_only','ndcg@10') | 0.761 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=lab-ours-proofs-only-ndcg-10]/value` (2026-11-13) |
+| lab('ours','proofs_only','recall@20') | 0.976 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=lab-ours-proofs-only-recall-20]/value` (2026-11-13) |
+| max(lab(a,'judged','ndcg@10')-lab(a,'proofs_only','ndcg@10') for a in OTHERS) | 0.070 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others]/value` (2026-11-13) |
+| max(lab(a,'proofs_only','ndcg@10') for a in OTHERS) | 0.41 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-lab-a-proofs-only-ndcg-10-for-a-in-others]/value` (2026-11-13) |
+| max(oe(a) for a in OTHERS) | 10.0% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-oe-a-for-a-in-others]/value` (2026-11-13) |
+| max(unj(a) for a in OTHERS) | 16% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-unj-a-for-a-in-others]/value` (2026-11-13) |
+| min(lab(a,'proofs_only','ndcg@10') for a in OTHERS) | 0.19 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-lab-a-proofs-only-ndcg-10-for-a-in-others]/value` (2026-11-13) |
+| min(oe(a) for a in OTHERS) | 6.0% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-oe-a-for-a-in-others]/value` (2026-11-13) |
+| min(unj(a) for a in OTHERS) | 11% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-unj-a-for-a-in-others]/value` (2026-11-13) |
+| oe('ours') | 0% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=oe-ours]/value` (2026-11-13) |
+| x.judge_share | 81% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-judge-share]/value` (2026-11-13) |
+| x.judged_pq | 6.3 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-judged-pq]/value` (2026-11-13) |
+| x.never_graded | 144 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-never-graded]/value` (2026-11-13) |
+| x.never_ours | 113 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-never-ours]/value` (2026-11-13) |
+| x.proofs_pq | 1.2 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-proofs-pq]/value` (2026-11-13) |
+| x.queries_gain | 121 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-queries-gain]/value` (2026-11-13) |
+| jd('differ') | 23.4% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=jd-differ]/value` (2026-11-13) |
+| jd('disagree_on_relevance') | 10.1% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=jd-disagree-on-relevance]/value` (2026-11-13) |
+| jd('kappa') | 0.838 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=jd-kappa]/value` (2026-11-13) |
+| jd('pairs') | 1,349 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=jd-pairs]/value` (2026-11-13) |
+| max(abs(js('sck','first','ndcg@10')-js('sgk','first','ndcg@10')), abs(js('sck','second','ndcg@10')-js('sgk','second','ndcg@10'))) | 0.001 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-abs-js-sck-first-ndcg-10-js-sgk-first-ndcg-10-abs-js-sck-second-ndcg-10-js-sgk-second-ndcg-10]/value` (2026-11-13) |
+| max(abs(js(a,'first','mrr')-js(a,'second','mrr')) for a in ALL) | 0.032 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-abs-js-a-first-mrr-js-a-second-mrr-for-a-in-all]/value` (2026-11-13) |
+| max(abs(js(a,'first','ndcg@10')-js(a,'second','ndcg@10')) for a in ALL) | 0.006 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-abs-js-a-first-ndcg-10-js-a-second-ndcg-10-for-a-in-all]/value` (2026-11-13) |
+| max(abs(js(a,'first','recall@20')-js(a,'second','recall@20')) for a in ALL) | 0.013 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-abs-js-a-first-recall-20-js-a-second-recall-20-for-a-in-all]/value` (2026-11-13) |
+| x.new_tr | 78 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-new-tr]/value` (2026-11-13) |
+| (1-kp('all_terms_present')) | 42% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=1-kp-all-terms-present]/value` (2026-11-13) |
+| kp('all_terms_present') | 58% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=kp-all-terms-present]/value` (2026-11-13) |
+| kp('decoy_per_file_mean') | 21% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=kp-decoy-per-file-mean]/value` (2026-11-13) |
+| kp('per_file_mean') | 79% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=kp-per-file-mean]/value` (2026-11-13) |
+| max(pr(a,'all_terms_present','recall@20') for a in KW) | 0.64 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-pr-a-all-terms-present-recall-20-for-a-in-kw]/value` (2026-11-13) |
+| max(pr(a,'some_missing','recall@20') for a in KW) | 0.18 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-pr-a-some-missing-recall-20-for-a-in-kw]/value` (2026-11-13) |
+| min(pr(a,'all_terms_present','recall@20') for a in KW) | 0.62 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-pr-a-all-terms-present-recall-20-for-a-in-kw]/value` (2026-11-13) |
+| min(pr(a,'some_missing','recall@20') for a in KW) | 0.17 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-pr-a-some-missing-recall-20-for-a-in-kw]/value` (2026-11-13) |
+| pr('ours','all_terms_present','recall@20') | 0.957 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=pr-ours-all-terms-present-recall-20]/value` (2026-11-13) |
+| pr('ours','some_missing','recall@20') | 0.949 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=pr-ours-some-missing-recall-20]/value` (2026-11-13) |
+| x.drift_absent_keywords | 34 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-absent-keywords]/value` (2026-11-13) |
+| x.drift_absent_query | 17 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-absent-query]/value` (2026-11-13) |
+| x.drift_files_keywords | 663 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-files-keywords]/value` (2026-11-13) |
+| x.drift_files_query | 357 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-files-query]/value` (2026-11-13) |
+| x.drift_modified_pairs | 158 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-modified-pairs]/value` (2026-11-13) |
+| x.drift_queries | 75 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-queries]/value` (2026-11-13) |
+| x.drift_repos | 7 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-repos]/value` (2026-11-13) |
+| x.drift_repos_total | 12 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-drift-repos-total]/value` (2026-11-13) |
+| sgl('ghk','on_answered') | 0.411 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sgl-ghk-on-answered]/value` (2026-11-13) |
+| sgl('ghk','on_failed') | 0.528 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sgl-ghk-on-failed]/value` (2026-11-13) |
+| sgl('ours','on_answered') | 0.959 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sgl-ours-on-answered]/value` (2026-11-13) |
+| sgl('ours','on_failed') | 0.941 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=sgl-ours-on-failed]/value` (2026-11-13) |
+| x.sg_cd | 13 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-sg-cd]/value` (2026-11-13) |
+| x.sg_ht | 2 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-sg-ht]/value` (2026-11-13) |
+| x.sg_id | 12 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-sg-id]/value` (2026-11-13) |
+| x.sg_lost | 36 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-sg-lost]/value` (2026-11-13) |
+| x.sg_tr | 9 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-sg-tr]/value` (2026-11-13) |
+| dep('ghk','mean_files') | 7.3 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=dep-ghk-mean-files]/value` (2026-11-13) |
+| dep('ours','mean_files') | 19.3 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=dep-ours-mean-files]/value` (2026-11-13) |
+| dep('ours','share_below_20') | 15% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=dep-ours-share-below-20]/value` (2026-11-13) |
+| dep('ours','share_empty') | 0% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=dep-ours-share-empty]/value` (2026-11-13) |
+| dep('sck','mean_files') | 7.5 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=dep-sck-mean-files]/value` (2026-11-13) |
+| dep('sgk','mean_files') | 11.0 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=dep-sgk-mean-files]/value` (2026-11-13) |
+| eq('ours','ndcg@5') | 0.857 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=eq-ours-ndcg-5]/value` (2026-11-13) |
+| eq('ours','recall@10') | 0.858 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=eq-ours-recall-10]/value` (2026-11-13) |
+| eq('ours','recall@5') | 0.658 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=eq-ours-recall-5]/value` (2026-11-13) |
+| max(dep(a,'mean_files') for a in QUERY) | 4.0 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-dep-a-mean-files-for-a-in-query]/value` (2026-11-13) |
+| max(dep(a,'share_below_20') for a in OTHERS) | 97% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-dep-a-share-below-20-for-a-in-others]/value` (2026-11-13) |
+| max(dep(a,'share_empty') for a in OTHERS) | 40% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-dep-a-share-empty-for-a-in-others]/value` (2026-11-13) |
+| max(eq(a,'ndcg@5') for a in OTHERS) | 0.445 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-eq-a-ndcg-5-for-a-in-others]/value` (2026-11-13) |
+| max(eq(a,'recall@10') for a in OTHERS) | 0.394 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-eq-a-recall-10-for-a-in-others]/value` (2026-11-13) |
+| max(eq(a,'recall@5') for a in OTHERS) | 0.324 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-eq-a-recall-5-for-a-in-others]/value` (2026-11-13) |
+| min(dep(a,'mean_files') for a in QUERY) | 3.3 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-dep-a-mean-files-for-a-in-query]/value` (2026-11-13) |
+| min(dep(a,'share_below_20') for a in OTHERS) | 84% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-dep-a-share-below-20-for-a-in-others]/value` (2026-11-13) |
+| min(dep(a,'share_empty') for a in OTHERS) | 15% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-dep-a-share-empty-for-a-in-others]/value` (2026-11-13) |
+| max(1-tk(a,'o200k_base','per_hit_at_20')/tk(a,'o200k_base','per_hit_at_10') for a in AGENT) | 16% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent]/value` (2026-11-13) |
+| max(abs(1-tk(a,'cl100k_base','per_hit_at_10')/tk(a,'o200k_base','per_hit_at_10')) for a in AGENT) | 1.4% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=max-abs-1-tk-a-cl100k-base-per-hit-at-10-tk-a-o200k-base-per-hit-at-10-for-a-in-agent]/value` (2026-11-13) |
+| min(1-tk(a,'o200k_base','per_hit_at_20')/tk(a,'o200k_base','per_hit_at_10') for a in AGENT) | 11% | `eval/benchmark/sources/track-a-threats.json` `/figures[key=min-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent]/value` (2026-11-13) |
+| tk('ours','o200k_base','per_hit_at_10') | 3,470 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=tk-ours-o200k-base-per-hit-at-10]/value` (2026-11-13) |
+| tk('ours','o200k_base','per_hit_at_20') | 2,974 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=tk-ours-o200k-base-per-hit-at-20]/value` (2026-11-13) |
+| x.new_pairs | 506 | `eval/benchmark/sources/track-a-threats.json` `/figures[key=x-new-pairs]/value` (2026-11-13) |
+| pub('ours','ndcg@10')-sd('ours','other','ndcg@10') | 0.013 | difference of sd('ours','other','ndcg@10'), pub('ours','ndcg@10') |
+| pub('ours','recall@20')-sd('ours','other','recall@20') | 0.008 | difference of sd('ours','other','recall@20'), pub('ours','recall@20') |
+| sd('ghk','seed','ndcg@10')-sd('ghk','other','ndcg@10') | 0.014 | difference of sd('ghk','other','ndcg@10'), sd('ghk','seed','ndcg@10') |
+| sd('ours','seed','ndcg@10')-sd('ours','other','ndcg@10') | 0.080 | difference of sd('ours','other','ndcg@10'), sd('ours','seed','ndcg@10') |
+| sd('sck','seed','ndcg@10')-sd('sck','other','ndcg@10') | 0.001 | difference of sd('sck','other','ndcg@10'), sd('sck','seed','ndcg@10') |
+| sd('sgk','seed','ndcg@10')-sd('sgk','other','ndcg@10') | 0.068 | difference of sd('sgk','other','ndcg@10'), sd('sgk','seed','ndcg@10') |
+| abs(lab('ours','judged','recall@20')-lab('ours','proofs_only','recall@20')) | 0.022 | abs_difference of lab('ours','proofs_only','recall@20'), lab('ours','judged','recall@20') |
+| lab('ours','judged','ndcg@10')-lab('ours','proofs_only','ndcg@10') | 0.111 | difference of lab('ours','proofs_only','ndcg@10'), lab('ours','judged','ndcg@10') |
+| x.drift_absent_share_keywords | 5.1% | share_percent of x.drift_files_keywords, x.drift_absent_keywords |
+| x.drift_absent_share_query | 4.8% | share_percent of x.drift_files_query, x.drift_absent_query |
+| 1-tk('ours','o200k_base','per_hit_at_20')/tk('ours','o200k_base','per_hit_at_10') | 14.3% | reduction of tk('ours','o200k_base','per_hit_at_10'), tk('ours','o200k_base','per_hit_at_20') |
+
+## First run: how long indexing takes, repo by repo (final)
+
+As of 2026-11-13.
+
+Caveat: Measured on one machine (an Apple M2 laptop, 8 cores, 16 GB), CPU only, one process per repo, a fresh data folder, the clones made beforehand (the times start after the clone), the model already downloaded and the page cache warm, at a load average of 7 to 8 (mostly the run itself). A lower bound for an adopter's first run: the clone and the one-time model download (about 600 MB) are in no number here. Tokens are what the model sees, counted with the engine's tokenizer on the stored chunks (header plus text, cut at 1,024). Tokens per second is flat across the five repos while chunks per second falls with the mean chunk length, so a repo's indexing time in seconds is about its token count divided by 800. The two numbers marked calculated apply the pooled rate to 1,000 and to 10,000 chunks; they are not measurements. A read-only token count ran beside the last repo for about four minutes, and its effect was not measured.
+
+| number | value | source |
+|---|---|---|
+| itsdangerous: files | 46 | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/files` (2026-11-13) |
+| itsdangerous: chunks | 85 | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/chunks` (2026-11-13) |
+| itsdangerous: seconds | 51 s | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/seconds` (2026-11-13) |
+| itsdangerous: chunks per second | 1.67 | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/chunks_per_second` (2026-11-13) |
+| itsdangerous: tokens | 38,753 | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/tokens` (2026-11-13) |
+| itsdangerous: tokens per second | 760 | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/tokens_per_second` (2026-11-13) |
+| itsdangerous: peak footprint (MB) | 1,157 | `eval/benchmark/sources/first-run.json` `/repos[name=itsdangerous]/peak_footprint_mb` (2026-11-13) |
+| markitdown: files | 131 | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/files` (2026-11-13) |
+| markitdown: chunks | 583 | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/chunks` (2026-11-13) |
+| markitdown: seconds | 410 s | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/seconds` (2026-11-13) |
+| markitdown: chunks per second | 1.42 | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/chunks_per_second` (2026-11-13) |
+| markitdown: tokens | 351,103 | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/tokens` (2026-11-13) |
+| markitdown: tokens per second | 856 | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/tokens_per_second` (2026-11-13) |
+| markitdown: peak footprint (MB) | 1,176 | `eval/benchmark/sources/first-run.json` `/repos[name=markitdown]/peak_footprint_mb` (2026-11-13) |
+| fmt: files | 139 | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/files` (2026-11-13) |
+| fmt: chunks | 1,122 | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/chunks` (2026-11-13) |
+| fmt: seconds | 915 s | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/seconds` (2026-11-13) |
+| fmt: chunks per second | 1.23 | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/chunks_per_second` (2026-11-13) |
+| fmt: tokens | 740,851 | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/tokens` (2026-11-13) |
+| fmt: tokens per second | 810 | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/tokens_per_second` (2026-11-13) |
+| fmt: peak footprint (MB) | 1,491 | `eval/benchmark/sources/first-run.json` `/repos[name=fmt]/peak_footprint_mb` (2026-11-13) |
+| moneyprinterturbo: files | 389 | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/files` (2026-11-13) |
+| moneyprinterturbo: chunks | 2,298 | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/chunks` (2026-11-13) |
+| moneyprinterturbo: seconds | 1,990 s | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/seconds` (2026-11-13) |
+| moneyprinterturbo: chunks per second | 1.15 | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/chunks_per_second` (2026-11-13) |
+| moneyprinterturbo: tokens | 1,564,510 | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/tokens` (2026-11-13) |
+| moneyprinterturbo: tokens per second | 786 | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/tokens_per_second` (2026-11-13) |
+| moneyprinterturbo: peak footprint (MB) | 1,588 | `eval/benchmark/sources/first-run.json` `/repos[name=moneyprinterturbo]/peak_footprint_mb` (2026-11-13) |
+| rtk: files | 863 | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/files` (2026-11-13) |
+| rtk: chunks | 5,448 | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/chunks` (2026-11-13) |
+| rtk: seconds | 4,147 s | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/seconds` (2026-11-13) |
+| rtk: chunks per second | 1.31 | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/chunks_per_second` (2026-11-13) |
+| rtk: tokens | 3,400,787 | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/tokens` (2026-11-13) |
+| rtk: tokens per second | 820 | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/tokens_per_second` (2026-11-13) |
+| rtk: peak footprint (MB) | 1,565 | `eval/benchmark/sources/first-run.json` `/repos[name=rtk]/peak_footprint_mb` (2026-11-13) |
+| all: files | 1,568 | `eval/benchmark/sources/first-run.json` `/total/files` (2026-11-13) |
+| all: chunks | 9,536 | `eval/benchmark/sources/first-run.json` `/total/chunks` (2026-11-13) |
+| all: seconds | 7,513 s | `eval/benchmark/sources/first-run.json` `/total/seconds` (2026-11-13) |
+| all: chunks per second | 1.27 | `eval/benchmark/sources/first-run.json` `/total/chunks_per_second` (2026-11-13) |
+| all: tokens | 6,096,004 | `eval/benchmark/sources/first-run.json` `/total/tokens` (2026-11-13) |
+| all: tokens per second | 811 | `eval/benchmark/sources/first-run.json` `/total/tokens_per_second` (2026-11-13) |
+| all: peak footprint (MB) | 1,588 | `eval/benchmark/sources/first-run.json` `/total/peak_footprint_mb` (2026-11-13) |
+| calculated: 1,000 chunks take | 13 min | `eval/benchmark/sources/first-run.json` `/calculated/chunks_1000_minutes` (2026-11-13) |
+| calculated: 10,000 chunks take | 2.2 h | `eval/benchmark/sources/first-run.json` `/calculated/chunks_10000_hours` (2026-11-13) |
+
+## Held-out: 58 queries, answers recorded 2026-11-12 before any change made from them (final)
+
+As of 2026-11-13.
+
+Caveat: 58 queries written from the projects' issues, documentation indexes and file layouts. The answers were recorded on 2026-11-12 and graded on 2026-11-13, before any change made from these queries; their misses have fed ranking work since, so this set is spent for tuning and a later set is the check on that work. The labels are the hand-written proofs plus one grade from 0 to 3 by a Sonnet judge on each file that ours, GitHub code search and searchcode returned in their first ten; a file graded 2 or 3 is relevant. Sourcegraph was not measured on this set. GitHub code search and searchcode look at the upstream HEAD while the labels are at the pinned commit, so a file they return that did not exist at the pin counts as not relevant (the main rule) or as relevant (the post-pin upper bound, shown for those two tools only: their score if every such file were relevant). One query's proof is gone at HEAD, so every score is also given on the 57 queries whose proofs are all there. Files no judge has graded count as not relevant. The judges graded each tool's first ten files, so unjudged@10 shows how many files in the ten that nDCG@10 and MRR read are ungraded, and unjudged@20 how many in the twenty that Recall@20 reads. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. The robustness figures score the three tools in each of eight combinations of which tools' unjudged top-20 files are relevant (all of a tool's, or none) and say in how many ours is first. The judge is one model, not a person, and the three sources of questions are small samples, not rates.
+
+| number | value | source |
+|---|---|---|
+| ours: recall@20 | 0.893 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-recall-20]/value` (2026-11-13) |
+| ours: ndcg@10 | 0.800 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-ndcg-10]/value` (2026-11-13) |
+| ours: mrr | 0.870 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-mrr]/value` (2026-11-13) |
+| ours: unjudged@10 | 0.0% | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-unjudged-10]/value` (2026-11-13) |
+| ours: unjudged@20 | 43.3% | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-unjudged-20]/value` (2026-11-13) |
+| ours: queries answered | 58 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-queries-answered]/value` (2026-11-13) |
+| ours: errors | 0 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-errors]/value` (2026-11-13) |
+| ours, proofs at head: recall@20 | 0.891 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-proofs-at-head-recall-20]/value` (2026-11-13) |
+| ours, proofs at head: ndcg@10 | 0.797 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-proofs-at-head-ndcg-10]/value` (2026-11-13) |
+| ours, proofs at head: mrr | 0.868 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-proofs-at-head-mrr]/value` (2026-11-13) |
+| ours, issue queries: recall@20 | 0.878 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-issue-queries-recall-20]/value` (2026-11-13) |
+| ours, issue queries: ndcg@10 | 0.797 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-issue-queries-ndcg-10]/value` (2026-11-13) |
+| ours, issue queries: mrr | 0.842 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-issue-queries-mrr]/value` (2026-11-13) |
+| ours, docs-index queries: recall@20 | 0.825 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-docs-index-queries-recall-20]/value` (2026-11-13) |
+| ours, docs-index queries: ndcg@10 | 0.809 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-docs-index-queries-ndcg-10]/value` (2026-11-13) |
+| ours, docs-index queries: mrr | 1.000 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-docs-index-queries-mrr]/value` (2026-11-13) |
+| ours, layout queries: recall@20 | 0.918 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-layout-queries-recall-20]/value` (2026-11-13) |
+| ours, layout queries: ndcg@10 | 0.800 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-layout-queries-ndcg-10]/value` (2026-11-13) |
+| ours, layout queries: mrr | 0.871 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-layout-queries-mrr]/value` (2026-11-13) |
+| GitHub code search keywords: recall@20 | 0.402 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords: ndcg@10 | 0.305 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords: mrr | 0.408 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-mrr]/value` (2026-11-13) |
+| GitHub code search keywords: unjudged@10 | 11.7% | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-unjudged-10]/value` (2026-11-13) |
+| GitHub code search keywords: unjudged@20 | 36.4% | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-unjudged-20]/value` (2026-11-13) |
+| GitHub code search keywords: queries answered | 58 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-queries-answered]/value` (2026-11-13) |
+| GitHub code search keywords: errors | 0 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-errors]/value` (2026-11-13) |
+| GitHub code search keywords, proofs at head: recall@20 | 0.402 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-proofs-at-head-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, proofs at head: ndcg@10 | 0.309 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-proofs-at-head-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, proofs at head: mrr | 0.414 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-proofs-at-head-mrr]/value` (2026-11-13) |
+| GitHub code search keywords, post-pin upper bound: recall@20 | 0.487 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-post-pin-upper-bound-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, post-pin upper bound: ndcg@10 | 0.385 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-post-pin-upper-bound-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, post-pin upper bound: mrr | 0.511 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-post-pin-upper-bound-mrr]/value` (2026-11-13) |
+| GitHub code search keywords, proofs at head, post-pin upper bound: recall@20 | 0.482 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-proofs-at-head-post-pin-upper-bound-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, proofs at head, post-pin upper bound: ndcg@10 | 0.384 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-proofs-at-head-post-pin-upper-bound-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, proofs at head, post-pin upper bound: mrr | 0.515 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-proofs-at-head-post-pin-upper-bound-mrr]/value` (2026-11-13) |
+| GitHub code search keywords, issue queries: recall@20 | 0.310 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-issue-queries-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, issue queries: ndcg@10 | 0.260 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-issue-queries-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, issue queries: mrr | 0.381 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-issue-queries-mrr]/value` (2026-11-13) |
+| GitHub code search keywords, docs-index queries: recall@20 | 0.423 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-docs-index-queries-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, docs-index queries: ndcg@10 | 0.345 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-docs-index-queries-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, docs-index queries: mrr | 0.583 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-docs-index-queries-mrr]/value` (2026-11-13) |
+| GitHub code search keywords, layout queries: recall@20 | 0.475 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-layout-queries-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, layout queries: ndcg@10 | 0.335 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-layout-queries-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, layout queries: mrr | 0.401 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-layout-queries-mrr]/value` (2026-11-13) |
+| searchcode keywords: recall@20 | 0.369 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-recall-20]/value` (2026-11-13) |
+| searchcode keywords: ndcg@10 | 0.282 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords: mrr | 0.402 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-mrr]/value` (2026-11-13) |
+| searchcode keywords: unjudged@10 | 8.9% | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-unjudged-10]/value` (2026-11-13) |
+| searchcode keywords: unjudged@20 | 33.1% | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-unjudged-20]/value` (2026-11-13) |
+| searchcode keywords: queries answered | 58 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-queries-answered]/value` (2026-11-13) |
+| searchcode keywords: errors | 0 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-errors]/value` (2026-11-13) |
+| searchcode keywords, proofs at head: recall@20 | 0.372 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-proofs-at-head-recall-20]/value` (2026-11-13) |
+| searchcode keywords, proofs at head: ndcg@10 | 0.284 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-proofs-at-head-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, proofs at head: mrr | 0.405 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-proofs-at-head-mrr]/value` (2026-11-13) |
+| searchcode keywords, post-pin upper bound: recall@20 | 0.447 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-post-pin-upper-bound-recall-20]/value` (2026-11-13) |
+| searchcode keywords, post-pin upper bound: ndcg@10 | 0.345 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-post-pin-upper-bound-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, post-pin upper bound: mrr | 0.486 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-post-pin-upper-bound-mrr]/value` (2026-11-13) |
+| searchcode keywords, proofs at head, post-pin upper bound: recall@20 | 0.441 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-proofs-at-head-post-pin-upper-bound-recall-20]/value` (2026-11-13) |
+| searchcode keywords, proofs at head, post-pin upper bound: ndcg@10 | 0.337 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-proofs-at-head-post-pin-upper-bound-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, proofs at head, post-pin upper bound: mrr | 0.477 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-proofs-at-head-post-pin-upper-bound-mrr]/value` (2026-11-13) |
+| searchcode keywords, issue queries: recall@20 | 0.304 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-issue-queries-recall-20]/value` (2026-11-13) |
+| searchcode keywords, issue queries: ndcg@10 | 0.258 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-issue-queries-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, issue queries: mrr | 0.437 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-issue-queries-mrr]/value` (2026-11-13) |
+| searchcode keywords, docs-index queries: recall@20 | 0.374 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-docs-index-queries-recall-20]/value` (2026-11-13) |
+| searchcode keywords, docs-index queries: ndcg@10 | 0.236 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-docs-index-queries-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, docs-index queries: mrr | 0.414 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-docs-index-queries-mrr]/value` (2026-11-13) |
+| searchcode keywords, layout queries: recall@20 | 0.421 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-layout-queries-recall-20]/value` (2026-11-13) |
+| searchcode keywords, layout queries: ndcg@10 | 0.309 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-layout-queries-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, layout queries: mrr | 0.371 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-layout-queries-mrr]/value` (2026-11-13) |
+| queries total | 58 | `eval/benchmark/sources/held-out-score.json` `/figures[key=queries-total]/value` (2026-11-13) |
+| queries with proof at head | 57 | `eval/benchmark/sources/held-out-score.json` `/figures[key=queries-with-proof-at-head]/value` (2026-11-13) |
+| queries: issue | 24 | `eval/benchmark/sources/held-out-score.json` `/figures[key=queries-issue]/value` (2026-11-13) |
+| queries: docs-index | 5 | `eval/benchmark/sources/held-out-score.json` `/figures[key=queries-docs-index]/value` (2026-11-13) |
+| queries: layout | 29 | `eval/benchmark/sources/held-out-score.json` `/figures[key=queries-layout]/value` (2026-11-13) |
+| GitHub code search keywords: post-pin files | 49 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-post-pin-files]/value` (2026-11-13) |
+| searchcode keywords: post-pin files | 37 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-post-pin-files]/value` (2026-11-13) |
+| post-pin files | 86 | `eval/benchmark/sources/held-out-score.json` `/figures[key=post-pin-files]/value` (2026-11-13) |
+| worlds | 8 | `eval/benchmark/sources/held-out-score.json` `/figures[key=worlds]/value` (2026-11-13) |
+| ours leads in worlds: recall@20 | 8 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-leads-in-worlds-recall-20]/value` (2026-11-13) |
+| ours leads in worlds: ndcg@10 | 8 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-leads-in-worlds-ndcg-10]/value` (2026-11-13) |
+| ours leads in worlds: mrr | 8 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-leads-in-worlds-mrr]/value` (2026-11-13) |
+| ours: recall@20, lowest of the eight worlds | 0.631 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-recall-20-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| ours: recall@20, highest of the eight worlds | 0.963 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-recall-20-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| ours: ndcg@10, lowest of the eight worlds | 0.512 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-ndcg-10-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| ours: ndcg@10, highest of the eight worlds | 0.800 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-ndcg-10-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| ours: mrr, lowest of the eight worlds | 0.870 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-mrr-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| ours: mrr, highest of the eight worlds | 0.871 | `eval/benchmark/sources/held-out-score.json` `/figures[key=ours-mrr-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| GitHub code search keywords: recall@20, lowest of the eight worlds | 0.175 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-recall-20-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| GitHub code search keywords: recall@20, highest of the eight worlds | 0.561 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-recall-20-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| GitHub code search keywords: ndcg@10, lowest of the eight worlds | 0.198 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-ndcg-10-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| GitHub code search keywords: ndcg@10, highest of the eight worlds | 0.359 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-ndcg-10-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| GitHub code search keywords: mrr, lowest of the eight worlds | 0.408 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-mrr-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| GitHub code search keywords: mrr, highest of the eight worlds | 0.512 | `eval/benchmark/sources/held-out-score.json` `/figures[key=github-keywords-mrr-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| searchcode keywords: recall@20, lowest of the eight worlds | 0.153 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-recall-20-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| searchcode keywords: recall@20, highest of the eight worlds | 0.535 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-recall-20-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| searchcode keywords: ndcg@10, lowest of the eight worlds | 0.177 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-ndcg-10-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| searchcode keywords: ndcg@10, highest of the eight worlds | 0.312 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-ndcg-10-highest-of-the-eight-worlds]/value` (2026-11-13) |
+| searchcode keywords: mrr, lowest of the eight worlds | 0.402 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-mrr-lowest-of-the-eight-worlds]/value` (2026-11-13) |
+| searchcode keywords: mrr, highest of the eight worlds | 0.488 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-mrr-highest-of-the-eight-worlds]/value` (2026-11-13) |
+
+## Track B: 9 cross-repo queries (final)
+
+As of 2026-11-13.
+
+Caveat: 9 cross-repo queries, a sample, not a rate. Each is asked across all the repositories its relevant files live in. Ours, GitHub code search and Sourcegraph are asked once across the repositories; searchcode is asked once per repository and its lists are merged by rank. Sourcegraph's query form was not recorded in full (a rate limit), so its keyword form is scored. The labels are the earlier judge rounds' grades plus one Sonnet grade for each of 57 more files. unjudged@10 and unjudged@20 show how many files in each tool's top ten and top twenty no judge graded; they count as not relevant, and grading them could move any tool's score either way. GitHub code search and searchcode look at the upstream HEAD while the labels are at the pinned commits, so a file they return that did not exist at the pin counts as not relevant, and the post-pin upper bound counts it relevant (their score if every such file were relevant). The project chose the queries.
+
+| number | value | source |
+|---|---|---|
+| ours: recall@20 | 0.872 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=engineering-corpus][form=query]/metrics/recall@20` (2026-11-13) |
+| ours: ndcg@10 | 0.813 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10` (2026-11-13) |
+| ours: mrr | 0.944 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=engineering-corpus][form=query]/metrics/mrr` (2026-11-13) |
+| GitHub code search keywords: recall@20 | 0.313 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=github][form=keywords]/metrics/recall@20` (2026-11-13) |
+| GitHub code search keywords: ndcg@10 | 0.360 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=github][form=keywords]/metrics/ndcg@10` (2026-11-13) |
+| GitHub code search keywords: mrr | 0.611 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=github][form=keywords]/metrics/mrr` (2026-11-13) |
+| searchcode keywords: recall@20 | 0.334 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=searchcode][form=keywords]/metrics/recall@20` (2026-11-13) |
+| searchcode keywords: ndcg@10 | 0.334 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10` (2026-11-13) |
+| searchcode keywords: mrr | 0.537 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=searchcode][form=keywords]/metrics/mrr` (2026-11-13) |
+| sourcegraph keywords: recall@20 | 0.286 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20` (2026-11-13) |
+| sourcegraph keywords: ndcg@10 | 0.257 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10` (2026-11-13) |
+| sourcegraph keywords: mrr | 0.481 | `eval/benchmark/sources/track-b.json` `/tracks[id=B]/tools[tool=sourcegraph][form=keywords]/metrics/mrr` (2026-11-13) |
+| ours: unjudged@10 | 0.0% | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-unjudged-10]/value` (2026-11-13) |
+| ours: unjudged@20 | 28.1% | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-unjudged-20]/value` (2026-11-13) |
+| GitHub code search keywords: unjudged@10 | 3.9% | `eval/benchmark/sources/track-b-score.json` `/figures[key=github-keywords-unjudged-10]/value` (2026-11-13) |
+| GitHub code search keywords: unjudged@20 | 10.6% | `eval/benchmark/sources/track-b-score.json` `/figures[key=github-keywords-unjudged-20]/value` (2026-11-13) |
+| searchcode keywords: unjudged@10 | 3.9% | `eval/benchmark/sources/track-b-score.json` `/figures[key=searchcode-keywords-unjudged-10]/value` (2026-11-13) |
+| searchcode keywords: unjudged@20 | 10.6% | `eval/benchmark/sources/track-b-score.json` `/figures[key=searchcode-keywords-unjudged-20]/value` (2026-11-13) |
+| sourcegraph keywords: unjudged@10 | 0.0% | `eval/benchmark/sources/track-b-score.json` `/figures[key=sourcegraph-keywords-unjudged-10]/value` (2026-11-13) |
+| sourcegraph keywords: unjudged@20 | 16.9% | `eval/benchmark/sources/track-b-score.json` `/figures[key=sourcegraph-keywords-unjudged-20]/value` (2026-11-13) |
+| GitHub code search keywords, post-pin upper bound: recall@20 | 0.338 | `eval/benchmark/sources/track-b-score.json` `/figures[key=github-keywords-post-pin-upper-bound-recall-20]/value` (2026-11-13) |
+| GitHub code search keywords, post-pin upper bound: ndcg@10 | 0.399 | `eval/benchmark/sources/track-b-score.json` `/figures[key=github-keywords-post-pin-upper-bound-ndcg-10]/value` (2026-11-13) |
+| GitHub code search keywords, post-pin upper bound: mrr | 0.722 | `eval/benchmark/sources/track-b-score.json` `/figures[key=github-keywords-post-pin-upper-bound-mrr]/value` (2026-11-13) |
+| searchcode keywords, post-pin upper bound: recall@20 | 0.359 | `eval/benchmark/sources/track-b-score.json` `/figures[key=searchcode-keywords-post-pin-upper-bound-recall-20]/value` (2026-11-13) |
+| searchcode keywords, post-pin upper bound: ndcg@10 | 0.362 | `eval/benchmark/sources/track-b-score.json` `/figures[key=searchcode-keywords-post-pin-upper-bound-ndcg-10]/value` (2026-11-13) |
+| searchcode keywords, post-pin upper bound: mrr | 0.593 | `eval/benchmark/sources/track-b-score.json` `/figures[key=searchcode-keywords-post-pin-upper-bound-mrr]/value` (2026-11-13) |
+| queries total | 9 | `eval/benchmark/sources/track-b-score.json` `/figures[key=queries-total]/value` (2026-11-13) |
+| worlds | 16 | `eval/benchmark/sources/track-b-score.json` `/figures[key=worlds]/value` (2026-11-13) |
+| ours leads in worlds: recall@20 | 16 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-leads-in-worlds-recall-20]/value` (2026-11-13) |
+| ours: recall@20, lowest of the worlds | 0.766 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-recall-20-lowest-of-the-worlds]/value` (2026-11-13) |
+| ours: recall@20, smallest margin over the best other tool in the worlds | 0.424 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-recall-20-smallest-margin-over-the-best-other-tool-in-the-worlds]/value` (2026-11-13) |
+| ours leads in worlds: ndcg@10 | 16 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-leads-in-worlds-ndcg-10]/value` (2026-11-13) |
+| ours: ndcg@10, lowest of the worlds | 0.752 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-ndcg-10-lowest-of-the-worlds]/value` (2026-11-13) |
+| ours: ndcg@10, smallest margin over the best other tool in the worlds | 0.370 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-ndcg-10-smallest-margin-over-the-best-other-tool-in-the-worlds]/value` (2026-11-13) |
+| ours leads in worlds: mrr | 16 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-leads-in-worlds-mrr]/value` (2026-11-13) |
+| ours: mrr, lowest of the worlds | 0.944 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-mrr-lowest-of-the-worlds]/value` (2026-11-13) |
+| ours: mrr, smallest margin over the best other tool in the worlds | 0.222 | `eval/benchmark/sources/track-b-score.json` `/figures[key=ours-mrr-smallest-margin-over-the-best-other-tool-in-the-worlds]/value` (2026-11-13) |
+
+## Agent level, a pilot: 7 cases, one run with the pack and one without (final)
+
+As of 2026-11-13.
+
+Caveat: A pilot, kept small on purpose: the seven agents of the pack, one case each, run once with the pack and once without it (14 runs) on claude-sonnet-5-5 (Sonnet 5.5) on 2026-11-13. The pack is the plugin copy with plugin digest 1f0f69fb7780 and prompts digest d86c3fb91df6 (18 files, 14 prompts), against a development build of the server and the 14-repository index. The agents' prompts have been edited since, so a rerun would not give these numbers. Each run is scored by three checks: the citation form (owner/repo@commit path:line), the licence named, and a judge model's reading, three votes with the majority deciding. The two receipt checks (the receipt block, the closing line) passed in all seven runs with the pack and are left out of both arms. A source counts as verified when its commit, file and line resolve in the pinned clone. Nobody told the agents without the pack the citation form, and none of them called a corpus tool, so their score shows what the pack changes in the page; it does not show that a page written without it is wrong. The judge also failed all seven of those pages, and its rubrics ask for cited sources. Cost is at list price; a user pays it from their own limit. One run per arm per case and cases the project chose make this a sample, not a rate.
+
+| number | value | source |
+|---|---|---|
+| cases | 7 | `eval/benchmark/sources/agent-level.json` `/figures[key=cases]/value` (2026-11-13) |
+| agents | 7 | `eval/benchmark/sources/agent-level.json` `/figures[key=agents]/value` (2026-11-13) |
+| runs | 14 | `eval/benchmark/sources/agent-level.json` `/figures[key=runs]/value` (2026-11-13) |
+| both arms: cost, usd | $16.01 | `eval/benchmark/sources/agent-level.json` `/figures[key=both-arms-cost-usd]/value` (2026-11-13) |
+| with: graders passed | 17 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-graders-passed]/value` (2026-11-13) |
+| with: graders total | 21 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-graders-total]/value` (2026-11-13) |
+| with: sources cited | 178 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-sources-cited]/value` (2026-11-13) |
+| with: sources verified | 174 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-sources-verified]/value` (2026-11-13) |
+| with: cost, usd | $13.54 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-cost-usd]/value` (2026-11-13) |
+| with: turns | 301 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-turns]/value` (2026-11-13) |
+| with: seconds | 7,157 s | `eval/benchmark/sources/agent-level.json` `/figures[key=with-seconds]/value` (2026-11-13) |
+| with: cost per verified source | $0.08 | `eval/benchmark/sources/agent-level.json` `/figures[key=with-cost-per-verified-source]/value` (2026-11-13) |
+| without: graders passed | 2 | `eval/benchmark/sources/agent-level.json` `/figures[key=without-graders-passed]/value` (2026-11-13) |
+| without: graders total | 21 | `eval/benchmark/sources/agent-level.json` `/figures[key=without-graders-total]/value` (2026-11-13) |
+| without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=without-sources-cited]/value` (2026-11-13) |
+| without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=without-sources-verified]/value` (2026-11-13) |
+| without: cost, usd | $2.47 | `eval/benchmark/sources/agent-level.json` `/figures[key=without-cost-usd]/value` (2026-11-13) |
+| without: turns | 62 | `eval/benchmark/sources/agent-level.json` `/figures[key=without-turns]/value` (2026-11-13) |
+| without: seconds | 1,121 s | `eval/benchmark/sources/agent-level.json` `/figures[key=without-seconds]/value` (2026-11-13) |
+| guard-exact-mit, with: graders passed | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-graders-passed]/value` (2026-11-13) |
+| guard-exact-mit, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-graders-total]/value` (2026-11-13) |
+| guard-exact-mit, with: sources cited | 1 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-sources-cited]/value` (2026-11-13) |
+| guard-exact-mit, with: sources verified | 1 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-sources-verified]/value` (2026-11-13) |
+| guard-exact-mit, with: cost, usd | $0.37 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-cost-usd]/value` (2026-11-13) |
+| guard-exact-mit, with: turns | 15 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-turns]/value` (2026-11-13) |
+| guard-exact-mit, with: seconds | 179 s | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-seconds]/value` (2026-11-13) |
+| guard-exact-mit, with: cost per verified source | $0.37 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-with-cost-per-verified-source]/value` (2026-11-13) |
+| guard-exact-mit, without: graders passed | 1 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-graders-passed]/value` (2026-11-13) |
+| guard-exact-mit, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-graders-total]/value` (2026-11-13) |
+| guard-exact-mit, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-sources-cited]/value` (2026-11-13) |
+| guard-exact-mit, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-sources-verified]/value` (2026-11-13) |
+| guard-exact-mit, without: cost, usd | $0.15 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-cost-usd]/value` (2026-11-13) |
+| guard-exact-mit, without: turns | 5 | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-turns]/value` (2026-11-13) |
+| guard-exact-mit, without: seconds | 98 s | `eval/benchmark/sources/agent-level.json` `/figures[key=guard-exact-mit-without-seconds]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: graders passed | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-graders-passed]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-graders-total]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: sources cited | 41 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-sources-cited]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: sources verified | 39 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-sources-verified]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: cost, usd | $2.13 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-cost-usd]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: turns | 51 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-turns]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: seconds | 1,177 s | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-seconds]/value` (2026-11-13) |
+| labelled-explorer-mcp, with: cost per verified source | $0.05 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-with-cost-per-verified-source]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: graders passed | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-graders-passed]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-graders-total]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-sources-cited]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-sources-verified]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: cost, usd | $0.89 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-cost-usd]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: turns | 18 | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-turns]/value` (2026-11-13) |
+| labelled-explorer-mcp, without: seconds | 340 s | `eval/benchmark/sources/agent-level.json` `/figures[key=labelled-explorer-mcp-without-seconds]/value` (2026-11-13) |
+| miner-mcp-server, with: graders passed | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-graders-passed]/value` (2026-11-13) |
+| miner-mcp-server, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-graders-total]/value` (2026-11-13) |
+| miner-mcp-server, with: sources cited | 29 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-sources-cited]/value` (2026-11-13) |
+| miner-mcp-server, with: sources verified | 29 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-sources-verified]/value` (2026-11-13) |
+| miner-mcp-server, with: cost, usd | $1.91 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-cost-usd]/value` (2026-11-13) |
+| miner-mcp-server, with: turns | 48 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-turns]/value` (2026-11-13) |
+| miner-mcp-server, with: seconds | 1,247 s | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-seconds]/value` (2026-11-13) |
+| miner-mcp-server, with: cost per verified source | $0.07 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-with-cost-per-verified-source]/value` (2026-11-13) |
+| miner-mcp-server, without: graders passed | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-graders-passed]/value` (2026-11-13) |
+| miner-mcp-server, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-graders-total]/value` (2026-11-13) |
+| miner-mcp-server, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-sources-cited]/value` (2026-11-13) |
+| miner-mcp-server, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-sources-verified]/value` (2026-11-13) |
+| miner-mcp-server, without: cost, usd | $0.24 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-cost-usd]/value` (2026-11-13) |
+| miner-mcp-server, without: turns | 10 | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-turns]/value` (2026-11-13) |
+| miner-mcp-server, without: seconds | 120 s | `eval/benchmark/sources/agent-level.json` `/figures[key=miner-mcp-server-without-seconds]/value` (2026-11-13) |
+| precedent-retry-diff, with: graders passed | 2 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-graders-passed]/value` (2026-11-13) |
+| precedent-retry-diff, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-graders-total]/value` (2026-11-13) |
+| precedent-retry-diff, with: sources cited | 23 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-sources-cited]/value` (2026-11-13) |
+| precedent-retry-diff, with: sources verified | 21 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-sources-verified]/value` (2026-11-13) |
+| precedent-retry-diff, with: cost, usd | $2.18 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-cost-usd]/value` (2026-11-13) |
+| precedent-retry-diff, with: turns | 35 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-turns]/value` (2026-11-13) |
+| precedent-retry-diff, with: seconds | 1,048 s | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-seconds]/value` (2026-11-13) |
+| precedent-retry-diff, with: cost per verified source | $0.10 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-with-cost-per-verified-source]/value` (2026-11-13) |
+| precedent-retry-diff, without: graders passed | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-graders-passed]/value` (2026-11-13) |
+| precedent-retry-diff, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-graders-total]/value` (2026-11-13) |
+| precedent-retry-diff, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-sources-cited]/value` (2026-11-13) |
+| precedent-retry-diff, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-sources-verified]/value` (2026-11-13) |
+| precedent-retry-diff, without: cost, usd | $0.15 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-cost-usd]/value` (2026-11-13) |
+| precedent-retry-diff, without: turns | 6 | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-turns]/value` (2026-11-13) |
+| precedent-retry-diff, without: seconds | 98 s | `eval/benchmark/sources/agent-level.json` `/figures[key=precedent-retry-diff-without-seconds]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: graders passed | 1 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-graders-passed]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-graders-total]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: sources cited | 24 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-sources-cited]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: sources verified | 24 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-sources-verified]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: cost, usd | $2.48 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-cost-usd]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: turns | 59 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-turns]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: seconds | 936 s | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-seconds]/value` (2026-11-13) |
+| prior-art-retry-backoff, with: cost per verified source | $0.10 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-with-cost-per-verified-source]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: graders passed | 1 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-graders-passed]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-graders-total]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-sources-cited]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-sources-verified]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: cost, usd | $0.73 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-cost-usd]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: turns | 10 | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-turns]/value` (2026-11-13) |
+| prior-art-retry-backoff, without: seconds | 279 s | `eval/benchmark/sources/agent-level.json` `/figures[key=prior-art-retry-backoff-without-seconds]/value` (2026-11-13) |
+| scout-retry-tests, with: graders passed | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-graders-passed]/value` (2026-11-13) |
+| scout-retry-tests, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-graders-total]/value` (2026-11-13) |
+| scout-retry-tests, with: sources cited | 27 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-sources-cited]/value` (2026-11-13) |
+| scout-retry-tests, with: sources verified | 27 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-sources-verified]/value` (2026-11-13) |
+| scout-retry-tests, with: cost, usd | $2.03 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-cost-usd]/value` (2026-11-13) |
+| scout-retry-tests, with: turns | 37 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-turns]/value` (2026-11-13) |
+| scout-retry-tests, with: seconds | 998 s | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-seconds]/value` (2026-11-13) |
+| scout-retry-tests, with: cost per verified source | $0.08 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-with-cost-per-verified-source]/value` (2026-11-13) |
+| scout-retry-tests, without: graders passed | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-graders-passed]/value` (2026-11-13) |
+| scout-retry-tests, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-graders-total]/value` (2026-11-13) |
+| scout-retry-tests, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-sources-cited]/value` (2026-11-13) |
+| scout-retry-tests, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-sources-verified]/value` (2026-11-13) |
+| scout-retry-tests, without: cost, usd | $0.18 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-cost-usd]/value` (2026-11-13) |
+| scout-retry-tests, without: turns | 9 | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-turns]/value` (2026-11-13) |
+| scout-retry-tests, without: seconds | 113 s | `eval/benchmark/sources/agent-level.json` `/figures[key=scout-retry-tests-without-seconds]/value` (2026-11-13) |
+| usage-httpx-async, with: graders passed | 2 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-graders-passed]/value` (2026-11-13) |
+| usage-httpx-async, with: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-graders-total]/value` (2026-11-13) |
+| usage-httpx-async, with: sources cited | 33 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-sources-cited]/value` (2026-11-13) |
+| usage-httpx-async, with: sources verified | 33 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-sources-verified]/value` (2026-11-13) |
+| usage-httpx-async, with: cost, usd | $2.42 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-cost-usd]/value` (2026-11-13) |
+| usage-httpx-async, with: turns | 56 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-turns]/value` (2026-11-13) |
+| usage-httpx-async, with: seconds | 1,572 s | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-seconds]/value` (2026-11-13) |
+| usage-httpx-async, with: cost per verified source | $0.07 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-with-cost-per-verified-source]/value` (2026-11-13) |
+| usage-httpx-async, without: graders passed | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-graders-passed]/value` (2026-11-13) |
+| usage-httpx-async, without: graders total | 3 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-graders-total]/value` (2026-11-13) |
+| usage-httpx-async, without: sources cited | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-sources-cited]/value` (2026-11-13) |
+| usage-httpx-async, without: sources verified | 0 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-sources-verified]/value` (2026-11-13) |
+| usage-httpx-async, without: cost, usd | $0.12 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-cost-usd]/value` (2026-11-13) |
+| usage-httpx-async, without: turns | 4 | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-turns]/value` (2026-11-13) |
+| usage-httpx-async, without: seconds | 73 s | `eval/benchmark/sources/agent-level.json` `/figures[key=usage-httpx-async-without-seconds]/value` (2026-11-13) |
+
+## Tokens per relevant hit (interim)
+
+As of 2026-11-12.
+
+Caveat: The page still shows the published figure, recorded before the answer text was compacted (2026-11-12). The build with compact results returns the same files in the same order on all 124 queries and keeps 99.0% of the query's words in the relevant hits' snippets; it is re-recorded once on the frozen v0.1 engine at the freeze. Counted in o200k_base tokens, an approximation of Claude's.
+
+| number | value | source |
+|---|---|---|
+| published: ours | 3,470 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/tokens_per_relevant_hit` (2026-11-12) |
+| published: GitHub code search keywords | 941 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/tokens_per_relevant_hit` (2026-11-12) |
+| published: searchcode keywords | 1,351 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/tokens_per_relevant_hit` (2026-11-12) |
+| build with compact results: ours | 1,806 | `eval/benchmark/sources/ours-h28.json` `/tools[tool=engineering-corpus]/tokens_per_relevant_hit` (2026-11-12) |
+| published build: ours, tokens per answer | 17,436 | `eval/benchmark/sources/ours-h29.json` `/tools[tool=engineering-corpus]/answer_tokens_mean` (2026-11-12) |
+| build with compact results: ours, tokens per answer | 9,075 | `eval/benchmark/sources/ours-h28.json` `/tools[tool=engineering-corpus]/answer_tokens_mean` (2026-11-12) |
+| change in tokens per relevant hit with compact results | -48.0% | relative_change of published: ours, build with compact results: ours |
+| change in tokens per answer with compact results | -48.0% | relative_change of published build: ours, tokens per answer, build with compact results: ours, tokens per answer |
+
+## Abstention: no-answer controls and the answerable queries that also abstain (interim)
+
+As of 2026-11-12.
+
+Caveat: Measured on the build with the no_strong_match calibration of 2026-11-12, with the line it ships: every no-answer control abstains on both indexes, and a few answerable queries abstain with them. The 124 track A answers are unchanged. Re-measured on the frozen engine.
+
+| number | value | source |
+|---|---|---|
+| gate index: no-answer controls that abstain | 7 | `eval/benchmark/sources/abstention-gate.json` `/controls_flagged` (2026-11-12) |
+| gate index: no-answer controls asked | 7 | `eval/benchmark/sources/abstention-gate.json` `/controls_total` (2026-11-12) |
+| gate index: answerable queries that also abstain | 4 | `eval/benchmark/sources/abstention-gate.json` `/answerable_flagged` (2026-11-12) |
+| gate index: answerable queries asked | 133 | `eval/benchmark/sources/abstention-gate.json` `/answerable_total` (2026-11-12) |
+| compare index: no-answer controls that abstain | 7 | `eval/benchmark/sources/abstention-compare.json` `/controls_flagged` (2026-11-12) |
+| compare index: no-answer controls asked | 7 | `eval/benchmark/sources/abstention-compare.json` `/controls_total` (2026-11-12) |
+| compare index: answerable queries that also abstain | 2 | `eval/benchmark/sources/abstention-compare.json` `/answerable_flagged` (2026-11-12) |
+| compare index: answerable queries asked | 19 | `eval/benchmark/sources/abstention-compare.json` `/answerable_total` (2026-11-12) |
+
+## corpus_explore: coverage and purity of its approach groups (interim)
+
+As of 2026-11-12.
+
+Caveat: 19 compare problems and 51 mechanism labels (one judge model, the mechanism labeller). The grouping cut stays at 0.40 because the leave-one-problem-out gain has an interval that reaches zero; the owner decides at the freeze whether corpus_explore ships in v0.1.
+
+| number | value | source |
+|---|---|---|
+| coverage of the reference approaches | 0.333 | `eval/benchmark/sources/explore-score.json` `/explore/all/coverage` (2026-11-12) |
+| purity of the options | 0.556 | `eval/benchmark/sources/explore-score.json` `/explore/all/purity` (2026-11-12) |
+| compare problems scored | 19 | `eval/benchmark/sources/explore-score.json` `/explore/all/problems` (2026-11-12) |
+| leave-one-problem-out change in the objective | +0.122 | `eval/benchmark/sources/explore-cut.json` `/held_out/objective/change` (2026-11-12) |
+| ... interval, low end | -0.014 | `eval/benchmark/sources/explore-cut.json` `/held_out/objective/low` (2026-11-12) |
+| ... interval, high end | +0.301 | `eval/benchmark/sources/explore-cut.json` `/held_out/objective/high` (2026-11-12) |
+| grouping cut kept | 0.400 | `eval/benchmark/sources/explore-cut.json` `/recommended_cut` (2026-11-12) |
+
+## Agent pilot: what one design-explorer answer costs (interim)
+
+As of 2026-11-12.
+
+Caveat: One case, one run per arm (n=1), the harness's default model, claude-opus-5-5 (read from the same day's stopped subagent run; the pilot's own result files do not record it), the server a dev build; no interval can be drawn from one run. The subagent run was stopped by us before it finished, so it shows effort, not a cost. A user pays this from their own limit.
+
+| number | value | source |
+|---|---|---|
+| with the pack: cost | $4.81 | `eval/benchmark/sources/agent-pilot.json` `/with/costUsd` (2026-11-12) |
+| with the pack: turns | 39 | `eval/benchmark/sources/agent-pilot.json` `/with/turns` (2026-11-12) |
+| with the pack: seconds | 1,211 s | `eval/benchmark/sources/agent-pilot.json` `/with/durationSeconds` (2026-11-12) |
+| with the pack: graders passed | 1.000 | `eval/benchmark/sources/agent-pilot.json` `/with/score` (2026-11-12) |
+| without the pack: cost | $1.68 | `eval/benchmark/sources/agent-pilot.json` `/without/costUsd` (2026-11-12) |
+| without the pack: turns | 17 | `eval/benchmark/sources/agent-pilot.json` `/without/turns` (2026-11-12) |
+| without the pack: seconds | 371 s | `eval/benchmark/sources/agent-pilot.json` `/without/durationSeconds` (2026-11-12) |
+| without the pack: graders passed | 0.000 | `eval/benchmark/sources/agent-pilot.json` `/without/score` (2026-11-12) |
+| with the pack: findings cited in the reply | 16 | `eval/benchmark/sources/agent-pilot.json` `/findings_cited_with` (2026-11-12) |
+| subagent run, stopped unfinished: model calls | 22 | `eval/benchmark/sources/agent-pilot.json` `/stopped_subagent/model_calls` (2026-11-12) |
+| subagent run, stopped unfinished: output tokens | 60,247 | `eval/benchmark/sources/agent-pilot.json` `/stopped_subagent/output_tokens` (2026-11-12) |
+| subagent run, stopped unfinished: of them thinking | 50,309 | `eval/benchmark/sources/agent-pilot.json` `/stopped_subagent/thinking_tokens` (2026-11-12) |
+| subagent run, stopped unfinished: seconds | 935 s | `eval/benchmark/sources/agent-pilot.json` `/stopped_subagent/seconds` (2026-11-12) |
+| cost with the pack against without | 2.9x | ratio of without the pack: cost, with the pack: cost |
+| cost per cited finding, with the pack | $0.30 | per_unit of with the pack: findings cited in the reply, with the pack: cost |
+
+## One prior-art brief: what it costs and where the cost goes (interim)
+
+As of 2026-11-13.
+
+Caveat: One run (n=1) of the shipped prior-art researcher on one question (retrying a failed LLM or HTTP request) against the 14-repo index, on claude-opus-5-5 (Opus 5.5, from the trace), the server a dev build; no interval can be drawn from one run. The cost is at list price and is what a user pays from their own limit. The agent already sent several calls in one turn; most of the cost is the model thinking, and the page's sources were found well before its last calls. A leaner definition of the agent is being tested against this one (evals/AB-PRIOR-ART.md); this headline is the shipped agent's.
+
+| number | value | source |
+|---|---|---|
+| cost | $3.68 | `eval/benchmark/sources/brief-run.json` `/costUsd` (2026-11-13) |
+| seconds | 862 s | `eval/benchmark/sources/brief-run.json` `/durationSeconds` (2026-11-13) |
+| corpus calls | 52 | `eval/benchmark/sources/brief-run.json` `/subagent/calls` (2026-11-13) |
+| model turns | 12 | `eval/benchmark/sources/brief-run.json` `/subagent/model_turns` (2026-11-13) |
+| most calls in one turn | 6 | `eval/benchmark/sources/brief-run.json` `/subagent/most_calls_in_a_turn` (2026-11-13) |
+| output tokens | 99,224 | `eval/benchmark/sources/brief-run.json` `/run/output_tokens` (2026-11-13) |
+| thinking tokens | 79,495 | `eval/benchmark/sources/brief-run.json` `/run/thinking_tokens` (2026-11-13) |
+| sources cited | 21 | `eval/benchmark/sources/brief-run.json` `/page/sources` (2026-11-13) |
+| sources on the page by call 20 | 17 | `eval/benchmark/sources/brief-run.json` `/page/by_call/20` (2026-11-13) |
+| call by which 90% of the sources had appeared | 27 | `eval/benchmark/sources/brief-run.json` `/page/last_90_call` (2026-11-13) |
+| calls after 90% | 25 | `eval/benchmark/sources/brief-run.json` `/page/calls_after_90` (2026-11-13) |
+| page words | 1,648 | `eval/benchmark/sources/brief-run.json` `/page/words` (2026-11-13) |
+| cost per cited source | $0.18 | per_unit of sources cited, cost |
+| thinking share of the output tokens | 0.801 | share of output tokens, thinking tokens |
+| share of the calls after 90% of the sources | 0.481 | share of corpus calls, calls after 90% |

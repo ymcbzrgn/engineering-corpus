@@ -1,0 +1,8 @@
+# The Claude Desktop bundle's one dependency: the host installs it with uv (a `uv` bundle carries no wheels of its own).
+# The pin and the version below are the engine's, kept equal by tests/test_mcpb.py.
+[project]
+name = "engineering-corpus-mcpb"
+version = "0.1.0"
+description = "Claude Desktop bundle of Engineering Corpus: installs the engine and serves it over stdio."
+requires-python = ">=3.11"
+dependencies = ["engineering-corpus==0.1.0"]

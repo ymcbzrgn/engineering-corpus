@@ -1,0 +1,275 @@
+{
+ "schema": 1,
+ "note": "Hand-made judgements for the 19 sampled items the proof rule gave nothing for. Each file was named by reading the query and the code at the pinned commit, never from an engine's results.",
+ "items": [
+  {
+   "item": "bytedance/deer-flow#7573",
+   "files": [
+    {
+     "path": "backend/app/gateway/services.py",
+     "pattern": "def start_run",
+     "lines": "2147; 2270-2283",
+     "reason": "start_run is the function the query names; its lines 2270-2283 handle a body whose input is None before the graph runs"
+    }
+   ]
+  },
+  {
+   "item": "panniantong/agent-reach#823",
+   "files": [
+    {
+     "path": "agent_reach/skill/references/capabilities.md",
+     "pattern": "Twitter",
+     "lines": "20",
+     "reason": "the capabilities reference is the social skill's table; its X/Twitter row lists what the opencli twitter commands read (search, profile, tweets, thread)"
+    }
+   ]
+  },
+  {
+   "item": "d4vinci/scrapling#428",
+   "files": [
+    {
+     "path": "docs/fetching/stealthy.md",
+     "pattern": "solve_cloudflare",
+     "lines": "8; 65-69; 344-358",
+     "reason": "the stealthy fetcher's page lists its anti-bot features (Cloudflare solving) and is where a reader checks what it can pass; it does not mention Akamai"
+    }
+   ]
+  },
+  {
+   "item": "shubhamsaboo/awesome-llm-apps#588",
+   "files": [
+    {
+     "path": "README.md",
+     "pattern": "Multi-agent Teams",
+     "lines": "149",
+     "reason": "the README's Multi-agent Teams section lists the team examples; the repository has 17 team example folders under it"
+    }
+   ]
+  },
+  {
+   "item": "dograh-hq/dograh#952",
+   "files": [
+    {
+     "path": "api/Dockerfile",
+     "pattern": "FROM python:3.13-slim",
+     "lines": "5; 50; 107",
+     "reason": "the api image's Dockerfile: its base image (python:3.13-slim, line 5) and the Node stage (node:22-slim, line 50)"
+    }
+   ]
+  },
+  {
+   "item": "phodal/routa#393",
+   "files": [
+    {
+     "path": ".github/workflows/tauri-release.yml",
+     "pattern": "softprops/action-gh-release",
+     "lines": "436; 443",
+     "reason": "the workflow that creates the GitHub release (action-gh-release, line 436) and says the release notes are added manually (line 443)"
+    }
+   ]
+  },
+  {
+   "item": "harry0703/moneyprinterturbo#1309",
+   "files": [
+    {
+     "path": "app/services/llm.py",
+     "pattern": "def generate_terms",
+     "lines": "1040; 1077",
+     "reason": "generate_terms holds the prompt that asks for video search terms (the Video Search Terms Generator prompt, line 1077)"
+    },
+    {
+     "path": "app/services/material.py",
+     "pattern": "def download_videos",
+     "lines": "2324; 2476",
+     "reason": "download_videos runs the search for each term and is where a term that returns no videos is handled"
+    }
+   ]
+  },
+  {
+   "item": "earendil-works/pi#11611",
+   "files": [
+    {
+     "path": "packages/tui/src/tui-alt-screen.ts",
+     "pattern": "FOCUS_IN",
+     "lines": "67-71; 717",
+     "reason": "the terminal focus in and focus out sequences (FOCUS_IN, FOCUS_OUT) and the focus reporting mode are set up here"
+    },
+    {
+     "path": "packages/tui/src/components/editor.ts",
+     "pattern": "CURSOR_MARKER",
+     "lines": "572-588",
+     "reason": "the input editor draws the cursor and emits the cursor marker while focused"
+    }
+   ]
+  },
+  {
+   "item": "github/spec-kit#5086",
+   "files": [
+    {
+     "path": "src/specify_cli/presets/_resolver.py",
+     "pattern": "def resolve_with_source",
+     "lines": "447-469",
+     "reason": "resolve_with_source decides the project override by checking whether the resolved path is under the overrides directory (line 469)"
+    }
+   ]
+  },
+  {
+   "item": "panniantong/agent-reach#668",
+   "files": [
+    {
+     "path": "agent_reach/channels/_opencli_site.py",
+     "pattern": "tools = (\"opencli\",)",
+     "lines": "21",
+     "reason": "the browser-only platforms hardcode their reading tool as opencli here"
+    },
+    {
+     "path": "agent_reach/config.py",
+     "pattern": "class Config",
+     "lines": "100",
+     "reason": "the configuration class where a per-platform tool choice would be read"
+    }
+   ]
+  },
+  {
+   "item": "egonex-ai/understand-anything#536",
+   "files": [
+    {
+     "path": "understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx",
+     "pattern": "handleNodeSelect",
+     "lines": "399-414; 581",
+     "reason": "the graph view handles a node click (handleNodeSelect) and renders the nested nodes"
+    },
+    {
+     "path": "understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx",
+     "pattern": "onNodeClick",
+     "lines": "88; 149",
+     "reason": "the node component the click lands on"
+    }
+   ]
+  },
+  {
+   "item": "juliusbrussee/caveman#1246",
+   "files": [
+    {
+     "path": "src/plugins/opencode/plugin.js",
+     "pattern": "export default",
+     "lines": "382",
+     "reason": "the opencode plugin's default export, the format the query asks about"
+    },
+    {
+     "path": "src/plugins/opencode/README.md",
+     "pattern": "Default-exports",
+     "lines": "10",
+     "reason": "states that plugin.js default-exports an opencode Plugin factory for opencode 1.x"
+    }
+   ]
+  },
+  {
+   "item": "coleam00/archon#3190",
+   "files": [
+    {
+     "path": "packages/workflows/src/dag-executor.ts",
+     "pattern": "SUBPROCESS_DEFAULT_TIMEOUT",
+     "lines": "3247-3262",
+     "reason": "SUBPROCESS_DEFAULT_TIMEOUT (120000) and the subprocess runner used for bash nodes and loop until_bash; the file is 546,894 bytes, over the 300,000-byte cap of the engine's walker"
+    }
+   ]
+  },
+  {
+   "item": "d4vinci/scrapling#234",
+   "files": [
+    {
+     "path": "docs/fetching/stealthy.md",
+     "pattern": "solve_cloudflare",
+     "lines": "8; 65-69",
+     "reason": "how the stealthy fetcher deals with protected sites"
+    },
+    {
+     "path": "scrapling/fetchers/stealth_chrome.py",
+     "pattern": "class StealthyFetcher",
+     "lines": "7",
+     "reason": "the StealthyFetcher class the query names"
+    }
+   ]
+  },
+  {
+   "item": "shubhamsaboo/awesome-llm-apps#1030",
+   "files": [
+    {
+     "path": "advanced_ai_agents/multi_agent_apps/ai_self_evolving_agent/README.md",
+     "pattern": "Self-Evolving",
+     "lines": "1; 16",
+     "reason": "the self-evolving agent example, whose workflow is refined by the system itself"
+    },
+    {
+     "path": "agent_skills/self-improving-agent-skills/README.md",
+     "pattern": "self-improving",
+     "lines": "38",
+     "reason": "the example that improves agent skills from their evaluation results; a search of the .py, .md and .txt files at the pin finds no agent that adapts from profit and loss (two stray mentions: a rent scenario, a sample question)"
+    }
+   ]
+  },
+  {
+   "item": "dograh-hq/dograh#675",
+   "files": [
+    {
+     "path": "api/services/pipecat/service_factory.py",
+     "pattern": "GoogleVertexLLMService",
+     "lines": "94; 348-375; 428",
+     "reason": "builds the Vertex LLM service (and its location and credentials) from the user's configuration"
+    },
+    {
+     "path": "api/services/pipecat/google_credentials.py",
+     "pattern": "from_service_account_info",
+     "lines": "36-40",
+     "reason": "loads service account credentials from JSON or from a file"
+    }
+   ]
+  },
+  {
+   "item": "phodal/routa#406",
+   "files": [
+    {
+     "path": "src/app/api/tasks/[taskId]/changes/route.ts",
+     "pattern": "export async function GET",
+     "lines": "24-31",
+     "reason": "the task changes route the query names; its header says it batches the git diff and limits the response to 500 files"
+    }
+   ]
+  },
+  {
+   "item": "tauricresearch/tradingagents#1282",
+   "files": [
+    {
+     "path": "tradingagents/llm_clients/factory.py",
+     "pattern": "def create_llm_client",
+     "lines": "7; 31-36",
+     "reason": "create_llm_client picks the client class from the provider name, so adding a provider starts here"
+    },
+    {
+     "path": "tradingagents/default_config.py",
+     "pattern": "\"llm_provider\"",
+     "lines": "11; 92",
+     "reason": "the llm_provider setting, its environment variable and its default (openai)"
+    }
+   ]
+  },
+  {
+   "item": "earendil-works/pi#11510",
+   "files": [
+    {
+     "path": "packages/ai/src/utils/retry.ts",
+     "pattern": "export function isRetryableAssistantError",
+     "lines": "270",
+     "reason": "isRetryableAssistantError decides which assistant errors are retried"
+    },
+    {
+     "path": "packages/ai/src/utils/provider-retry.ts",
+     "pattern": "429",
+     "lines": "30-35",
+     "reason": "the HTTP statuses retried for a provider request: 408, 409, 429 and 5xx"
+    }
+   ]
+  }
+ ]
+}

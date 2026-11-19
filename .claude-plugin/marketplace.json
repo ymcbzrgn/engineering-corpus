@@ -1,0 +1,29 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "engineering-corpus",
+  "description": "Seven read-only research agents for Claude Code that study how open-source projects solved your problem and cite every source: repo, commit, lines and license class.",
+  "owner": {
+    "name": "Engineering Corpus",
+    "url": "https://engineeringcorpus.com"
+  },
+  "plugins": [
+    {
+      "name": "engineering-corpus",
+      "description": "Seven read-only research agents for Claude Code that study how open-source projects solved your problem and cite every source: repo, commit, lines and license class.",
+      "license": "MIT",
+      "keywords": [
+        "code-search",
+        "mcp",
+        "mcp-server",
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "rag",
+        "license",
+        "prior-art",
+        "open-source"
+      ],
+      "source": "./plugin"
+    }
+  ]
+}

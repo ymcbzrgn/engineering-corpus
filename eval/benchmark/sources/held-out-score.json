@@ -1,0 +1,700 @@
+{
+  "schema": 1,
+  "generated": "2026-11-13",
+  "figures": [
+    {
+      "key": "ours-recall-20",
+      "expression": "ours: recall@20",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.89325910780085
+    },
+    {
+      "key": "ours-ndcg-10",
+      "expression": "ours: ndcg@10",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.7995422021184904
+    },
+    {
+      "key": "ours-mrr",
+      "expression": "ours: mrr",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.8698275862068966
+    },
+    {
+      "key": "ours-unjudged-10",
+      "expression": "ours: unjudged@10",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "percent",
+      "value": 0.0
+    },
+    {
+      "key": "ours-unjudged-20",
+      "expression": "ours: unjudged@20",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "percent",
+      "value": 0.43275862068965515
+    },
+    {
+      "key": "ours-queries-answered",
+      "expression": "ours: queries answered",
+      "group": "Recording: what each tool returned for the 58 queries",
+      "unit": "count",
+      "value": 58.0
+    },
+    {
+      "key": "ours-errors",
+      "expression": "ours: errors",
+      "group": "Recording: what each tool returned for the 58 queries",
+      "unit": "count",
+      "value": 0.0
+    },
+    {
+      "key": "ours-proofs-at-head-recall-20",
+      "expression": "ours, proofs at head: recall@20",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.8913864605692862
+    },
+    {
+      "key": "ours-proofs-at-head-ndcg-10",
+      "expression": "ours, proofs at head: ndcg@10",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.7971994420800742
+    },
+    {
+      "key": "ours-proofs-at-head-mrr",
+      "expression": "ours, proofs at head: mrr",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.8675438596491227
+    },
+    {
+      "key": "ours-issue-queries-recall-20",
+      "expression": "ours, issue queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.8775271512113618
+    },
+    {
+      "key": "ours-issue-queries-ndcg-10",
+      "expression": "ours, issue queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.7974440228888953
+    },
+    {
+      "key": "ours-issue-queries-mrr",
+      "expression": "ours, issue queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.8416666666666667
+    },
+    {
+      "key": "ours-docs-index-queries-recall-20",
+      "expression": "ours, docs-index queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.8246753246753247
+    },
+    {
+      "key": "ours-docs-index-queries-ndcg-10",
+      "expression": "ours, docs-index queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.8090413319567068
+    },
+    {
+      "key": "ours-docs-index-queries-mrr",
+      "expression": "ours, docs-index queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 1.0
+    },
+    {
+      "key": "ours-layout-queries-recall-20",
+      "expression": "ours, layout queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.9181034482758621
+    },
+    {
+      "key": "ours-layout-queries-ndcg-10",
+      "expression": "ours, layout queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.7996408453019109
+    },
+    {
+      "key": "ours-layout-queries-mrr",
+      "expression": "ours, layout queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.8706896551724138
+    },
+    {
+      "key": "github-keywords-recall-20",
+      "expression": "github keywords: recall@20",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.40234445177730116
+    },
+    {
+      "key": "github-keywords-ndcg-10",
+      "expression": "github keywords: ndcg@10",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.3049862315727357
+    },
+    {
+      "key": "github-keywords-mrr",
+      "expression": "github keywords: mrr",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.40814176245210726
+    },
+    {
+      "key": "github-keywords-unjudged-10",
+      "expression": "github keywords: unjudged@10",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "percent",
+      "value": 0.11722488038277512
+    },
+    {
+      "key": "github-keywords-unjudged-20",
+      "expression": "github keywords: unjudged@20",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "percent",
+      "value": 0.3644067796610169
+    },
+    {
+      "key": "github-keywords-queries-answered",
+      "expression": "github keywords: queries answered",
+      "group": "Recording: what each tool returned for the 58 queries",
+      "unit": "count",
+      "value": 58.0
+    },
+    {
+      "key": "github-keywords-errors",
+      "expression": "github keywords: errors",
+      "group": "Recording: what each tool returned for the 58 queries",
+      "unit": "count",
+      "value": 0.0
+    },
+    {
+      "key": "github-keywords-proofs-at-head-recall-20",
+      "expression": "github keywords, proofs at head: recall@20",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.4023855825102363
+    },
+    {
+      "key": "github-keywords-proofs-at-head-ndcg-10",
+      "expression": "github keywords, proofs at head: ndcg@10",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.3086168797436371
+    },
+    {
+      "key": "github-keywords-proofs-at-head-mrr",
+      "expression": "github keywords, proofs at head: mrr",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.4135477582846004
+    },
+    {
+      "key": "github-keywords-post-pin-upper-bound-recall-20",
+      "expression": "github keywords, post-pin upper bound: recall@20",
+      "group": "Upper bound, all 58 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.4870772477169936
+    },
+    {
+      "key": "github-keywords-post-pin-upper-bound-ndcg-10",
+      "expression": "github keywords, post-pin upper bound: ndcg@10",
+      "group": "Upper bound, all 58 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.3852053939447384
+    },
+    {
+      "key": "github-keywords-post-pin-upper-bound-mrr",
+      "expression": "github keywords, post-pin upper bound: mrr",
+      "group": "Upper bound, all 58 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.510823754789272
+    },
+    {
+      "key": "github-keywords-proofs-at-head-post-pin-upper-bound-recall-20",
+      "expression": "github keywords, proofs at head, post-pin upper bound: recall@20",
+      "group": "Upper bound, the 57 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.48183800143633937
+    },
+    {
+      "key": "github-keywords-proofs-at-head-post-pin-upper-bound-ndcg-10",
+      "expression": "github keywords, proofs at head, post-pin upper bound: ndcg@10",
+      "group": "Upper bound, the 57 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.3839346818283309
+    },
+    {
+      "key": "github-keywords-proofs-at-head-post-pin-upper-bound-mrr",
+      "expression": "github keywords, proofs at head, post-pin upper bound: mrr",
+      "group": "Upper bound, the 57 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.5153996101364522
+    },
+    {
+      "key": "github-keywords-issue-queries-recall-20",
+      "expression": "github keywords, issue queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.3098579782790309
+    },
+    {
+      "key": "github-keywords-issue-queries-ndcg-10",
+      "expression": "github keywords, issue queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.2604702902538228
+    },
+    {
+      "key": "github-keywords-issue-queries-mrr",
+      "expression": "github keywords, issue queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.38078703703703703
+    },
+    {
+      "key": "github-keywords-docs-index-queries-recall-20",
+      "expression": "github keywords, docs-index queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.42329004329004327
+    },
+    {
+      "key": "github-keywords-docs-index-queries-ndcg-10",
+      "expression": "github keywords, docs-index queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.3452773412062478
+    },
+    {
+      "key": "github-keywords-docs-index-queries-mrr",
+      "expression": "github keywords, docs-index queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.5833333333333333
+    },
+    {
+      "key": "github-keywords-layout-queries-recall-20",
+      "expression": "github keywords, layout queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.4752736726874658
+    },
+    {
+      "key": "github-keywords-layout-queries-ndcg-10",
+      "expression": "github keywords, layout queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.3348802675550236
+    },
+    {
+      "key": "github-keywords-layout-queries-mrr",
+      "expression": "github keywords, layout queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.40057471264367817
+    },
+    {
+      "key": "searchcode-keywords-recall-20",
+      "expression": "searchcode keywords: recall@20",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.3686228698706013
+    },
+    {
+      "key": "searchcode-keywords-ndcg-10",
+      "expression": "searchcode keywords: ndcg@10",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.2817226206018027
+    },
+    {
+      "key": "searchcode-keywords-mrr",
+      "expression": "searchcode keywords: mrr",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "fraction",
+      "value": 0.4019078144078144
+    },
+    {
+      "key": "searchcode-keywords-unjudged-10",
+      "expression": "searchcode keywords: unjudged@10",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "percent",
+      "value": 0.08851674641148326
+    },
+    {
+      "key": "searchcode-keywords-unjudged-20",
+      "expression": "searchcode keywords: unjudged@20",
+      "group": "Main rule, all 58 queries (files absent at the pin count as not relevant)",
+      "unit": "percent",
+      "value": 0.3309557774607703
+    },
+    {
+      "key": "searchcode-keywords-queries-answered",
+      "expression": "searchcode keywords: queries answered",
+      "group": "Recording: what each tool returned for the 58 queries",
+      "unit": "count",
+      "value": 58.0
+    },
+    {
+      "key": "searchcode-keywords-errors",
+      "expression": "searchcode keywords: errors",
+      "group": "Recording: what each tool returned for the 58 queries",
+      "unit": "count",
+      "value": 0.0
+    },
+    {
+      "key": "searchcode-keywords-proofs-at-head-recall-20",
+      "expression": "searchcode keywords, proofs at head: recall@20",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.3715811658332434
+    },
+    {
+      "key": "searchcode-keywords-proofs-at-head-ndcg-10",
+      "expression": "searchcode keywords, proofs at head: ndcg@10",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.28436327925249505
+    },
+    {
+      "key": "searchcode-keywords-proofs-at-head-mrr",
+      "expression": "searchcode keywords, proofs at head: mrr",
+      "group": "Main rule, the 57 queries whose proofs are all at the upstream HEAD",
+      "unit": "fraction",
+      "value": 0.4054500567658463
+    },
+    {
+      "key": "searchcode-keywords-post-pin-upper-bound-recall-20",
+      "expression": "searchcode keywords, post-pin upper bound: recall@20",
+      "group": "Upper bound, all 58 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.446541933565527
+    },
+    {
+      "key": "searchcode-keywords-post-pin-upper-bound-ndcg-10",
+      "expression": "searchcode keywords, post-pin upper bound: ndcg@10",
+      "group": "Upper bound, all 58 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.3446212459776719
+    },
+    {
+      "key": "searchcode-keywords-post-pin-upper-bound-mrr",
+      "expression": "searchcode keywords, post-pin upper bound: mrr",
+      "group": "Upper bound, all 58 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.4855285040629868
+    },
+    {
+      "key": "searchcode-keywords-proofs-at-head-post-pin-upper-bound-recall-20",
+      "expression": "searchcode keywords, proofs at head, post-pin upper bound: recall@20",
+      "group": "Upper bound, the 57 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.4407307784039086
+    },
+    {
+      "key": "searchcode-keywords-proofs-at-head-post-pin-upper-bound-ndcg-10",
+      "expression": "searchcode keywords, proofs at head, post-pin upper bound: ndcg@10",
+      "group": "Upper bound, the 57 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.336716956389887
+    },
+    {
+      "key": "searchcode-keywords-proofs-at-head-post-pin-upper-bound-mrr",
+      "expression": "searchcode keywords, proofs at head, post-pin upper bound: mrr",
+      "group": "Upper bound, the 57 queries (every post-pin file in the first 20 counted relevant)",
+      "unit": "fraction",
+      "value": 0.4765026883447936
+    },
+    {
+      "key": "searchcode-keywords-issue-queries-recall-20",
+      "expression": "searchcode keywords, issue queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.30394736842105263
+    },
+    {
+      "key": "searchcode-keywords-issue-queries-ndcg-10",
+      "expression": "searchcode keywords, issue queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.25832669464184205
+    },
+    {
+      "key": "searchcode-keywords-issue-queries-mrr",
+      "expression": "searchcode keywords, issue queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.4369352869352869
+    },
+    {
+      "key": "searchcode-keywords-docs-index-queries-recall-20",
+      "expression": "searchcode keywords, docs-index queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.3735064935064935
+    },
+    {
+      "key": "searchcode-keywords-docs-index-queries-ndcg-10",
+      "expression": "searchcode keywords, docs-index queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.23601025655186159
+    },
+    {
+      "key": "searchcode-keywords-docs-index-queries-mrr",
+      "expression": "searchcode keywords, docs-index queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.41388888888888886
+    },
+    {
+      "key": "searchcode-keywords-layout-queries-recall-20",
+      "expression": "searchcode keywords, layout queries: recall@20",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.4213054187192118
+    },
+    {
+      "key": "searchcode-keywords-layout-queries-ndcg-10",
+      "expression": "searchcode keywords, layout queries: ndcg@10",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.30896620830141514
+    },
+    {
+      "key": "searchcode-keywords-layout-queries-mrr",
+      "expression": "searchcode keywords, layout queries: mrr",
+      "group": "Main rule, by source of the question",
+      "unit": "fraction",
+      "value": 0.37085385878489324
+    },
+    {
+      "key": "queries-total",
+      "expression": "queries total",
+      "group": "Counts",
+      "unit": "count",
+      "value": 58.0
+    },
+    {
+      "key": "queries-with-proof-at-head",
+      "expression": "queries with proof at head",
+      "group": "Counts",
+      "unit": "count",
+      "value": 57.0
+    },
+    {
+      "key": "queries-issue",
+      "expression": "queries: issue",
+      "group": "Counts",
+      "unit": "count",
+      "value": 24.0
+    },
+    {
+      "key": "queries-docs-index",
+      "expression": "queries: docs-index",
+      "group": "Counts",
+      "unit": "count",
+      "value": 5.0
+    },
+    {
+      "key": "queries-layout",
+      "expression": "queries: layout",
+      "group": "Counts",
+      "unit": "count",
+      "value": 29.0
+    },
+    {
+      "key": "github-keywords-post-pin-files",
+      "expression": "github keywords: post-pin files",
+      "group": "Counts",
+      "unit": "count",
+      "value": 49.0
+    },
+    {
+      "key": "searchcode-keywords-post-pin-files",
+      "expression": "searchcode keywords: post-pin files",
+      "group": "Counts",
+      "unit": "count",
+      "value": 37.0
+    },
+    {
+      "key": "post-pin-files",
+      "expression": "post-pin files",
+      "group": "Counts",
+      "unit": "count",
+      "value": 86.0
+    },
+    {
+      "key": "worlds",
+      "expression": "worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "count",
+      "value": 8.0
+    },
+    {
+      "key": "ours-leads-in-worlds-recall-20",
+      "expression": "ours leads in worlds: recall@20",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "count",
+      "value": 8.0
+    },
+    {
+      "key": "ours-leads-in-worlds-ndcg-10",
+      "expression": "ours leads in worlds: ndcg@10",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "count",
+      "value": 8.0
+    },
+    {
+      "key": "ours-leads-in-worlds-mrr",
+      "expression": "ours leads in worlds: mrr",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "count",
+      "value": 8.0
+    },
+    {
+      "key": "ours-recall-20-lowest-of-the-eight-worlds",
+      "expression": "ours: recall@20, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.6308276234417174
+    },
+    {
+      "key": "ours-recall-20-highest-of-the-eight-worlds",
+      "expression": "ours: recall@20, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.9630351266380677
+    },
+    {
+      "key": "ours-ndcg-10-lowest-of-the-eight-worlds",
+      "expression": "ours: ndcg@10, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.5118314724381186
+    },
+    {
+      "key": "ours-ndcg-10-highest-of-the-eight-worlds",
+      "expression": "ours: ndcg@10, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.7995422021184904
+    },
+    {
+      "key": "ours-mrr-lowest-of-the-eight-worlds",
+      "expression": "ours: mrr, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.8698275862068966
+    },
+    {
+      "key": "ours-mrr-highest-of-the-eight-worlds",
+      "expression": "ours: mrr, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.8713949843260188
+    },
+    {
+      "key": "github-keywords-recall-20-lowest-of-the-eight-worlds",
+      "expression": "github keywords: recall@20, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.17501803808091845
+    },
+    {
+      "key": "github-keywords-recall-20-highest-of-the-eight-worlds",
+      "expression": "github keywords: recall@20, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.5614217596430765
+    },
+    {
+      "key": "github-keywords-ndcg-10-lowest-of-the-eight-worlds",
+      "expression": "github keywords: ndcg@10, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.1975592241013866
+    },
+    {
+      "key": "github-keywords-ndcg-10-highest-of-the-eight-worlds",
+      "expression": "github keywords: ndcg@10, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.3593694864073998
+    },
+    {
+      "key": "github-keywords-mrr-lowest-of-the-eight-worlds",
+      "expression": "github keywords: mrr, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.40814176245210726
+    },
+    {
+      "key": "github-keywords-mrr-highest-of-the-eight-worlds",
+      "expression": "github keywords: mrr, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.5123911529083942
+    },
+    {
+      "key": "searchcode-keywords-recall-20-lowest-of-the-eight-worlds",
+      "expression": "searchcode keywords: recall@20, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.1526827280224846
+    },
+    {
+      "key": "searchcode-keywords-recall-20-highest-of-the-eight-worlds",
+      "expression": "searchcode keywords: recall@20, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.5350609814192071
+    },
+    {
+      "key": "searchcode-keywords-ndcg-10-lowest-of-the-eight-worlds",
+      "expression": "searchcode keywords: ndcg@10, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.17729069688939086
+    },
+    {
+      "key": "searchcode-keywords-ndcg-10-highest-of-the-eight-worlds",
+      "expression": "searchcode keywords: ndcg@10, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.3120682919935556
+    },
+    {
+      "key": "searchcode-keywords-mrr-lowest-of-the-eight-worlds",
+      "expression": "searchcode keywords: mrr, lowest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.4019078144078144
+    },
+    {
+      "key": "searchcode-keywords-mrr-highest-of-the-eight-worlds",
+      "expression": "searchcode keywords: mrr, highest of the eight worlds",
+      "group": "Robustness: each combination of the three tools whose unjudged top-20 files are all relevant",
+      "unit": "fraction",
+      "value": 0.4878012313357141
+    }
+  ],
+  "derived": []
+}

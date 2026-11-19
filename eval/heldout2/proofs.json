@@ -1,0 +1,1026 @@
+{
+ "schema": 1,
+ "rule_sha256": "9d6585d22561b7c25afd71221ec1f493a0051f9cc84f944236797c56058d986f",
+ "sample_sha256": "66adb3f9c76d5176b2856735f6d2a98f7d630e0df874e4e2c4357325227cda2f",
+ "items": [
+  {
+   "item": "bytedance/deer-flow#7573",
+   "kind": "issue",
+   "position": 1,
+   "spare": false,
+   "gives": false,
+   "reason": "the fix changed 11 files, more than 6",
+   "files": [
+    {
+     "path": "backend/app/gateway/services.py",
+     "pattern": "def start_run",
+     "lines": "2147; 2270-2283",
+     "reason": "start_run is the function the query names; its lines 2270-2283 handle a body whose input is None before the graph runs",
+     "basis": "judgement"
+    }
+   ],
+   "fix": {
+    "commit": "4f6ee595354f9a753c925844be760ed547856dfe",
+    "via": "pull request #7578",
+    "files_changed": 12
+   }
+  },
+  {
+   "item": "harry0703/moneyprinterturbo#1115",
+   "kind": "issue",
+   "position": 2,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": []
+  },
+  {
+   "item": "earendil-works/pi#11520",
+   "kind": "issue",
+   "position": 3,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "packages/coding-agent/src/core/agent-session.ts",
+     "pattern": "import {",
+     "basis": "rule"
+    },
+    {
+     "path": "packages/coding-agent/src/core/sdk.ts",
+     "pattern": "import type { ModelsSimpleStreamOptions } from \"@earendil-works/pi-ai\";",
+     "basis": "rule"
+    },
+    {
+     "path": "packages/coding-agent/test/suite/regressions/11520-sdk-summary-oauth-auth.test.ts",
+     "pattern": null,
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "6fed3cfb99fbe22540030a4d0f099a873ee8e87a",
+    "via": "pull request #11556",
+    "files_changed": 4
+   }
+  },
+  {
+   "item": "github/spec-kit#5194",
+   "kind": "issue",
+   "position": 4,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "extensions/catalog.json",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "extensions/git/extension.yml",
+     "pattern": "schema_version: \"1.0\"",
+     "basis": "rule"
+    },
+    {
+     "path": "extensions/git/scripts/python/create_new_feature_branch.py",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "tests/extensions/git/test_git_extension.py",
+     "pattern": "def test_manifest_validates(self):",
+     "basis": "rule"
+    },
+    {
+     "path": "tests/extensions/git/test_git_extension_python_parity.py",
+     "pattern": "def test_explicit_number(self, tmp_path: Path):",
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "663d2ad5e8bd5b5d5811c57330582825ca2bac5b",
+    "via": "pull request #5200",
+    "files_changed": 5
+   }
+  },
+  {
+   "item": "panniantong/agent-reach#823",
+   "kind": "issue",
+   "position": 5,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "agent_reach/skill/references/capabilities.md",
+     "pattern": "Twitter",
+     "lines": "20",
+     "reason": "the capabilities reference is the social skill's table; its X/Twitter row lists what the opencli twitter commands read (search, profile, tweets, thread)",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "egonex-ai/understand-anything#484",
+   "kind": "issue",
+   "position": 6,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "tests/skill/understand/test_merge_batch_graphs.py",
+     "pattern": "def test_range_filename_also_unrecognized(self) -> None:",
+     "basis": "rule"
+    },
+    {
+     "path": "understand-anything-plugin/skills/understand/merge-batch-graphs.py",
+     "pattern": "def main() -> None:",
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "afa1d51cb7e1257ab9d236c26c9047e2e17d1a06",
+    "via": "closed event",
+    "files_changed": 2
+   }
+  },
+  {
+   "item": "juliusbrussee/caveman#1222",
+   "kind": "issue",
+   "position": 7,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "agents/agents.json",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "agents/profiles/claude.json",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "agents/profiles/codex.json",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "agents/profiles/kilo.json",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "packages/cli/src/agents.generated.ts",
+     "pattern": "export const PROFILES: AgentProfile[] = [",
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "3cd42cca7613075dff63162deefd5a79072cc3d1",
+    "via": "closed event",
+    "files_changed": 5
+   }
+  },
+  {
+   "item": "coleam00/archon#3403",
+   "kind": "issue",
+   "position": 8,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "packages/core/package.json",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "packages/core/src/handlers/clone.test.ts",
+     "pattern": "describe('name-based deduplication', () => {",
+     "basis": "rule"
+    },
+    {
+     "path": "packages/core/src/handlers/clone.ts",
+     "pattern": "import {",
+     "basis": "rule"
+    },
+    {
+     "path": "packages/core/src/handlers/command-handler.test.ts",
+     "pattern": "mock.module('@archon/paths', () => ({",
+     "basis": "rule"
+    },
+    {
+     "path": "packages/core/src/orchestrator/orchestrator-agent.ts",
+     "pattern": "import * as commandHandler from '../handlers/command-handler';",
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "b1bcf7ad6c58a7d4cf816a5d96d691d36d2b8d8a",
+    "via": "pull request #3405",
+    "files_changed": 8
+   }
+  },
+  {
+   "item": "d4vinci/scrapling#428",
+   "kind": "issue",
+   "position": 9,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/fetching/stealthy.md",
+     "pattern": "solve_cloudflare",
+     "lines": "8; 65-69; 344-358",
+     "reason": "the stealthy fetcher's page lists its anti-bot features (Cloudflare solving) and is where a reader checks what it can pass; it does not mention Akamai",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "shubhamsaboo/awesome-llm-apps#588",
+   "kind": "issue",
+   "position": 10,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "README.md",
+     "pattern": "Multi-agent Teams",
+     "lines": "149",
+     "reason": "the README's Multi-agent Teams section lists the team examples; the repository has 17 team example folders under it",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "dograh-hq/dograh#952",
+   "kind": "issue",
+   "position": 11,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "api/Dockerfile",
+     "pattern": "FROM python:3.13-slim",
+     "lines": "5; 50; 107",
+     "reason": "the api image's Dockerfile: its base image (python:3.13-slim, line 5) and the Node stage (node:22-slim, line 50)",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "phodal/routa#393",
+   "kind": "issue",
+   "position": 12,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": ".github/workflows/tauri-release.yml",
+     "pattern": "softprops/action-gh-release",
+     "lines": "436; 443",
+     "reason": "the workflow that creates the GitHub release (action-gh-release, line 436) and says the release notes are added manually (line 443)",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "tauricresearch/tradingagents#1400",
+   "kind": "issue",
+   "position": 13,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": []
+  },
+  {
+   "item": "bytedance/deer-flow#7657",
+   "kind": "issue",
+   "position": 14,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "backend/docs/runtime-guidance-details.md",
+     "pattern": "Checkpointer storage runs in one of two channel modes, selected by `checkpoint_c",
+     "basis": "rule"
+    },
+    {
+     "path": "backend/packages/harness/deerflow/runtime/AGENTS.md",
+     "pattern": "errors preserve cache fallbacks and valid neighbors, including Redis outages/pur",
+     "basis": "rule"
+    },
+    {
+     "path": "backend/packages/harness/deerflow/runtime/runs/manager.py",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "backend/tests/test_run_admission_isolation.py",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "backend/tests/test_stale_active_renewal.py",
+     "pattern": null,
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "30aa601f6a01bfd56e14172fb537aeefa46e0a60",
+    "via": "pull request #7664",
+    "files_changed": 6
+   }
+  },
+  {
+   "item": "harry0703/moneyprinterturbo#1309",
+   "kind": "issue",
+   "position": 15,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "app/services/llm.py",
+     "pattern": "def generate_terms",
+     "lines": "1040; 1077",
+     "reason": "generate_terms holds the prompt that asks for video search terms (the Video Search Terms Generator prompt, line 1077)",
+     "basis": "judgement"
+    },
+    {
+     "path": "app/services/material.py",
+     "pattern": "def download_videos",
+     "lines": "2324; 2476",
+     "reason": "download_videos runs the search for each term and is where a term that returns no videos is handled",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "earendil-works/pi#11611",
+   "kind": "issue",
+   "position": 16,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "packages/tui/src/tui-alt-screen.ts",
+     "pattern": "FOCUS_IN",
+     "lines": "67-71; 717",
+     "reason": "the terminal focus in and focus out sequences (FOCUS_IN, FOCUS_OUT) and the focus reporting mode are set up here",
+     "basis": "judgement"
+    },
+    {
+     "path": "packages/tui/src/components/editor.ts",
+     "pattern": "CURSOR_MARKER",
+     "lines": "572-588",
+     "reason": "the input editor draws the cursor and emits the cursor marker while focused",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "github/spec-kit#5086",
+   "kind": "issue",
+   "position": 17,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "src/specify_cli/presets/_resolver.py",
+     "pattern": "def resolve_with_source",
+     "lines": "447-469",
+     "reason": "resolve_with_source decides the project override by checking whether the resolved path is under the overrides directory (line 469)",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "panniantong/agent-reach#668",
+   "kind": "issue",
+   "position": 18,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "agent_reach/channels/_opencli_site.py",
+     "pattern": "tools = (\"opencli\",)",
+     "lines": "21",
+     "reason": "the browser-only platforms hardcode their reading tool as opencli here",
+     "basis": "judgement"
+    },
+    {
+     "path": "agent_reach/config.py",
+     "pattern": "class Config",
+     "lines": "100",
+     "reason": "the configuration class where a per-platform tool choice would be read",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "egonex-ai/understand-anything#536",
+   "kind": "issue",
+   "position": 19,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx",
+     "pattern": "handleNodeSelect",
+     "lines": "399-414; 581",
+     "reason": "the graph view handles a node click (handleNodeSelect) and renders the nested nodes",
+     "basis": "judgement"
+    },
+    {
+     "path": "understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx",
+     "pattern": "onNodeClick",
+     "lines": "88; 149",
+     "reason": "the node component the click lands on",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "juliusbrussee/caveman#1246",
+   "kind": "issue",
+   "position": 20,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "src/plugins/opencode/plugin.js",
+     "pattern": "export default",
+     "lines": "382",
+     "reason": "the opencode plugin's default export, the format the query asks about",
+     "basis": "judgement"
+    },
+    {
+     "path": "src/plugins/opencode/README.md",
+     "pattern": "Default-exports",
+     "lines": "10",
+     "reason": "states that plugin.js default-exports an opencode Plugin factory for opencode 1.x",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "coleam00/archon#3190",
+   "kind": "issue",
+   "position": 21,
+   "spare": false,
+   "gives": false,
+   "reason": "the fix changed 7 files, more than 6",
+   "files": [
+    {
+     "path": "packages/workflows/src/dag-executor.ts",
+     "pattern": "SUBPROCESS_DEFAULT_TIMEOUT",
+     "lines": "3247-3262",
+     "reason": "SUBPROCESS_DEFAULT_TIMEOUT (120000) and the subprocess runner used for bash nodes and loop until_bash; the file is 546,894 bytes, over the 300,000-byte cap of the engine's walker",
+     "basis": "judgement"
+    }
+   ],
+   "fix": {
+    "commit": "28122e2abd27d5d4d1ad65cb7d35ae5f3b38c3e8",
+    "via": "pull request #3406",
+    "files_changed": 10
+   }
+  },
+  {
+   "item": "d4vinci/scrapling#234",
+   "kind": "issue",
+   "position": 22,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/fetching/stealthy.md",
+     "pattern": "solve_cloudflare",
+     "lines": "8; 65-69",
+     "reason": "how the stealthy fetcher deals with protected sites",
+     "basis": "judgement"
+    },
+    {
+     "path": "scrapling/fetchers/stealth_chrome.py",
+     "pattern": "class StealthyFetcher",
+     "lines": "7",
+     "reason": "the StealthyFetcher class the query names",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "shubhamsaboo/awesome-llm-apps#1030",
+   "kind": "issue",
+   "position": 23,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "advanced_ai_agents/multi_agent_apps/ai_self_evolving_agent/README.md",
+     "pattern": "Self-Evolving",
+     "lines": "1; 16",
+     "reason": "the self-evolving agent example, whose workflow is refined by the system itself",
+     "basis": "judgement"
+    },
+    {
+     "path": "agent_skills/self-improving-agent-skills/README.md",
+     "pattern": "self-improving",
+     "lines": "38",
+     "reason": "the example that improves agent skills from their evaluation results; a search of the .py, .md and .txt files at the pin finds no agent that adapts from profit and loss (two stray mentions: a rent scenario, a sample question)",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "dograh-hq/dograh#675",
+   "kind": "issue",
+   "position": 24,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "api/services/pipecat/service_factory.py",
+     "pattern": "GoogleVertexLLMService",
+     "lines": "94; 348-375; 428",
+     "reason": "builds the Vertex LLM service (and its location and credentials) from the user's configuration",
+     "basis": "judgement"
+    },
+    {
+     "path": "api/services/pipecat/google_credentials.py",
+     "pattern": "from_service_account_info",
+     "lines": "36-40",
+     "reason": "loads service account credentials from JSON or from a file",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "phodal/routa#406",
+   "kind": "issue",
+   "position": 25,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "src/app/api/tasks/[taskId]/changes/route.ts",
+     "pattern": "export async function GET",
+     "lines": "24-31",
+     "reason": "the task changes route the query names; its header says it batches the git diff and limits the response to 500 files",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "tauricresearch/tradingagents#1282",
+   "kind": "issue",
+   "position": 26,
+   "spare": false,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "tradingagents/llm_clients/factory.py",
+     "pattern": "def create_llm_client",
+     "lines": "7; 31-36",
+     "reason": "create_llm_client picks the client class from the provider name, so adding a provider starts here",
+     "basis": "judgement"
+    },
+    {
+     "path": "tradingagents/default_config.py",
+     "pattern": "\"llm_provider\"",
+     "lines": "11; 92",
+     "reason": "the llm_provider setting, its environment variable and its default (openai)",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "bytedance/deer-flow#7359",
+   "kind": "issue",
+   "position": 27,
+   "spare": true,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "backend/packages/harness/deerflow/projects/documents.py",
+     "pattern": "async def stage_document_bytes(paths: Paths, *, user_id: str, project_id: str, c",
+     "basis": "rule"
+    },
+    {
+     "path": "backend/packages/harness/deerflow/utils/AGENTS.md",
+     "pattern": "temporary; pass a raw descriptor only until `fdopen` succeeds, or an explicitly",
+     "basis": "rule"
+    },
+    {
+     "path": "backend/tests/test_project_document_staging_cancellation.py",
+     "pattern": null,
+     "basis": "rule"
+    },
+    {
+     "path": "backend/tests/test_project_documents_promotion.py",
+     "pattern": "def test_attach_keeps_os_error_text_out_of_500(self, tmp_path, caplog):",
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "bba880b6763bab774675bb027b6fc1f185633162",
+    "via": "pull request #7360",
+    "files_changed": 5
+   }
+  },
+  {
+   "item": "harry0703/moneyprinterturbo#1128",
+   "kind": "issue",
+   "position": 28,
+   "spare": true,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": []
+  },
+  {
+   "item": "earendil-works/pi#11510",
+   "kind": "issue",
+   "position": 29,
+   "spare": true,
+   "gives": false,
+   "reason": "no fix is linked to the issue",
+   "fix": null,
+   "files": [
+    {
+     "path": "packages/ai/src/utils/retry.ts",
+     "pattern": "export function isRetryableAssistantError",
+     "lines": "270",
+     "reason": "isRetryableAssistantError decides which assistant errors are retried",
+     "basis": "judgement"
+    },
+    {
+     "path": "packages/ai/src/utils/provider-retry.ts",
+     "pattern": "429",
+     "lines": "30-35",
+     "reason": "the HTTP statuses retried for a provider request: 408, 409, 429 and 5xx",
+     "basis": "judgement"
+    }
+   ]
+  },
+  {
+   "item": "github/spec-kit#4890",
+   "kind": "issue",
+   "position": 30,
+   "spare": true,
+   "gives": true,
+   "reason": "",
+   "files": [
+    {
+     "path": "extensions/catalog.community.json",
+     "pattern": null,
+     "basis": "rule"
+    }
+   ],
+   "fix": {
+    "commit": "1a25202243e532af215e4adf9dca1b8f3aa1d71f",
+    "via": "pull request #4895",
+    "files_changed": 1
+   }
+  },
+  {
+   "item": "dograh-hq/dograh:docs/deployment/authentication.mdx",
+   "kind": "docs-page",
+   "position": 1,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/deployment/authentication.mdx",
+     "pattern": "How it works",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "panniantong/agent-reach:README.md",
+   "kind": "docs-page",
+   "position": 2,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "README.md",
+     "pattern": "❤️赞助商",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "shubhamsaboo/awesome-llm-apps:README.md",
+   "kind": "docs-page",
+   "position": 3,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "README.md",
+     "pattern": "Awesome LLM Apps",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "juliusbrussee/caveman:docs/technical/stats-accounting.md",
+   "kind": "docs-page",
+   "position": 4,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/technical/stats-accounting.md",
+     "pattern": "Local stats and savings accounting",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "coleam00/archon:packages/docs-web/src/content/docs/guides/remotion-workflow.md",
+   "kind": "docs-page",
+   "position": 5,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "packages/docs-web/src/content/docs/guides/remotion-workflow.md",
+     "pattern": "Quick Start",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "bytedance/deer-flow:backend/docs/extension-agent-runs.md",
+   "kind": "docs-page",
+   "position": 6,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "backend/docs/extension-agent-runs.md",
+     "pattern": "Agent run control for extensions",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "earendil-works/pi:packages/coding-agent/docs/usage.md",
+   "kind": "docs-page",
+   "position": 7,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "packages/coding-agent/docs/usage.md",
+     "pattern": "Use Pi in the terminal",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "tauricresearch/tradingagents:README.md",
+   "kind": "docs-page",
+   "position": 8,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "README.md",
+     "pattern": "TradingAgents: Multi-Agents LLM Financial Trading Framework",
+     "basis": "rule"
+    }
+   ],
+   "dropped_proofs": [
+    {
+     "path": "tradingagents/default_config.py",
+     "pattern": "default_config.py",
+     "basis": "rule",
+     "why": "its pattern is not in its text"
+    }
+   ]
+  },
+  {
+   "item": "github/spec-kit:docs/integrations/docker-agent.md",
+   "kind": "docs-page",
+   "position": 9,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/integrations/docker-agent.md",
+     "pattern": "Docker Agent",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "d4vinci/scrapling:docs/spiders/getting-started.md",
+   "kind": "docs-page",
+   "position": 10,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/spiders/getting-started.md",
+     "pattern": "Getting started",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "harry0703/moneyprinterturbo:docs/release-notes-v1.3.9.md",
+   "kind": "docs-page",
+   "position": 11,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/release-notes-v1.3.9.md",
+     "pattern": "Fixes and Improvements",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "egonex-ai/understand-anything:docs/superpowers/specs/2026-03-18-multi-platform-simple-design.md",
+   "kind": "docs-page",
+   "position": 12,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/superpowers/specs/2026-03-18-multi-platform-simple-design.md",
+     "pattern": "Multi-Platform Skill Support — Simplified Design",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "phodal/routa:docs/issues/2026-04-08-acp-deserialize-error-debugging-trace.md",
+   "kind": "docs-page",
+   "position": 13,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/issues/2026-04-08-acp-deserialize-error-debugging-trace.md",
+     "pattern": "ACP failed to deserialize response during Codex permission flow was caused by terminal response schema drift",
+     "basis": "rule"
+    }
+   ],
+   "dropped_proofs": [
+    {
+     "path": "src/core/acp/terminal-manager.ts",
+     "pattern": "terminal-manager.ts",
+     "basis": "rule",
+     "why": "its pattern is not in its text"
+    },
+    {
+     "path": "src/core/acp/__tests__/terminal-manager.test.ts",
+     "pattern": "terminal-manager.test.ts",
+     "basis": "rule",
+     "why": "its pattern is not in its text"
+    },
+    {
+     "path": "src/core/acp/acp-process.ts",
+     "pattern": "acp-process.ts",
+     "basis": "rule",
+     "why": "its pattern is not in its text"
+    }
+   ]
+  },
+  {
+   "item": "dograh-hq/dograh:docs/voice-agent/tools/mcp-tool.mdx",
+   "kind": "docs-page",
+   "position": 14,
+   "spare": false,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/voice-agent/tools/mcp-tool.mdx",
+     "pattern": "What to configure",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "panniantong/agent-reach:docs/plans/2026-10-20-shared-cloak-browser.md",
+   "kind": "docs-page",
+   "position": 15,
+   "spare": true,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/plans/2026-10-20-shared-cloak-browser.md",
+     "pattern": "Shared dedicated browser implementation and acceptance",
+     "basis": "rule"
+    }
+   ]
+  },
+  {
+   "item": "juliusbrussee/caveman:docs/PACKAGE_RELEASES.md",
+   "kind": "docs-page",
+   "position": 16,
+   "spare": true,
+   "gives": true,
+   "reason": "",
+   "fix": null,
+   "files": [
+    {
+     "path": "docs/PACKAGE_RELEASES.md",
+     "pattern": "Public package releases",
+     "basis": "rule"
+    },
+    {
+     "path": "tests/verify_repo.py",
+     "pattern": "verify_repo.py",
+     "basis": "rule"
+    },
+    {
+     "path": "agents/compile.mjs",
+     "pattern": "compile.mjs",
+     "basis": "rule"
+    },
+    {
+     "path": "agents/probe-installed.mjs",
+     "pattern": "probe-installed.mjs",
+     "basis": "rule"
+    }
+   ]
+  }
+ ]
+}

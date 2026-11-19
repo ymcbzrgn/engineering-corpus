@@ -1,0 +1,34 @@
+{
+ "data": "data/compare",
+ "set": "compare",
+ "engine_line": 0.8527823090553284,
+ "shipped_line": 0.8298,
+ "answerable_flagged": 2,
+ "answerable_total": 19,
+ "controls_flagged": 7,
+ "controls_total": 7,
+ "flagged": {
+  "answerable": [
+   "cmp-caching",
+   "cmp-rate-limit"
+  ],
+  "controls": [
+   "none-apns",
+   "none-cnn",
+   "none-gc",
+   "none-quaternion",
+   "none-query-planner",
+   "none-raytrace",
+   "none-solidity"
+  ]
+ },
+ "status_counts": {
+  "answerable": {
+   "ok": 17,
+   "no_strong_match": 2
+  },
+  "controls": {
+   "no_strong_match": 7
+  }
+ }
+}

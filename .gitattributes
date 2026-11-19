@@ -1,0 +1,3 @@
+# The generated third-party notices must reach every checkout as the generator wrote them: some license texts use CRLF,
+# and CI compares the file byte for byte (packaging/notices/).
+THIRD_PARTY_NOTICES.md -text
