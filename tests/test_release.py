@@ -827,10 +827,12 @@ def test_no_workflow_runs_on_a_latest_label_because_the_image_behind_it_changes_
         assert latest == [], f"{workflow.name} runs on {latest}"
 
 
-# The install a user would type, run against what this very run published to TestPyPI. `skip-existing` keeps an older
-# file of the same name and stays green, an unpinned command resolves the PyPI placeholder whenever the version is a
-# pre-release or has no wheel for the platform, and a dependency could come from TestPyPI: the job fails the run for
-# each. Its steps are run here with stand-ins for `curl`, `uvx` and `uv`, as the registry job's wait is.
+# The install a user would type, run against what TestPyPI serves for the file this run published. `skip-existing` keeps
+# an older file of the same name and stays green: the job then installs that file and says so (a warning and the
+# `T3-RECORD` line), because a file name is never taken twice and waiting will not change it. An unpinned command
+# resolves the PyPI placeholder whenever the version is a pre-release or has no wheel for the platform, and a dependency
+# could come from TestPyPI: the job fails the run for each. Its steps are run here with stand-ins for `curl`, `uvx` and
+# `uv`, as the registry job's wait is.
 T3_WAIT = "Wait until TestPyPI serves the wheel this run built"
 T3_RUN = "Run the command a user types, pinned to this version"
 T3_CLOSURE = "No dependency came from TestPyPI"
@@ -879,9 +881,14 @@ def test_the_testpypi_install_runs_the_literal_command_pinned_to_the_version_tha
 def _t3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, version: str = "0.1.0") -> None:
     monkeypatch.setenv("GITHUB_ENV", str(tmp_path / "github.env"))
     monkeypatch.setenv("VERSION", version)
-    cache = tmp_path / "uv-cache"
-    cache.mkdir(exist_ok=True)
-    monkeypatch.setenv("UV_CACHE_DIR", str(cache))
+    # What setup-uv leaves on the runner: no UV_CACHE_DIR (it exports one only when its cache is on or a cache
+    # directory is configured), and a default cache that its own `uv python find` has already filled
+    # (src/setup-uv.ts:61 and :109 of v10.3.3, which runs whatever `enable-cache` says). The first run of this job
+    # failed on that (run 44502032224).
+    monkeypatch.delenv("UV_CACHE_DIR", raising=False)
+    home = tmp_path / "home"
+    (home / ".cache" / "uv" / "interpreter-v4").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("HOME", str(home))
 
 
 # Stand-ins. `sha256sum` prints GNU's `<hash>  <file>` whatever the machine has (macOS ships a BSD one that does not).
@@ -913,6 +920,19 @@ def _t3_wait(
     return _step(tmp_path, _run_block(_jobs()["t3"], T3_WAIT), "", stubs, cwd=tmp_path)[0]
 
 
+# The one line the wait prints in every outcome, for whoever reads the log (o45 reads it): the file's name, the digest
+# of the wheel this run built, and the digest of what the simple index serves under that name, or `none`.
+T3_RECORD = re.compile(
+    r"^T3-RECORD file=(\S+) built_sha256=([0-9a-f]{64}) served_sha256=([0-9a-f]{64}|none)$", re.MULTILINE
+)
+
+
+def _t3_record(ran: subprocess.CompletedProcess[str]) -> tuple[str, str, str]:
+    found = T3_RECORD.findall(ran.stdout)
+    assert len(found) == 1, ran.stdout
+    return found[0]
+
+
 def _built_digest() -> str:
     return hashlib.sha256(b"PK the wheel this run built").hexdigest()
 
@@ -923,28 +943,48 @@ def test_the_wait_passes_when_testpypi_serves_the_file_this_run_built_and_hands_
     ran = _t3_wait(tmp_path, monkeypatch, _built_digest())
     assert ran.returncode == 0, ran.stderr
     assert f"TestPyPI serves {T3_WHEEL}, sha256 {_built_digest()}" in ran.stdout
+    assert _t3_record(ran) == (T3_WHEEL, _built_digest(), _built_digest())
     assert (tmp_path / "github.env").read_text(encoding="utf-8") == "VERSION=0.1.0\n"  # read from the file name
     # The simple index is what `uvx --default-index .../simple/` resolves through, and it can lag the project's JSON.
     asked = (tmp_path / "curl-calls").read_text(encoding="utf-8")
     assert "-H Accept: application/vnd.pypi.simple.v1+json https://test.pypi.org/simple/engineering-corpus/" in asked
 
 
-def test_the_wait_rides_out_the_index_lag_and_fails_for_a_file_of_the_same_name_that_is_not_this_one(
+def test_the_wait_rides_out_the_index_lag_and_fails_only_for_a_name_that_is_not_on_the_index_at_all(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ran = _t3_wait(tmp_path, monkeypatch, _built_digest(), lag=3)
     assert ran.returncode == 0, ran.stderr
     assert (tmp_path / "sleeps").read_text(encoding="utf-8").split() == ["30"] * 3
-    # An earlier run published a file of this name and `skip-existing` kept it: the run is green, the file is not ours.
-    other = tmp_path / "other"
-    other.mkdir()
-    refused = _t3_wait(other, monkeypatch, "0" * 64)
-    assert refused.returncode == 1
-    assert "::error::TestPyPI does not serve the wheel this run built" in refused.stdout
-    assert len((other / "sleeps").read_text(encoding="utf-8").split()) == 10  # ten tries, thirty seconds apart
     gone = tmp_path / "gone"
     gone.mkdir()
-    assert _t3_wait(gone, monkeypatch, None).returncode == 1  # a version that is not on the index at all
+    refused = _t3_wait(gone, monkeypatch, None)  # the upload failed, or the index is more than five minutes behind
+    assert refused.returncode == 1
+    assert "::error::TestPyPI does not serve the wheel this run built" in refused.stdout
+    assert len((gone / "sleeps").read_text(encoding="utf-8").split()) == 10  # ten tries, thirty seconds apart
+    assert _t3_record(refused) == (T3_WHEEL, _built_digest(), "none")
+
+
+def test_the_wait_goes_on_with_a_file_of_the_same_name_from_an_earlier_run_and_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `skip-existing` kept an earlier run's file of this name. A file name is never taken twice, so waiting changes
+    # nothing: the next step installs what the index serves, and the log says which file that is.
+    earlier = "0" * 64
+    ran = _t3_wait(tmp_path, monkeypatch, earlier)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert not (tmp_path / "sleeps").exists()
+    assert _t3_record(ran) == (T3_WHEEL, _built_digest(), earlier)
+    warning = next(line for line in ran.stdout.splitlines() if line.startswith("::warning::"))
+    assert "served file is from an earlier run" in warning and earlier in warning and _built_digest() in warning
+    assert ran.stdout.index("T3-RECORD") < ran.stdout.index("::warning::")  # the record comes first
+    # the next steps still get the version
+    assert (tmp_path / "github.env").read_text(encoding="utf-8") == "VERSION=0.1.0\n"
+
+
+def _t3_cache(tmp_path: Path) -> Path:
+    """The cache directory the literal-command step makes its own (RUNNER_TEMP is `tmp_path` in these runs)."""
+    return tmp_path / "t3-uv-cache"
 
 
 def _t3_run(
@@ -954,16 +994,21 @@ def _t3_run(
     shown: str | None = None,
     demo: str = T3_DEMO_OK,
     cache_file: bool = False,
+    inherited_cache: bool = False,
 ) -> tuple[subprocess.CompletedProcess[str], Path]:
-    """The literal-command step with a `uvx` that records its arguments, prints `shown` for `--version` and `demo`
-    for the demo."""
+    """The literal-command step with a `uvx` that records its arguments and the cache it was given (and whether that
+    cache was empty), prints `shown` for `--version` and `demo` for the demo."""
     _t3_env(monkeypatch, tmp_path, version)
-    if cache_file:
-        (tmp_path / "uv-cache" / "wheels-v5").mkdir()
+    if cache_file:  # a warm cache in the directory the step makes its own
+        (_t3_cache(tmp_path) / "wheels-v5").mkdir(parents=True)
+    if inherited_cache:  # a UV_CACHE_DIR from the runner's environment that the step must not trust
+        (tmp_path / "inherited" / "wheels-v5").mkdir(parents=True)
+        monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "inherited"))
     expected = version.replace(".dev", "-dev.")
     (tmp_path / "demo.txt").write_text(demo, encoding="utf-8")
     uvx = (
         'echo "$*" >> "$RUNNER_TEMP/uvx-calls"; '
+        'echo "$UV_CACHE_DIR $(ls -A "$UV_CACHE_DIR" 2>/dev/null | wc -l | tr -d " ")" >> "$RUNNER_TEMP/uvx-cache"; '
         f'case "$*" in *--version) echo "{shown or f"engineering-corpus {expected}"}" ;; '
         '*demo) cat "$RUNNER_TEMP/demo.txt" ;; esac'
     )
@@ -998,6 +1043,38 @@ def test_the_literal_command_fails_when_the_cache_was_not_empty(
     ran, calls = _t3_run(tmp_path, monkeypatch, cache_file=True)
     assert ran.returncode == 1
     assert "is not empty" in ran.stdout and not calls.exists()  # nothing ran on a warm cache
+
+
+def test_the_literal_command_gets_a_cache_of_its_own_because_setup_uv_has_filled_the_default_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The first run of this job failed on its own guard before uvx ran: the default cache was not empty (44502032224).
+    ran, calls = _t3_run(tmp_path, monkeypatch)  # `_t3_env` leaves ~/.cache/uv as setup-uv does, and no UV_CACHE_DIR
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert len(calls.read_text(encoding="utf-8").splitlines()) == 2
+    own = _t3_cache(tmp_path)
+    assert (tmp_path / "uvx-cache").read_text(encoding="utf-8").splitlines() == [f"{own} 0"] * 2  # empty, both times
+
+
+def test_the_literal_command_does_not_trust_a_cache_directory_it_inherited(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran, _ = _t3_run(tmp_path, monkeypatch, inherited_cache=True)  # a UV_CACHE_DIR that already holds a wheel
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert (tmp_path / "uvx-cache").read_text(encoding="utf-8").splitlines() == [f"{_t3_cache(tmp_path)} 0"] * 2
+
+
+def test_the_testpypi_install_pins_uv_and_sets_the_cache_directory_after_setup_uv_ran() -> None:
+    job = _jobs()["t3"]
+    # The job has no checkout for setup-uv to read a version from, so without a pin it takes the latest uv: an unpinned
+    # tool makes the check a different test every day.
+    setup = re.search(r"- uses: astral-sh/setup-uv@\S+\n        with:\n((?:          [^\n]*\n)+)", job)
+    assert setup is not None
+    assert re.search(r'^          version: "\d+\.\d+\.\d+"$', setup.group(1), re.MULTILINE)
+    # A job-level `env:` would hand setup-uv's own `uv python find` the directory to fill: the variable belongs to the
+    # step that runs the command, after setup-uv.
+    assert not re.search(r"^    env:", job, re.MULTILINE) and "UV_CACHE_DIR" not in setup.group(0)
+    assert 'export UV_CACHE_DIR="$RUNNER_TEMP/t3-uv-cache"' in _run_block(job, T3_RUN)
 
 
 @pytest.mark.parametrize(

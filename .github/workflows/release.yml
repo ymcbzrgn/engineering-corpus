@@ -262,14 +262,17 @@ jobs:
           # A second manual run builds the same version, and an index never takes a file name twice.
           skip-existing: true
 
-  # The install a user would type, run against what this very run just published to TestPyPI, on a fresh runner with an
-  # empty uv cache, pinned to that exact version: an unpinned command resolves the PyPI placeholder whenever the version is
-  # a pre-release or has no wheel for the platform. It fails the run when TestPyPI's simple index (the one uvx resolves
-  # through, which can lag the upload) does not serve the file this run built (`skip-existing` above keeps an older file
-  # of the same name and stays green), when the program uvx ran is not that version, when the demo is the placeholder's or
-  # misses a sample file, or when any dependency came from TestPyPI.
-  # Manual runs only (a tag run has no `publish-testpypi`), and no publish job waits for it. The demo downloads the model,
-  # so it takes about six to ten minutes of Linux.
+  # The install a user would type, run against what TestPyPI serves for the file this run just published, on a fresh
+  # runner with an empty uv cache, pinned to that exact version: an unpinned command resolves the PyPI placeholder
+  # whenever the version is a pre-release or has no wheel for the platform. It fails the run when TestPyPI's simple
+  # index (the one uvx resolves through, which can lag the upload) has no file of the wheel's name, when the program
+  # uvx ran is not that version, when the demo is the placeholder's or misses a sample file, or when any dependency
+  # came from TestPyPI. `skip-existing` above keeps an earlier run's file of the same name, and an index never takes a
+  # file name twice: the job then installs the file the index serves and says so (a warning), and the wait step prints
+  # one `T3-RECORD` line in every outcome with the digest of the wheel this run built and the digest of the one
+  # served.
+  # Manual runs only (a tag run has no `publish-testpypi`), and no publish job waits for it. The demo downloads the
+  # model, so it takes about six to ten minutes of Linux.
   t3:
     needs: [wheel, publish-testpypi]
     if: ${{ github.event_name == 'workflow_dispatch' && needs.publish-testpypi.result == 'success' }}
@@ -284,6 +287,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           enable-cache: false
+          # This job has no checkout to read a version from, so without a pin the action takes the latest uv.
+          version: "0.13.9"
       - name: Wait until TestPyPI serves the wheel this run built
         shell: bash
         run: |
@@ -296,21 +301,33 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             got=$(curl -fsS -H 'Accept: application/vnd.pypi.simple.v1+json' "https://test.pypi.org/simple/engineering-corpus/" | python3 -c 'import json, sys; d = json.load(sys.stdin); print(next((f["hashes"]["sha256"] for f in d["files"] if f["filename"] == sys.argv[1]), ""))' "$name" || true)
             if [ "$got" = "$want" ]; then
+              echo "T3-RECORD file=$name built_sha256=$want served_sha256=$got"
               echo "TestPyPI serves $name, sha256 $want"
+              exit 0
+            fi
+            if [ -n "$got" ]; then
+              # A file name is taken once, so this is an earlier run's file, kept by `skip-existing`: waiting
+              # changes nothing.
+              echo "T3-RECORD file=$name built_sha256=$want served_sha256=$got"
+              echo "::warning::served file is from an earlier run: TestPyPI serves $name with sha256 $got, this run built $want; the next step installs the served file"
               exit 0
             fi
             echo "attempt $attempt of 10: TestPyPI has '${got:-nothing}' for $name; this run built $want"
             sleep 30
           done
-          echo "::error::TestPyPI does not serve the wheel this run built ($name); an earlier file of the same name may be kept by skip-existing"
+          echo "T3-RECORD file=$name built_sha256=$want served_sha256=none"
+          echo "::error::TestPyPI does not serve the wheel this run built ($name); the upload failed or the index is more than five minutes behind"
           exit 1
       - name: Run the command a user types, pinned to this version
         shell: bash
         run: |
           set -euo pipefail
-          # An empty cache is part of the check: the runner is fresh and setup-uv's cache is off.
-          cache=${UV_CACHE_DIR:-$HOME/.cache/uv}
-          [ -z "$(ls -A "$cache" 2>/dev/null || true)" ] || { echo "::error::the uv cache at $cache is not empty"; exit 1; }
+          # An empty cache is part of the check, so the command gets a directory of its own that does not exist yet.
+          # The default cache cannot be that: setup-uv runs `uv python find` whatever `enable-cache` says
+          # (src/setup-uv.ts:61 and :109 at v10.3.3), and it fills ~/.cache/uv. The variable is set here and not for
+          # the job, or that call would fill this directory too.
+          export UV_CACHE_DIR="$RUNNER_TEMP/t3-uv-cache"
+          [ -z "$(ls -A "$UV_CACHE_DIR" 2>/dev/null || true)" ] || { echo "::error::the uv cache at $UV_CACHE_DIR is not empty"; exit 1; }
           mkdir "$RUNNER_TEMP/t3" && cd "$RUNNER_TEMP/t3"
           flags=(--default-index https://test.pypi.org/simple/ --index https://pypi.org/simple/ --index-strategy unsafe-best-match)
           expected=$(sed -E 's/\.dev([0-9]+)$/-dev.\1/' <<<"$VERSION")
