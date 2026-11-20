@@ -44,11 +44,11 @@ Indexing
   any other value is reported once on stderr and ignored. The reranker keeps the runtime's choice.
 - Documentation in another language is skipped, as `translated_doc` in `--list-skipped`: a `docs/ko/` folder, a
   `README_pt.md` or a `guide.ja.md`. The engine is English only, and such files cost the most embedding time for the
-  fewest useful hits. A folder named `locale`, `i18n` or `translations` still has its data files skipped as before, and
+  fewest useful hits. A folder named `locale`, `i18n` or `translations` has its data files skipped, and
   a language folder inside one, such as `docs/locales/ko/`, loses its documentation files too. English (`en`, `en-US`)
   is never taken for a translation.
 - A source file, a Markdown file or a reStructuredText file may be up to 2,000,000 bytes. Every other file keeps
-  300,000, and a minified or generated file is still left out whatever its size. A file in a folder named `test`,
+  300,000, and a minified or generated file is left out whatever its size. A file in a folder named `test`,
   `tests`, `__tests__`, `testdata`, `spec` or `fixtures` keeps 300,000 whatever its type: the files that long there
   include vendored test frameworks such as googletest. A Markdown or reStructuredText file over 300,000 bytes with
   more than 40,000 lines is left out as `too_large`. `corpus_read` and `corpus_grep` serve files up to 2,000,000
@@ -61,7 +61,7 @@ Indexing
 - Each data folder records its index format and embedding model in `format.json`, written after the first successful
   index. `corpus index`, `corpus serve` and the other commands compare it with the running engine and refuse a mismatch
   and name the command to run, `corpus index CONFIG --rebuild`, which drops the index and embeds again only the repos in
-  that config. A folder made before the stamp is adopted only when its stored vectors prove to match. `corpus demo`
+  that config. A folder without the stamp is adopted only when its stored vectors prove to match. `corpus demo`
   rebuilds its own folder without asking and downloads the model into the default data folder's `models/`, so the demo
   and `corpus index` share one copy instead of fetching about 600 MB each. `corpus search`, `corpus eval` and `corpus
   serve` look for the model in the data folder's own `models/` and then in the default data folder's, and download it
@@ -76,9 +76,10 @@ Search
   which is opt-in, reranks the top candidates with a cross-encoder.
 - A result whose best match is weak comes back with status `no_strong_match`. The line below which it does follows the
   index: the engine moves it by how far the index raises the best match of ten fixed off-topic questions (the median,
-  within `-0.05..+0.08`). It is 0.8298 on the 12-repo bake-off index and 0.8528 on the 14-repo one, where it flags 7 of
-  7 of those questions and 2 of 19 real design problems. The first search after the index changes pays about a second
-  for it; no index format changes, and `corpus add` and `corpus remove` are followed by a running server.
+  within `-0.05..+0.08`). It was 0.8298 on the 12-repo benchmark index and 0.8528 on the project's 14-repo index, both
+  measured on 2026-11-12; on the 14-repo index it flags 7 of 7 of those questions and 2 of 19 real design problems. The
+  first search after the index changes pays about a second for it; no index format changes, and `corpus add` and
+  `corpus remove` are followed by a running server.
   `corpus_compare` and `corpus_explore` answer `no_strong_match` on that line, but a repo joins a comparison from the
   fixed 0.8298 (never above the line), since a raised line would also thin out comparisons that were well founded.
 - The indexer tags every chunk with what its file is: `decision` for ADRs, RFCs, KEPs and design notes (a decision
@@ -91,14 +92,13 @@ Search
   only those chunks before the lists are cut, so a record that holds 1.6% of the docs files (410 of 25,250 over 48
   repos) is not buried; every hit then says that kind. `deep` takes it too. Without `kind` the call, the ranking and the
   text are the same as without the tags. The tag column is added when a repo is next indexed, and until then a search
-  for a kind judges that repo's files by path alone, so it may show fewer. An index written before `agent-instructions`
-  existed holds none of them as such: one `corpus index`, without `--rebuild`, tags them and reuses the vectors.
-  `--agent-files` covers the same files, so it now also covers the suffixes `.agent.md` and `.prompty`, the folder
+  for a kind judges that repo's files by path alone, so it may show fewer.
+  `--agent-files` covers the same files, so it also covers the suffixes `.agent.md` and `.prompty`, the folder
   `.gemini/` and the text files in folders named `agents`, `subagents`, `commands` and `prompts`. On a server run with
   `--agent-files exclude`, a search for `agent-instructions` finds nothing by design: it answers `no_hits` without
   searching, and says why in `notice`.
 - A hit costs few tokens. Tool results are compact JSON: the SDK's two-space indentation added 11% to an answer. A hit
-  carries no `commit` or `raw_url`, since both are in its pinned `permalink` (`corpus_read` still gives the raw URL).
+  carries no `commit` or `raw_url`, since both are in its pinned `permalink` (`corpus_read` gives the raw URL).
   It keeps its license `class`, `spdx` and `source`; the sentence on what the class allows, marked as an automated
   verdict and not legal advice, is said once per class in the result's `licence_verdicts` (`corpus_search`,
   `corpus_compare`, `corpus_explore`). `corpus_search` shows the lines of a matching chunk that hold the most of the

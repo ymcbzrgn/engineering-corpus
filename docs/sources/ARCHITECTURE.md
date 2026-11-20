@@ -14,7 +14,7 @@ Cites read 2026-11-13. Each is a path and the line of the code it describes, fou
 - the Rust integration tests: `crates/corpus-core/tests/index.rs:7`, `crates/corpus-core/tests/format.rs:3`
 
 ## Indexing, step by step
-- 1 intake: parse, validate, drop private and excluded owners, class the declared license with the core's function: `python/engineering_corpus/intake.py:279`, `python/engineering_corpus/intake.py:192`, `python/engineering_corpus/intake.py:307`, `python/engineering_corpus/intake.py:312`, `python/engineering_corpus/intake.py:41`
+- 1 intake: parse, validate, drop repos the slice file marks private and excluded owners, class the declared license with the core's function: `python/engineering_corpus/intake.py:279`, `python/engineering_corpus/intake.py:192`, `python/engineering_corpus/intake.py:307`, `python/engineering_corpus/intake.py:312`, `python/engineering_corpus/intake.py:41`
 - 2 clone: no shell, prompts off, shallow bare clone under .partial, update, pin, validators, URL after --: `crates/corpus-core/src/git.rs:1-4`, `crates/corpus-core/src/git.rs:61`, `crates/corpus-core/src/git.rs:79`, `crates/corpus-core/src/git.rs:101`, `crates/corpus-core/src/git.rs:116`, `crates/corpus-core/src/git.rs:185`, `crates/corpus-core/src/git.rs:195`
 - 3 walk: gitoxide over the commit's tree, skip reasons, the two size caps and the test-folder rule, excluded directories and suffixes: `crates/corpus-core/src/walk.rs:14`, `crates/corpus-core/src/walk.rs:20`, `crates/corpus-core/src/walk.rs:353`, `crates/corpus-core/src/walk.rs:371`, `crates/corpus-core/src/walk.rs:25`, `crates/corpus-core/src/walk.rs:30`, `crates/corpus-core/src/walk.rs:387`, `crates/corpus-core/src/walk.rs:440`, `crates/corpus-core/src/walk.rs:478`, `crates/corpus-core/src/walk.rs:41`, `crates/corpus-core/src/walk.rs:79`, `crates/corpus-core/src/walk.rs:189-211`, `crates/corpus-core/src/walk.rs:278`
 - 4 licenses: the tree's license files are read once by blob id, including skipped folders, before each file's verdict: `crates/corpus-core/src/index.rs:232`, `crates/corpus-core/src/index.rs:248`, `crates/corpus-core/src/index.rs:303`
@@ -49,7 +49,7 @@ Cites read 2026-11-13. Each is a path and the line of the code it describes, fou
 
 ## The Python layer
 - the ten commands: `python/engineering_corpus/cli.py:147`, `python/engineering_corpus/cli.py:253`
-- private repos cannot enter the registry: `python/engineering_corpus/registry.py:39`
+- a repo marked private cannot enter the registry (a column check on the registry's own `private` flag): `python/engineering_corpus/registry.py:39`
 - redirects only inside api.github.com: `python/engineering_corpus/github.py:9`, `python/engineering_corpus/github.py:81`
 - licence.py: the six classes and the allowlist: `python/engineering_corpus/licence.py:9`, `python/engineering_corpus/licence.py:18`
 - roles.py: file kinds and agent-instruction files: `python/engineering_corpus/roles.py:22`, `python/engineering_corpus/roles.py:73`

@@ -3,18 +3,18 @@
   "sources": {
     "track-a.json": {
       "origin": "data/bench/report/benchmark-track-a.json",
-      "date": "2026-11-12",
-      "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8"
+      "date": "2026-11-19",
+      "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a"
     },
     "track-a-bound.json": {
       "origin": "data/bench/final/validity-pool.json",
-      "date": "2026-11-13",
+      "date": "2026-11-19",
       "sha256": "ee4eed8ad8036fb10fb671b26253c01882c8a75a97f655adb29fc31a91495704"
     },
     "track-a-threats.json": {
       "origin": "data/bench/final/threats-figures.json",
-      "date": "2026-11-13",
-      "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420"
+      "date": "2026-11-19",
+      "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559"
     },
     "first-run.json": {
       "origin": "data/h35-logs/h35.progress",
@@ -38,7 +38,7 @@
     },
     "track-a-worlds.json": {
       "origin": "data/bench/final/worlds-a.json",
-      "date": "2026-11-13",
+      "date": "2026-11-19",
       "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69"
     },
     "ours-h28.json": {
@@ -85,6 +85,11 @@
       "origin": "data/bench/agent-level/agent-level.json",
       "date": "2026-11-13",
       "sha256": "a660e00a6087eab8f36145da323c369ef26e43b3c3f14cd5b7e8ab181641cfca"
+    },
+    "held-out2-score.json": {
+      "origin": "eval/benchmark/held-out2",
+      "date": "2026-11-19",
+      "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23"
     }
   }
 }

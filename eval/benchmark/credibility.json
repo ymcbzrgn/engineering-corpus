@@ -13,7 +13,7 @@
       "status": "final",
       "caveat": "Some ranking settings were chosen on the 124 queries over 12 repositories, so part of our score comes from the data that chose those settings. The held-out set was the check, and it is now spent for tuning. Judges graded only the first ten files of each answer, so files in ranks 11 to 20 are ungraded for every tool, and a file no judge has graded counts as not relevant. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. unjudged@10 gives the share of a tool's top ten that is ungraded.",
       "model": null,
-      "date": "2026-11-12",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "ours: recall@20",
@@ -23,8 +23,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-recall-20"
         },
@@ -36,8 +36,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-ndcg-10"
         },
@@ -49,8 +49,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-mrr"
         },
@@ -62,8 +62,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/unjudged_at_10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-unjudged-10"
         },
@@ -75,8 +75,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/metrics/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-recall-20"
         },
@@ -88,8 +88,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/metrics/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-ndcg-10"
         },
@@ -101,8 +101,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/metrics/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-mrr"
         },
@@ -114,8 +114,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/unjudged_at_10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-unjudged-10"
         },
@@ -127,8 +127,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-recall-20"
         },
@@ -140,8 +140,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-ndcg-10"
         },
@@ -153,8 +153,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-mrr"
         },
@@ -166,8 +166,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/unjudged_at_10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-unjudged-10"
         },
@@ -179,8 +179,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-recall-20"
         },
@@ -192,8 +192,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-ndcg-10"
         },
@@ -205,8 +205,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-mrr"
         },
@@ -218,8 +218,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/unjudged_at_10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-unjudged-10"
         }
@@ -232,7 +232,7 @@
       "status": "final",
       "caveat": "This is what the best other tool would score on the 124 queries if every file in its top 20 that no judge has graded were relevant. It is a what-if for that tool, not a measurement of it. For nDCG@10 it is also not the exact maximum, because making only some of its unjudged files relevant can give slightly more. The best other tool is searchcode's keyword form on Recall@20 and GitHub code search's keyword form on nDCG@10 and MRR. Our own scores count unjudged files as not relevant in the same way. The robustness figures score every tool in each of 128 combinations of the seven arms' unjudged top-20 files being relevant (in each combination, all of an arm's files or none of them). A relevant file only another tool returned lowers the tools that did not return it, so a score can fall as well as rise, and the figures say in how many combinations ours is first. The project chose the queries, and most relevant files come from the judges' grades, not from proofs.",
       "model": null,
-      "date": "2026-11-13",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "other tools' upper bound: recall@20",
@@ -243,7 +243,7 @@
             "path": "eval/benchmark/sources/track-a-bound.json",
             "pointer": "/pool/headline/recall@20/best_other_best_case",
             "sha256": "ee4eed8ad8036fb10fb671b26253c01882c8a75a97f655adb29fc31a91495704",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "other-tools-upper-bound-recall-20"
         },
@@ -256,7 +256,7 @@
             "path": "eval/benchmark/sources/track-a-bound.json",
             "pointer": "/pool/headline/ndcg@10/best_other_best_case",
             "sha256": "ee4eed8ad8036fb10fb671b26253c01882c8a75a97f655adb29fc31a91495704",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "other-tools-upper-bound-ndcg-10"
         },
@@ -269,7 +269,7 @@
             "path": "eval/benchmark/sources/track-a-bound.json",
             "pointer": "/pool/headline/mrr/best_other_best_case",
             "sha256": "ee4eed8ad8036fb10fb671b26253c01882c8a75a97f655adb29fc31a91495704",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "other-tools-upper-bound-mrr"
         },
@@ -283,7 +283,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "worlds"
         },
@@ -297,7 +297,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-leads-in-worlds-recall-20]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-leads-in-worlds-recall-20"
         },
@@ -311,7 +311,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-recall-20-lowest-of-the-worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-recall-20-lowest-of-the-worlds"
         },
@@ -325,7 +325,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-recall-20-smallest-margin-over-the-best-other-arm-in-the-worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-recall-20-smallest-margin-over-the-best-other-arm-in-the-worlds"
         },
@@ -339,7 +339,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-leads-in-worlds-ndcg-10]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-leads-in-worlds-ndcg-10"
         },
@@ -353,7 +353,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-ndcg-10-lowest-of-the-worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-ndcg-10-lowest-of-the-worlds"
         },
@@ -367,7 +367,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-ndcg-10-smallest-margin-over-the-best-other-arm-in-the-worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-ndcg-10-smallest-margin-over-the-best-other-arm-in-the-worlds"
         },
@@ -381,7 +381,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-leads-in-worlds-mrr]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-leads-in-worlds-mrr"
         },
@@ -395,7 +395,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-mrr-lowest-of-the-worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-mrr-lowest-of-the-worlds"
         },
@@ -409,7 +409,7 @@
             "path": "eval/benchmark/sources/track-a-worlds.json",
             "pointer": "/figures[key=ours-mrr-smallest-margin-over-the-best-other-arm-in-the-worlds]/value",
             "sha256": "b44e70d88502ab9fa9b8a0180d6a01c5faf4fb564efad633ea52ec8ef1e95c69",
-            "date": "2026-11-13"
+            "date": "2026-11-19"
           },
           "key": "ours-mrr-smallest-margin-over-the-best-other-arm-in-the-worlds"
         }
@@ -422,7 +422,7 @@
       "status": "final",
       "caveat": "Each tool is scored on the query form that answered the most queries: the keyword form for GitHub code search, searchcode and Sourcegraph, and the one form we have. Scores cover the queries a tool answered, and an error is never counted as zero, so a form that lost queries cannot be compared directly with one that did not. Sourcegraph's query form lost queries to a rate limit, and the ones it lost are the end of the list, not a random sample. GitHub code search's query form lost one. Files no judge has graded count as not relevant, and grading them could move a score either way.",
       "model": null,
-      "date": "2026-11-12",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "queries asked per tool",
@@ -432,8 +432,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/queries",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "queries-asked-per-tool"
         },
@@ -445,8 +445,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-queries-answered"
         },
@@ -458,8 +458,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-errors"
         },
@@ -471,8 +471,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-queries-answered"
         },
@@ -484,8 +484,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-errors"
         },
@@ -497,8 +497,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-queries-answered"
         },
@@ -510,8 +510,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-errors"
         },
@@ -523,8 +523,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-queries-answered"
         },
@@ -536,8 +536,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-errors"
         },
@@ -549,8 +549,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-query-recall-20"
         },
@@ -562,8 +562,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-query-ndcg-10"
         },
@@ -575,8 +575,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-query-mrr"
         },
@@ -588,8 +588,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-query-queries-answered"
         },
@@ -601,8 +601,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-query-errors"
         },
@@ -614,8 +614,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-query-recall-20"
         },
@@ -627,8 +627,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-query-ndcg-10"
         },
@@ -640,8 +640,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-query-mrr"
         },
@@ -653,8 +653,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-query-queries-answered"
         },
@@ -666,8 +666,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-query-errors"
         },
@@ -679,8 +679,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-query-recall-20"
         },
@@ -692,8 +692,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-query-ndcg-10"
         },
@@ -705,8 +705,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/mrr",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-query-mrr"
         },
@@ -718,8 +718,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/answered",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-query-queries-answered"
         },
@@ -731,8 +731,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/errors",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-query-errors"
         }
@@ -745,7 +745,7 @@
       "status": "final",
       "caveat": "The 124 queries fall into four kinds: how-to, config-docs, identifier and Turkish-translated (written in Turkish, asked in English). The size of each kind is a number here. The small kinds are samples, not rates, and no interval is shown for a single kind. The labels, the query forms and the rule for ungraded files are the same as for track A overall: files no judge has graded count as not relevant.",
       "model": null,
-      "date": "2026-11-12",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "queries of kind how-to",
@@ -755,8 +755,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/how-to",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "queries-of-kind-how-to"
         },
@@ -768,8 +768,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/config-docs",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "queries-of-kind-config-docs"
         },
@@ -781,8 +781,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/identifier",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "queries-of-kind-identifier"
         },
@@ -794,8 +794,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/turkish-translated",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "queries-of-kind-turkish-translated"
         },
@@ -807,8 +807,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/how-to/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-how-to-recall-20"
         },
@@ -820,8 +820,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/how-to/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-how-to-ndcg-10"
         },
@@ -833,8 +833,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/config-docs/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-config-docs-recall-20"
         },
@@ -846,8 +846,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/config-docs/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-config-docs-ndcg-10"
         },
@@ -859,8 +859,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/identifier/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-identifier-recall-20"
         },
@@ -872,8 +872,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/identifier/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-identifier-ndcg-10"
         },
@@ -885,8 +885,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/turkish-translated/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-turkish-translated-recall-20"
         },
@@ -898,8 +898,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/turkish-translated/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-turkish-translated-ndcg-10"
         },
@@ -911,8 +911,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/how-to/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-how-to-recall-20"
         },
@@ -924,8 +924,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/how-to/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-how-to-ndcg-10"
         },
@@ -937,8 +937,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/config-docs/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-config-docs-recall-20"
         },
@@ -950,8 +950,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/config-docs/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-config-docs-ndcg-10"
         },
@@ -963,8 +963,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/identifier/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-identifier-recall-20"
         },
@@ -976,8 +976,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/identifier/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-identifier-ndcg-10"
         },
@@ -989,8 +989,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/turkish-translated/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-turkish-translated-recall-20"
         },
@@ -1002,8 +1002,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/turkish-translated/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-turkish-translated-ndcg-10"
         },
@@ -1015,8 +1015,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/how-to/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-how-to-recall-20"
         },
@@ -1028,8 +1028,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/how-to/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-how-to-ndcg-10"
         },
@@ -1041,8 +1041,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/config-docs/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-config-docs-recall-20"
         },
@@ -1054,8 +1054,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/config-docs/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-config-docs-ndcg-10"
         },
@@ -1067,8 +1067,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/identifier/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-identifier-recall-20"
         },
@@ -1080,8 +1080,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/identifier/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-identifier-ndcg-10"
         },
@@ -1093,8 +1093,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/turkish-translated/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-turkish-translated-recall-20"
         },
@@ -1106,8 +1106,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/turkish-translated/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-turkish-translated-ndcg-10"
         },
@@ -1119,8 +1119,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/how-to/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-how-to-recall-20"
         },
@@ -1132,8 +1132,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/how-to/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-how-to-ndcg-10"
         },
@@ -1145,8 +1145,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/config-docs/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-config-docs-recall-20"
         },
@@ -1158,8 +1158,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/config-docs/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-config-docs-ndcg-10"
         },
@@ -1171,8 +1171,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/identifier/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-identifier-recall-20"
         },
@@ -1184,8 +1184,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/identifier/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-identifier-ndcg-10"
         },
@@ -1197,8 +1197,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/recall@20",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-turkish-translated-recall-20"
         },
@@ -1210,8 +1210,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/ndcg@10",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-turkish-translated-ndcg-10"
         }
@@ -1222,33 +1222,33 @@
       "id": "track-a-latency",
       "title": "Track A: how long a request takes",
       "status": "final",
-      "caveat": "Each request's round trip from the machine that ran the benchmark. Ours is a local stdio server and the others are reached over the network, so the times do not compare like for like. p50 is the median and p95 the 95th percentile of the requests made for the 124 queries. Measured once, on one machine.",
+      "caveat": "Each request's round trip from the machine that ran the benchmark. Ours is a local stdio server and the others are reached over the network, so the times do not compare like for like. p50 is the median and p95 the 95th percentile of the requests made for the 124 queries. Measured once, on one machine. Ours was measured on the release-build wheel 0.1.0.dev1 (macOS arm64), installed from TestPyPI into a fresh environment, on an Apple M2 laptop (8 cores, 16 GB), CPU only, recorded on 2026-11-18.",
       "model": null,
-      "date": "2026-11-12",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "ours: latency p50",
-          "value": 166.9362089887727,
-          "shown": "167 ms",
+          "value": 55.85425003664568,
+          "shown": "56 ms",
           "unit": "ms",
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/latency_p50_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-latency-p50"
         },
         {
           "name": "ours: latency p95",
-          "value": 492.0843295636587,
-          "shown": "492 ms",
+          "value": 131.45094640785828,
+          "shown": "131 ms",
           "unit": "ms",
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/latency_p95_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "ours-latency-p95"
         },
@@ -1260,8 +1260,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/latency_p50_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-latency-p50"
         },
@@ -1273,8 +1273,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/latency_p95_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "github-keywords-latency-p95"
         },
@@ -1286,8 +1286,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/latency_p50_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-latency-p50"
         },
@@ -1299,8 +1299,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/latency_p95_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "searchcode-keywords-latency-p95"
         },
@@ -1312,8 +1312,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/latency_p50_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-latency-p50"
         },
@@ -1325,8 +1325,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/latency_p95_ms",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-latency-p95"
         }
@@ -1339,7 +1339,7 @@
       "status": "final",
       "caveat": "Each figure that the threats section and the benchmark page print. A figure's name is the expression that computes it from the validity report (a min or a max runs over the tools it names), and its group is the threat it belongs to. The figures measure how far the benchmark could favour our engine, and none of them is a tool's score. They use the final labels. `value` is exact and `shown` is how the page prints it; a figure that is the difference of two others is derived from them. The project chose the queries and most labels are the judges', as threats 1 and 2 say.",
       "model": null,
-      "date": "2026-11-13",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "gp('ghk','ndcg@10','high')",
@@ -1350,8 +1350,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-ghk-ndcg-10-high]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-ghk-ndcg-10-high"
         },
@@ -1364,8 +1364,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-ghk-ndcg-10-low]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-ghk-ndcg-10-low"
         },
@@ -1378,8 +1378,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-ghk-ndcg-10-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-ghk-ndcg-10-mean"
         },
@@ -1392,8 +1392,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-ghk-recall-20-high]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-ghk-recall-20-high"
         },
@@ -1406,8 +1406,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-ghk-recall-20-low]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-ghk-recall-20-low"
         },
@@ -1420,8 +1420,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-ghk-recall-20-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-ghk-recall-20-mean"
         },
@@ -1434,8 +1434,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sck-ndcg-10-high]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sck-ndcg-10-high"
         },
@@ -1448,8 +1448,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sck-ndcg-10-low]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sck-ndcg-10-low"
         },
@@ -1462,8 +1462,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sck-ndcg-10-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sck-ndcg-10-mean"
         },
@@ -1476,8 +1476,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sck-recall-20-high]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sck-recall-20-high"
         },
@@ -1490,8 +1490,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sck-recall-20-low]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sck-recall-20-low"
         },
@@ -1504,8 +1504,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sck-recall-20-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sck-recall-20-mean"
         },
@@ -1518,8 +1518,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sgk-ndcg-10-high]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sgk-ndcg-10-high"
         },
@@ -1532,8 +1532,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sgk-ndcg-10-low]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sgk-ndcg-10-low"
         },
@@ -1546,8 +1546,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sgk-ndcg-10-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sgk-ndcg-10-mean"
         },
@@ -1560,8 +1560,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sgk-recall-20-high]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sgk-recall-20-high"
         },
@@ -1574,8 +1574,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sgk-recall-20-low]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sgk-recall-20-low"
         },
@@ -1588,8 +1588,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=gp-sgk-recall-20-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "gp-sgk-recall-20-mean"
         },
@@ -1602,8 +1602,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=pub-ours-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "pub-ours-ndcg-10"
         },
@@ -1616,8 +1616,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=pub-ours-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "pub-ours-recall-20"
         },
@@ -1630,8 +1630,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-ghk-other-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-ghk-other-ndcg-10"
         },
@@ -1644,8 +1644,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-ghk-seed-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-ghk-seed-ndcg-10"
         },
@@ -1658,8 +1658,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-ours-other-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-ours-other-ndcg-10"
         },
@@ -1672,8 +1672,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-ours-other-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-ours-other-recall-20"
         },
@@ -1686,8 +1686,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-ours-seed-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-ours-seed-ndcg-10"
         },
@@ -1700,8 +1700,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-ours-seed-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-ours-seed-recall-20"
         },
@@ -1714,8 +1714,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-sck-other-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-sck-other-ndcg-10"
         },
@@ -1728,8 +1728,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-sck-seed-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-sck-seed-ndcg-10"
         },
@@ -1742,8 +1742,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-sgk-other-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-sgk-other-ndcg-10"
         },
@@ -1756,8 +1756,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sd-sgk-seed-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sd-sgk-seed-ndcg-10"
         },
@@ -1770,8 +1770,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-queries-not-seed]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-queries-not-seed"
         },
@@ -1784,8 +1784,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-queries-seed]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-queries-seed"
         },
@@ -1798,8 +1798,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-queries-written]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-queries-written"
         },
@@ -1812,8 +1812,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=abs-max-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "abs-max-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others"
         },
@@ -1826,8 +1826,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=abs-min-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "abs-min-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others"
         },
@@ -1840,8 +1840,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=abs-min-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "abs-min-lab-a-judged-recall-20-lab-a-proofs-only-recall-20-for-a-in-others"
         },
@@ -1854,8 +1854,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=lab-ours-judged-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "lab-ours-judged-ndcg-10"
         },
@@ -1868,8 +1868,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=lab-ours-judged-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "lab-ours-judged-recall-20"
         },
@@ -1882,8 +1882,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=lab-ours-proofs-only-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "lab-ours-proofs-only-ndcg-10"
         },
@@ -1896,8 +1896,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=lab-ours-proofs-only-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "lab-ours-proofs-only-recall-20"
         },
@@ -1910,8 +1910,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-lab-a-judged-ndcg-10-lab-a-proofs-only-ndcg-10-for-a-in-others"
         },
@@ -1924,8 +1924,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-lab-a-proofs-only-ndcg-10-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-lab-a-proofs-only-ndcg-10-for-a-in-others"
         },
@@ -1938,8 +1938,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-oe-a-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-oe-a-for-a-in-others"
         },
@@ -1952,8 +1952,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-unj-a-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-unj-a-for-a-in-others"
         },
@@ -1966,8 +1966,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-lab-a-proofs-only-ndcg-10-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-lab-a-proofs-only-ndcg-10-for-a-in-others"
         },
@@ -1980,8 +1980,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-oe-a-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-oe-a-for-a-in-others"
         },
@@ -1994,8 +1994,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-unj-a-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-unj-a-for-a-in-others"
         },
@@ -2008,8 +2008,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=oe-ours]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "oe-ours"
         },
@@ -2022,8 +2022,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-judge-share]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-judge-share"
         },
@@ -2036,8 +2036,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-judged-pq]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-judged-pq"
         },
@@ -2050,8 +2050,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-never-graded]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-never-graded"
         },
@@ -2064,8 +2064,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-never-ours]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-never-ours"
         },
@@ -2078,8 +2078,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-proofs-pq]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-proofs-pq"
         },
@@ -2092,8 +2092,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-queries-gain]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-queries-gain"
         },
@@ -2106,8 +2106,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=jd-differ]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "jd-differ"
         },
@@ -2120,8 +2120,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=jd-disagree-on-relevance]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "jd-disagree-on-relevance"
         },
@@ -2134,8 +2134,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=jd-kappa]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "jd-kappa"
         },
@@ -2148,8 +2148,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=jd-pairs]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "jd-pairs"
         },
@@ -2162,8 +2162,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-abs-js-sck-first-ndcg-10-js-sgk-first-ndcg-10-abs-js-sck-second-ndcg-10-js-sgk-second-ndcg-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-abs-js-sck-first-ndcg-10-js-sgk-first-ndcg-10-abs-js-sck-second-ndcg-10-js-sgk-second-ndcg-10"
         },
@@ -2176,8 +2176,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-abs-js-a-first-mrr-js-a-second-mrr-for-a-in-all]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-abs-js-a-first-mrr-js-a-second-mrr-for-a-in-all"
         },
@@ -2190,8 +2190,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-abs-js-a-first-ndcg-10-js-a-second-ndcg-10-for-a-in-all]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-abs-js-a-first-ndcg-10-js-a-second-ndcg-10-for-a-in-all"
         },
@@ -2204,8 +2204,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-abs-js-a-first-recall-20-js-a-second-recall-20-for-a-in-all]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-abs-js-a-first-recall-20-js-a-second-recall-20-for-a-in-all"
         },
@@ -2218,8 +2218,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-new-tr]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-new-tr"
         },
@@ -2232,8 +2232,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=1-kp-all-terms-present]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "1-kp-all-terms-present"
         },
@@ -2246,8 +2246,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=kp-all-terms-present]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "kp-all-terms-present"
         },
@@ -2260,8 +2260,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=kp-decoy-per-file-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "kp-decoy-per-file-mean"
         },
@@ -2274,8 +2274,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=kp-per-file-mean]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "kp-per-file-mean"
         },
@@ -2288,8 +2288,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-pr-a-all-terms-present-recall-20-for-a-in-kw]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-pr-a-all-terms-present-recall-20-for-a-in-kw"
         },
@@ -2302,8 +2302,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-pr-a-some-missing-recall-20-for-a-in-kw]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-pr-a-some-missing-recall-20-for-a-in-kw"
         },
@@ -2316,8 +2316,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-pr-a-all-terms-present-recall-20-for-a-in-kw]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-pr-a-all-terms-present-recall-20-for-a-in-kw"
         },
@@ -2330,8 +2330,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-pr-a-some-missing-recall-20-for-a-in-kw]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-pr-a-some-missing-recall-20-for-a-in-kw"
         },
@@ -2344,8 +2344,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=pr-ours-all-terms-present-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "pr-ours-all-terms-present-recall-20"
         },
@@ -2358,8 +2358,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=pr-ours-some-missing-recall-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "pr-ours-some-missing-recall-20"
         },
@@ -2372,8 +2372,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-absent-keywords]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-absent-keywords"
         },
@@ -2386,8 +2386,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-absent-query]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-absent-query"
         },
@@ -2400,8 +2400,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-files-keywords]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-files-keywords"
         },
@@ -2414,8 +2414,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-files-query]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-files-query"
         },
@@ -2428,8 +2428,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-modified-pairs]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-modified-pairs"
         },
@@ -2442,8 +2442,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-queries]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-queries"
         },
@@ -2456,8 +2456,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-repos]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-repos"
         },
@@ -2470,8 +2470,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-drift-repos-total]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-drift-repos-total"
         },
@@ -2484,8 +2484,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sgl-ghk-on-answered]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sgl-ghk-on-answered"
         },
@@ -2498,8 +2498,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sgl-ghk-on-failed]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sgl-ghk-on-failed"
         },
@@ -2512,8 +2512,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sgl-ours-on-answered]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sgl-ours-on-answered"
         },
@@ -2526,8 +2526,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=sgl-ours-on-failed]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "sgl-ours-on-failed"
         },
@@ -2540,8 +2540,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-sg-cd]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-sg-cd"
         },
@@ -2554,8 +2554,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-sg-ht]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-sg-ht"
         },
@@ -2568,8 +2568,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-sg-id]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-sg-id"
         },
@@ -2582,8 +2582,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-sg-lost]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-sg-lost"
         },
@@ -2596,8 +2596,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-sg-tr]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-sg-tr"
         },
@@ -2610,8 +2610,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=dep-ghk-mean-files]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "dep-ghk-mean-files"
         },
@@ -2624,8 +2624,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=dep-ours-mean-files]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "dep-ours-mean-files"
         },
@@ -2638,8 +2638,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=dep-ours-share-below-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "dep-ours-share-below-20"
         },
@@ -2652,8 +2652,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=dep-ours-share-empty]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "dep-ours-share-empty"
         },
@@ -2666,8 +2666,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=dep-sck-mean-files]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "dep-sck-mean-files"
         },
@@ -2680,8 +2680,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=dep-sgk-mean-files]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "dep-sgk-mean-files"
         },
@@ -2694,8 +2694,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=eq-ours-ndcg-5]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "eq-ours-ndcg-5"
         },
@@ -2708,8 +2708,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=eq-ours-recall-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "eq-ours-recall-10"
         },
@@ -2722,8 +2722,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=eq-ours-recall-5]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "eq-ours-recall-5"
         },
@@ -2736,8 +2736,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-dep-a-mean-files-for-a-in-query]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-dep-a-mean-files-for-a-in-query"
         },
@@ -2750,8 +2750,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-dep-a-share-below-20-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-dep-a-share-below-20-for-a-in-others"
         },
@@ -2764,8 +2764,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-dep-a-share-empty-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-dep-a-share-empty-for-a-in-others"
         },
@@ -2778,8 +2778,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-eq-a-ndcg-5-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-eq-a-ndcg-5-for-a-in-others"
         },
@@ -2792,8 +2792,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-eq-a-recall-10-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-eq-a-recall-10-for-a-in-others"
         },
@@ -2806,8 +2806,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-eq-a-recall-5-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-eq-a-recall-5-for-a-in-others"
         },
@@ -2820,8 +2820,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-dep-a-mean-files-for-a-in-query]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-dep-a-mean-files-for-a-in-query"
         },
@@ -2834,8 +2834,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-dep-a-share-below-20-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-dep-a-share-below-20-for-a-in-others"
         },
@@ -2848,8 +2848,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-dep-a-share-empty-for-a-in-others]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-dep-a-share-empty-for-a-in-others"
         },
@@ -2862,8 +2862,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent"
         },
@@ -2876,8 +2876,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=max-abs-1-tk-a-cl100k-base-per-hit-at-10-tk-a-o200k-base-per-hit-at-10-for-a-in-agent]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "max-abs-1-tk-a-cl100k-base-per-hit-at-10-tk-a-o200k-base-per-hit-at-10-for-a-in-agent"
         },
@@ -2890,36 +2890,36 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=min-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "min-1-tk-a-o200k-base-per-hit-at-20-tk-a-o200k-base-per-hit-at-10-for-a-in-agent"
         },
         {
           "name": "tk('ours','o200k_base','per_hit_at_10')",
-          "value": 3470.390048154093,
-          "shown": "3,470",
+          "value": 1806.0256821829855,
+          "shown": "1,806",
           "unit": "tokens",
           "group": "Threat 9: The cost metric is where we do worst",
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=tk-ours-o200k-base-per-hit-at-10]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "tk-ours-o200k-base-per-hit-at-10"
         },
         {
           "name": "tk('ours','o200k_base','per_hit_at_20')",
-          "value": 2973.9381017881706,
-          "shown": "2,974",
+          "value": 1547.6671251719395,
+          "shown": "1,548",
           "unit": "tokens",
           "group": "Threat 9: The cost metric is where we do worst",
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=tk-ours-o200k-base-per-hit-at-20]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "tk-ours-o200k-base-per-hit-at-20"
         },
@@ -2932,8 +2932,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a-threats.json",
             "pointer": "/figures[key=x-new-pairs]/value",
-            "sha256": "ea4a3f0e6355e4ea8e388d8bcb74a3ac4f15b515c4ece753aadf7c8683ccf420",
-            "date": "2026-11-13"
+            "sha256": "6cfd372082d0172a90196b01a4993cc283768ce60f2240b229838b7814431559",
+            "date": "2026-11-19"
           },
           "key": "x-new-pairs"
         }
@@ -7333,21 +7333,21 @@
     {
       "id": "tokens-per-relevant-hit",
       "title": "Tokens per relevant hit",
-      "status": "interim",
-      "caveat": "The page still shows the published figure, recorded before the answer text was compacted (2026-11-12). The build with compact results returns the same files in the same order on all 124 queries and keeps 99.0% of the query's words in the relevant hits' snippets; it is re-recorded once on the frozen v0.1 engine at the freeze. Counted in o200k_base tokens, an approximation of Claude's.",
+      "status": "final",
+      "caveat": "Recorded on the v0.1 build, whose answers show only the lines of each chunk that hold the most query words. Counted in o200k_base tokens, an approximation of Claude's. Ours also carries each hit's licence class and an automated licence verdict, which the other tools' answers do not.",
       "model": null,
-      "date": "2026-11-12",
+      "date": "2026-11-19",
       "metrics": [
         {
           "name": "published: ours",
-          "value": 3470.390048154093,
-          "shown": "3,470",
+          "value": 1806.0256821829855,
+          "shown": "1,806",
           "unit": "tokens",
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/tokens_per_relevant_hit",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "published-ours"
         },
@@ -7359,8 +7359,8 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/tokens_per_relevant_hit",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "published-github-keywords"
         },
@@ -7372,77 +7372,13 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/tokens_per_relevant_hit",
-            "sha256": "a18cd97c18a3864a89be0c1583bac1ff12bac478a4208cf173a35058169451c8",
-            "date": "2026-11-12"
+            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "date": "2026-11-19"
           },
           "key": "published-searchcode-keywords"
-        },
-        {
-          "name": "build with compact results: ours",
-          "value": 1806.191011235955,
-          "shown": "1,806",
-          "unit": "tokens",
-          "source": {
-            "path": "eval/benchmark/sources/ours-h28.json",
-            "pointer": "/tools[tool=engineering-corpus]/tokens_per_relevant_hit",
-            "sha256": "d3f9c8c2240f55a75d0f65ea9b61069d7c1cdcfcba93b98a9985b5738526094f",
-            "date": "2026-11-12"
-          },
-          "key": "build-with-compact-results-ours"
-        },
-        {
-          "name": "published build: ours, tokens per answer",
-          "value": 17435.91129032258,
-          "shown": "17,436",
-          "unit": "tokens",
-          "source": {
-            "path": "eval/benchmark/sources/ours-h29.json",
-            "pointer": "/tools[tool=engineering-corpus]/answer_tokens_mean",
-            "sha256": "d000b06e29bf7e0433727a4474ff9762ced89828bbef7c7697f7341b1b6ab599",
-            "date": "2026-11-12"
-          },
-          "key": "published-build-ours-tokens-per-answer"
-        },
-        {
-          "name": "build with compact results: ours, tokens per answer",
-          "value": 9074.65322580645,
-          "shown": "9,075",
-          "unit": "tokens",
-          "source": {
-            "path": "eval/benchmark/sources/ours-h28.json",
-            "pointer": "/tools[tool=engineering-corpus]/answer_tokens_mean",
-            "sha256": "d3f9c8c2240f55a75d0f65ea9b61069d7c1cdcfcba93b98a9985b5738526094f",
-            "date": "2026-11-12"
-          },
-          "key": "build-with-compact-results-ours-tokens-per-answer"
         }
       ],
-      "derived": [
-        {
-          "name": "change in tokens per relevant hit with compact results",
-          "value": -0.47954236089494573,
-          "shown": "-48.0%",
-          "unit": "fraction_change",
-          "formula": "relative_change",
-          "inputs": [
-            "published: ours",
-            "build with compact results: ours"
-          ],
-          "key": "change-in-tokens-per-relevant-hit-with-compact-results"
-        },
-        {
-          "name": "change in tokens per answer with compact results",
-          "value": -0.47954236089494573,
-          "shown": "-48.0%",
-          "unit": "fraction_change",
-          "formula": "relative_change",
-          "inputs": [
-            "published build: ours, tokens per answer",
-            "build with compact results: ours, tokens per answer"
-          ],
-          "key": "change-in-tokens-per-answer-with-compact-results"
-        }
-      ]
+      "derived": []
     },
     {
       "id": "abstention-controls",
@@ -8069,6 +8005,298 @@
           "key": "share-of-the-calls-after-90-of-the-sources"
         }
       ]
+    },
+    {
+      "id": "held-out-2",
+      "title": "Held-out, second set: 40 queries, answers recorded 2026-11-19, graded after launch",
+      "status": "final",
+      "caveat": "40 queries, one for each of 26 public issues and 14 documentation pages drawn at random from the indexed projects (the seed is a digest of the list of items, so nobody chose them). Each query was written from its item alone. A query's relevant files are its proofs, set by a fixed rule where the item allowed one and by judgement otherwise. The answers of five arms were recorded on 2026-11-19, before any change made from these queries, and are frozen: the ranked files of every arm for every query are tracked, and that file's sha256 is 6837f44926149df9101b4d5c7d20208d0f08f51111c029e92d03dae654505b84, so a change to any answer shows. The five arms are ours (the list the server returns), our semantic list alone and our keyword list alone (each file placed by the best rank any of its chunks holds in that one list), GitHub code search and searchcode. Nothing is graded yet and no score is shown. The grades come after the launch, from these recorded answers, and the scores will be published here whichever way they fall. GitHub code search and searchcode look at the upstream HEAD of the day they were asked, so their files are checked against the pinned commit when the grades are made. The figures count what each arm returned and say nothing about how good it was. The first held-out set, whose misses have fed ranking work, is spent for tuning; this set is the check on that work.",
+      "model": null,
+      "date": "2026-11-19",
+      "metrics": [
+        {
+          "name": "ours: queries answered",
+          "value": 40.0,
+          "shown": "40",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=ours-queries-answered]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "ours-queries-answered"
+        },
+        {
+          "name": "ours: files in the first ten",
+          "value": 400.0,
+          "shown": "400",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=ours-files-in-the-first-ten]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "ours-files-in-the-first-ten"
+        },
+        {
+          "name": "ours: files in the first twenty",
+          "value": 790.0,
+          "shown": "790",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=ours-files-in-the-first-twenty]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "ours-files-in-the-first-twenty"
+        },
+        {
+          "name": "semantic list alone: queries answered",
+          "value": 40.0,
+          "shown": "40",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=semantic-list-alone-queries-answered]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "semantic-list-alone-queries-answered"
+        },
+        {
+          "name": "semantic list alone: files in the first ten",
+          "value": 400.0,
+          "shown": "400",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=semantic-list-alone-files-in-the-first-ten]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "semantic-list-alone-files-in-the-first-ten"
+        },
+        {
+          "name": "semantic list alone: files in the first twenty",
+          "value": 790.0,
+          "shown": "790",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=semantic-list-alone-files-in-the-first-twenty]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "semantic-list-alone-files-in-the-first-twenty"
+        },
+        {
+          "name": "keyword list alone: queries answered",
+          "value": 40.0,
+          "shown": "40",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=keyword-list-alone-queries-answered]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "keyword-list-alone-queries-answered"
+        },
+        {
+          "name": "keyword list alone: files in the first ten",
+          "value": 400.0,
+          "shown": "400",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=keyword-list-alone-files-in-the-first-ten]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "keyword-list-alone-files-in-the-first-ten"
+        },
+        {
+          "name": "keyword list alone: files in the first twenty",
+          "value": 789.0,
+          "shown": "789",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=keyword-list-alone-files-in-the-first-twenty]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "keyword-list-alone-files-in-the-first-twenty"
+        },
+        {
+          "name": "GitHub code search keywords: queries answered",
+          "value": 31.0,
+          "shown": "31",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=github-keywords-queries-answered]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "github-keywords-queries-answered"
+        },
+        {
+          "name": "GitHub code search keywords: files in the first ten",
+          "value": 209.0,
+          "shown": "209",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=github-keywords-files-in-the-first-ten]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "github-keywords-files-in-the-first-ten"
+        },
+        {
+          "name": "GitHub code search keywords: files in the first twenty",
+          "value": 341.0,
+          "shown": "341",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=github-keywords-files-in-the-first-twenty]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "github-keywords-files-in-the-first-twenty"
+        },
+        {
+          "name": "searchcode keywords: queries answered",
+          "value": 31.0,
+          "shown": "31",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=searchcode-keywords-queries-answered]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "searchcode-keywords-queries-answered"
+        },
+        {
+          "name": "searchcode keywords: files in the first ten",
+          "value": 214.0,
+          "shown": "214",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=searchcode-keywords-files-in-the-first-ten]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "searchcode-keywords-files-in-the-first-ten"
+        },
+        {
+          "name": "searchcode keywords: files in the first twenty",
+          "value": 346.0,
+          "shown": "346",
+          "unit": "count",
+          "group": "Recording: what each tool returned for the 40 queries",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=searchcode-keywords-files-in-the-first-twenty]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "searchcode-keywords-files-in-the-first-twenty"
+        },
+        {
+          "name": "queries total",
+          "value": 40.0,
+          "shown": "40",
+          "unit": "count",
+          "group": "Counts",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=queries-total]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "queries-total"
+        },
+        {
+          "name": "queries: issue",
+          "value": 26.0,
+          "shown": "26",
+          "unit": "count",
+          "group": "Counts",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=queries-issue]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "queries-issue"
+        },
+        {
+          "name": "queries: docs-page",
+          "value": 14.0,
+          "shown": "14",
+          "unit": "count",
+          "group": "Counts",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=queries-docs-page]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "queries-docs-page"
+        },
+        {
+          "name": "queries by rule",
+          "value": 21.0,
+          "shown": "21",
+          "unit": "count",
+          "group": "Counts",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=queries-by-rule]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "queries-by-rule"
+        },
+        {
+          "name": "queries by judgement",
+          "value": 19.0,
+          "shown": "19",
+          "unit": "count",
+          "group": "Counts",
+          "source": {
+            "path": "eval/benchmark/sources/held-out2-score.json",
+            "pointer": "/figures[key=queries-by-judgement]/value",
+            "sha256": "be2f24cb188d14e5a10412e1c32f179b13ac017aac56ce3b7952f24eadf1bc23",
+            "date": "2026-11-19"
+          },
+          "key": "queries-by-judgement"
+        }
+      ],
+      "derived": [],
+      "recordedOn": "2026-11-19"
     }
   ]
 }

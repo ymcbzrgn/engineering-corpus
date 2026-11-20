@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "generated": "2026-11-19",
+  "figures": [
+    {
+      "key": "ours-queries-answered",
+      "expression": "ours: queries answered",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 40.0
+    },
+    {
+      "key": "ours-files-in-the-first-ten",
+      "expression": "ours: files in the first ten",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 400.0
+    },
+    {
+      "key": "ours-files-in-the-first-twenty",
+      "expression": "ours: files in the first twenty",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 790.0
+    },
+    {
+      "key": "semantic-list-alone-queries-answered",
+      "expression": "semantic list alone: queries answered",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 40.0
+    },
+    {
+      "key": "semantic-list-alone-files-in-the-first-ten",
+      "expression": "semantic list alone: files in the first ten",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 400.0
+    },
+    {
+      "key": "semantic-list-alone-files-in-the-first-twenty",
+      "expression": "semantic list alone: files in the first twenty",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 790.0
+    },
+    {
+      "key": "keyword-list-alone-queries-answered",
+      "expression": "keyword list alone: queries answered",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 40.0
+    },
+    {
+      "key": "keyword-list-alone-files-in-the-first-ten",
+      "expression": "keyword list alone: files in the first ten",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 400.0
+    },
+    {
+      "key": "keyword-list-alone-files-in-the-first-twenty",
+      "expression": "keyword list alone: files in the first twenty",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 789.0
+    },
+    {
+      "key": "github-keywords-queries-answered",
+      "expression": "github keywords: queries answered",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 31.0
+    },
+    {
+      "key": "github-keywords-files-in-the-first-ten",
+      "expression": "github keywords: files in the first ten",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 209.0
+    },
+    {
+      "key": "github-keywords-files-in-the-first-twenty",
+      "expression": "github keywords: files in the first twenty",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 341.0
+    },
+    {
+      "key": "searchcode-keywords-queries-answered",
+      "expression": "searchcode keywords: queries answered",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 31.0
+    },
+    {
+      "key": "searchcode-keywords-files-in-the-first-ten",
+      "expression": "searchcode keywords: files in the first ten",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 214.0
+    },
+    {
+      "key": "searchcode-keywords-files-in-the-first-twenty",
+      "expression": "searchcode keywords: files in the first twenty",
+      "group": "Recording: what each tool returned for the 40 queries",
+      "unit": "count",
+      "value": 346.0
+    },
+    {
+      "key": "queries-total",
+      "expression": "queries total",
+      "group": "Counts",
+      "unit": "count",
+      "value": 40.0
+    },
+    {
+      "key": "queries-issue",
+      "expression": "queries: issue",
+      "group": "Counts",
+      "unit": "count",
+      "value": 26.0
+    },
+    {
+      "key": "queries-docs-page",
+      "expression": "queries: docs-page",
+      "group": "Counts",
+      "unit": "count",
+      "value": 14.0
+    },
+    {
+      "key": "queries-by-rule",
+      "expression": "queries by rule",
+      "group": "Counts",
+      "unit": "count",
+      "value": 21.0
+    },
+    {
+      "key": "queries-by-judgement",
+      "expression": "queries by judgement",
+      "group": "Counts",
+      "unit": "count",
+      "value": 19.0
+    }
+  ],
+  "derived": []
+}

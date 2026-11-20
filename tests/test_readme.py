@@ -223,7 +223,7 @@ def test_the_readme_and_architecture_list_every_place_the_engine_reaches_the_net
 def test_the_first_screen_has_the_one_command_that_tries_the_product() -> None:
     # A visitor decides in the first screen: the intro, the links, then the command, before the example brief.
     first_screen = PROSE.split("## One brief", 1)[0]
-    assert "`uvx engineering-corpus demo`" in first_screen
+    assert "```sh uvx engineering-corpus demo ```" in first_screen  # PROSE joins a fence's lines with spaces
     assert "needs no account and no key" in first_screen and "about 600 MB" in first_screen
     assert "[Quickstart](#quickstart)" in first_screen
 
@@ -265,6 +265,16 @@ def test_the_hosted_version_is_called_planned_in_the_limits_and_not_built_twice(
     assert "If you insist on paying me, a hosted version is planned." in PROSE
 
 
+def test_the_readme_says_what_stays_free_beside_the_hosted_version() -> None:
+    sentence = (
+        "Everything of ours that runs on your machine, the engine, the agents and every tool, stays MIT and free, "
+        "and no feature moves to a paid tier; "
+        "the hosted version would charge only for hosting and a ready-made large index."
+    )
+    assert f"If you insist on paying me, a hosted version is planned. {sentence}" in PROSE
+    assert PROJECT["license"] == "MIT"
+
+
 def test_a_reader_with_an_older_python_is_told_to_ask_uv_for_one_and_the_command_is_the_demo() -> None:
     # On a Python below the package's, uv falls back to the 0.0.1 placeholder ("v0.1 is not out yet"); `--python` makes
     # uv use or download a newer one.
@@ -296,7 +306,7 @@ def test_the_docker_section_shows_indexing_your_own_repos_into_the_volume_that_s
     workdir = re.search(r"^WORKDIR (\S+)$", dockerfile, flags=re.MULTILINE)
     data = re.search(r"^ENV ENGINEERING_CORPUS_DATA=(\S+)$", dockerfile, flags=re.MULTILINE)
     assert workdir is not None and data is not None
-    section = README[README.index("### Docker") : README.index("## Connect a client")]
+    section = README[README.index("### Docker") : README.index("## The agents")]
     shape = r'^docker run -it --rm -v corpus:(\S+) -v "\$PWD/(\S+):(\S+):ro" ghcr\.io/\S+ index (\S+)$'
     line = re.search(shape, section, flags=re.MULTILINE)
     assert line is not None
@@ -374,3 +384,61 @@ def test_the_hand_search_names_the_demos_folder_and_the_default_one_as_the_cli_h
     assert command in _quickstart()
     arguments = cli._parser().parse_args(["search", "verify an HMAC signature", "--data-dir", str(cli.DEMO_DATA)])
     assert arguments.k == 8 and "It prints eight hits by default." in quickstart
+
+
+DIAGRAMS = "https://engineeringcorpus.com/diagrams"
+# The first `<source>` that matches wins: the phone pair, then the medium pair, then the wide pair, dark before light in
+# each.
+SOURCES = (
+    ("(max-width: 560px) and (prefers-color-scheme: dark)", "{name}-phone-dark.svg"),
+    ("(max-width: 560px) and (prefers-color-scheme: light)", "{name}-phone-light.svg"),
+    ("(max-width: 860px) and (prefers-color-scheme: dark)", "{name}-medium-dark.svg"),
+    ("(max-width: 860px) and (prefers-color-scheme: light)", "{name}-medium-light.svg"),
+    ("(prefers-color-scheme: dark)", "{name}-dark.svg"),
+    ("(prefers-color-scheme: light)", "{name}-light.svg"),
+)
+
+
+def test_the_pictures_come_in_three_widths_and_two_schemes_with_a_short_alt_and_a_text_version() -> None:
+    # The first screen holds one picture, what an agent hands back; the section on how it works holds the other two, in
+    # the order index, search. A viewer that follows the reader's colour scheme and width takes the matching `<source>`.
+    # PyPI drops every `<source>` and shows the `<img>`, so that names the light file, for its white page. The `alt` is
+    # short (150 to 250 characters, two sentences at most) and the same picture as text sits under each one in a
+    # collapsed block, so a screen reader can move through it as a numbered list.
+    first_screen = README[: README.index("## One brief")]
+    how_it_works = README[README.index("## How it works") : README.index("## Quickstart")]
+    units = re.findall(r"<picture>(.*?)</picture>(.*?</details>)", first_screen, re.DOTALL)
+    assert len(units) == 1
+    units += re.findall(r"<picture>(.*?)</picture>(.*?</details>)", how_it_works, re.DOTALL)
+    assert len(units) == 3
+    for name, (block, after) in zip(("rag-return", "rag-index", "rag-search"), units, strict=True):
+        sources = re.findall(r"<source ([^>]*)>", block)
+        assert sources == [f'media="{media}" srcset="{DIAGRAMS}/{file.format(name=name)}"' for media, file in SOURCES]
+        (image,) = re.findall(r"<img [^>]*>", block)
+        # PyPI drops every <source>: its fallback is the MEDIUM light file (a wide picture would shrink the type below
+        # 9 px in PyPI's column).
+        assert f'src="{DIAGRAMS}/{name}-medium-light.svg"' in image
+        assert 'width="100%"' in image  # a wide picture is as wide as its column, on a phone as on a desktop
+        alt = re.search(r' alt="([^"]*)"', image)
+        assert alt is not None and 100 <= len(alt.group(1)) <= 300, alt
+        details = re.match(
+            r"\n\n<details>\n<summary>Text version</summary>\n\n(1\. .*?)\n\n</details>", after, re.DOTALL
+        )
+        assert details is not None, (
+            f"{name}: the text version does not follow the picture as <details> with a blank line on each side of "
+            "the list"
+        )
+        steps = details.group(1)
+        # A child bullet of "10." needs 4 spaces, or it is not a child: the list falls apart into several lists
+        # (checked with readme-renderer 46.0).
+        assert not re.search(r"(?m)^ {1,3}[-*] ", steps), f"{name}: a child bullet is indented less than 4 spaces"
+        assert len(re.findall(r"(?m)^\d+\. ", steps)) >= 6
+        assert not re.search(r"(?m)^\d+\. (?:Beside the steps|Published figures)", steps), (
+            f"{name}: the asides and the figures are bullets after the list, not numbered steps"
+        )
+        numbers = [int(n) for n in re.findall(r"(?m)^(\d+)\. ", steps)]
+        assert numbers == list(range(1, len(numbers) + 1)), (
+            f"{name}: only the steps are numbered, in order; asides and figures come after the list as bullets"
+        )
+    assert "<img" not in re.sub(r"<picture>.*?</picture>", "", README, flags=re.DOTALL)
+    assert README.count("<details>") == 3 and README.count("</details>") == 3

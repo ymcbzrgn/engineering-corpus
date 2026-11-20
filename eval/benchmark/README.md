@@ -48,28 +48,28 @@ The other figures of this headline, with their sources, are in `eval/benchmark/c
 <!-- credibility:begin track-a-tuned -->
 ### Track A: 124 repo-scoped queries, our ranking tuned on them (final)
 
-As of 2026-11-12.
+As of 2026-11-19.
 
 Caveat: Some ranking settings were chosen on the 124 queries over 12 repositories, so part of our score comes from the data that chose those settings. The held-out set was the check, and it is now spent for tuning. Judges graded only the first ten files of each answer, so files in ranks 11 to 20 are ungraded for every tool, and a file no judge has graded counts as not relevant. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. unjudged@10 gives the share of a tool's top ten that is ungraded.
 
 | number | value | source |
 |---|---|---|
-| ours: recall@20 | 0.953 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/recall@20` (2026-11-12) |
-| ours: ndcg@10 | 0.871 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10` (2026-11-12) |
-| ours: mrr | 0.995 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/mrr` (2026-11-12) |
-| ours: unjudged@10 | 9.1% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/unjudged_at_10` (2026-11-12) |
-| GitHub code search keywords: recall@20 | 0.445 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/recall@20` (2026-11-12) |
-| GitHub code search keywords: ndcg@10 | 0.431 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/ndcg@10` (2026-11-12) |
-| GitHub code search keywords: mrr | 0.656 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/mrr` (2026-11-12) |
-| GitHub code search keywords: unjudged@10 | 13.3% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/unjudged_at_10` (2026-11-12) |
-| searchcode keywords: recall@20 | 0.433 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/recall@20` (2026-11-12) |
-| searchcode keywords: ndcg@10 | 0.417 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10` (2026-11-12) |
-| searchcode keywords: mrr | 0.629 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/mrr` (2026-11-12) |
-| searchcode keywords: unjudged@10 | 15.1% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/unjudged_at_10` (2026-11-12) |
-| sourcegraph keywords: recall@20 | 0.446 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20` (2026-11-12) |
-| sourcegraph keywords: ndcg@10 | 0.434 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10` (2026-11-12) |
-| sourcegraph keywords: mrr | 0.661 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/mrr` (2026-11-12) |
-| sourcegraph keywords: unjudged@10 | 13.4% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/unjudged_at_10` (2026-11-12) |
+| ours: recall@20 | 0.953 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/recall@20` (2026-11-19) |
+| ours: ndcg@10 | 0.871 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10` (2026-11-19) |
+| ours: mrr | 0.995 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/mrr` (2026-11-19) |
+| ours: unjudged@10 | 9.1% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=engineering-corpus][form=query]/unjudged_at_10` (2026-11-19) |
+| GitHub code search keywords: recall@20 | 0.445 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/recall@20` (2026-11-19) |
+| GitHub code search keywords: ndcg@10 | 0.431 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/ndcg@10` (2026-11-19) |
+| GitHub code search keywords: mrr | 0.656 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/metrics/mrr` (2026-11-19) |
+| GitHub code search keywords: unjudged@10 | 13.3% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=github][form=keywords]/unjudged_at_10` (2026-11-19) |
+| searchcode keywords: recall@20 | 0.433 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/recall@20` (2026-11-19) |
+| searchcode keywords: ndcg@10 | 0.417 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10` (2026-11-19) |
+| searchcode keywords: mrr | 0.629 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/mrr` (2026-11-19) |
+| searchcode keywords: unjudged@10 | 15.1% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=searchcode][form=keywords]/unjudged_at_10` (2026-11-19) |
+| sourcegraph keywords: recall@20 | 0.446 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20` (2026-11-19) |
+| sourcegraph keywords: ndcg@10 | 0.434 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10` (2026-11-19) |
+| sourcegraph keywords: mrr | 0.661 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/mrr` (2026-11-19) |
+| sourcegraph keywords: unjudged@10 | 13.4% | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/unjudged_at_10` (2026-11-19) |
 <!-- credibility:end track-a-tuned -->
 
 <!-- credibility:begin agent-level -->
@@ -408,7 +408,7 @@ searchcode 0.433 / 0.417 / 0.629; Sourcegraph 0.446 / 0.434 / 0.661.
    against 0.445. The judges read the top 10 only, so a file ranked 11 to 20 that no round graded counts as not
    relevant (threat 2).
 9. The cost metric is where we do worst. Tokens per relevant hit count the whole answer text over the
-   relevant files in its first ten: ours 3,470 o200k tokens against 941 (GitHub code search, keyword form) and 1,351
+   relevant files in its first ten: ours 1,806 o200k tokens against 941 (GitHub code search, keyword form) and 1,351
    (searchcode, keyword form); our answers carry snippets, licence notices and verdicts the others do not. Measured:
    crediting hits over all 20 files lowers each tool by 11% to 16% (ours 14%), and counting with `cl100k_base` instead
    moves each by at most 1.4%, so neither changes the order. Not measured: Sourcegraph, whose recorded answer is a list

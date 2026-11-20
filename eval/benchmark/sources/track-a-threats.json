@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-11-13T22:07:40Z",
+ "generated": "2026-11-19T17:50:59Z",
  "figures": [
   {
    "key": "gp-ghk-ndcg-10-high",
@@ -784,14 +784,14 @@
    "expression": "tk('ours','o200k_base','per_hit_at_10')",
    "group": "Threat 9: The cost metric is where we do worst",
    "unit": "tokens",
-   "value": 3470.390048154093
+   "value": 1806.0256821829855
   },
   {
    "key": "tk-ours-o200k-base-per-hit-at-20",
    "expression": "tk('ours','o200k_base','per_hit_at_20')",
    "group": "Threat 9: The cost metric is where we do worst",
    "unit": "tokens",
-   "value": 2973.9381017881706
+   "value": 1547.6671251719395
   },
   {
    "key": "x-new-pairs",

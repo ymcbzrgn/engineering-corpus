@@ -52,7 +52,7 @@ is Python, in one place, `server.py`.
 
 `corpus index CONFIG` handles each repo in turn. One repo's failure does not stop the others.
 
-1. Intake (`intake.py`). The slice config is parsed and checked. A repo that is private, or whose owner matches
+1. Intake (`intake.py`). The slice config is parsed and checked. A repo marked `private`, or whose owner matches
    `exclude_owners`, is dropped. An unknown key, a bad commit SHA or a bad branch name stops the run before any work. The
    accepted repos are written to the registry. Intake knows the repo's declared license; it classes it with the same Rust
    function the indexer uses.
@@ -170,7 +170,7 @@ from, and lists the rest as leads. The core returns evidence and no prose: the c
 |---|---|
 | `cli.py` | The `corpus` command: `index`, `remove`, `search`, `eval`, `chunks`, `stars`, `bench`, `demo`, `hook` and `serve`. |
 | `intake.py` | Parses and validates the slice config; the canonical repo id; owner filters. |
-| `registry.py` | The SQLite registry. Private repos cannot enter it: a column check refuses them. |
+| `registry.py` | The SQLite registry. A repo marked private cannot enter it: a column check refuses it. |
 | `github.py`, `stars.py` | The GitHub REST client (stars and trust labels) and the writer of a slice config from a user's stars. Redirects are followed only inside `api.github.com`, so a token never leaves it. |
 | `server.py` | The MCP server and the serving policy. |
 | `licence.py` | The six classes and `allows_snippet`, the allowlist behind the serving policy. |
@@ -226,7 +226,7 @@ for everything else, and a format refusal carries the command that fixes it.
 
 | Rule | Where |
 |---|---|
-| A private repo never enters the corpus: the corpus holds public code only. | Intake drops it; `registry.py` refuses it with a column check. |
+| A repo marked private never enters the corpus, and the engine does not check visibility on GitHub: list public repos only. | Intake drops a repo the slice file marks `private`; `registry.py` refuses it with a column check. |
 | Code text only for P, B, W and C files: public on GitHub does not mean free to redistribute. | `licence.py` `allows_snippet`, used at every site in `server.py` that returns text. |
 | A secret is masked before anything is chunked, embedded, stored or served, so no chunk, vector, export or answer holds it. | `index.rs` runs the scan before chunking; `secrets.rs` masks. |
 | `corpus_read` and `corpus_grep` serve only text the scan saw, because text nobody scanned could hold a secret. | `index.rs` `read_scanned` and `grep_scanned`, the `files` table. |

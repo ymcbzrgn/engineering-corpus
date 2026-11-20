@@ -689,7 +689,8 @@ def test_the_held_out_headline_says_its_recorded_and_graded_days_in_fields_that_
     assert f"recorded on {headline['recordedOn']} and graded on {headline['gradedOn']}" in headline["caveat"]
     for name in ("recordedOn", "gradedOn"):
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", headline[name]), name
-    assert all("recordedOn" not in h for k, h in held.items() if k != "held-out")
+    # Set 2's headline, once its folder is published, carries its own recorded day (test_bench_credibility_set2).
+    assert all("recordedOn" not in h for k, h in held.items() if k not in ("held-out", "held-out-2"))
 
 
 def test_a_pending_an_unpublished_or_an_unlisted_interim_number_can_never_reach_the_site_file(root: Path) -> None:

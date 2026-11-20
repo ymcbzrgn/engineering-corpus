@@ -5,14 +5,77 @@
 Research agents that cite their sources. They study how serious open-source projects solved your problem, and they run
 inside the coding agent you already use. Engineering Corpus gives them a library of the public GitHub repos you choose and
 returns the exact lines at a pinned commit, the license of every file, and a receipt for each source. The engine is MIT and
-runs on your machine, on the CPU.
+runs on your machine, on the CPU. On one question, the agent's page shows that deer-flow accepts a server's Retry-After of up to 24 hours while tradingagents caps it at 60 seconds, each cited with its lines.
 
 [Docs](https://engineeringcorpus.com/docs/getting-started) ·
 [How the benchmark works](https://engineeringcorpus.com/docs/benchmark-method) ·
+[Limits](https://engineeringcorpus.com/docs/limits) ·
 [Changelog](https://github.com/ymcbzrgn/engineering-corpus/blob/main/CHANGELOG.md)
 
-Try it with one command: `uvx engineering-corpus demo` indexes two small repos and runs two searches. It needs no account and no key, and the
-first run downloads an embedding model of about 600 MB. The [Quickstart](#quickstart) connects it to Claude Code or Codex.
+Try it with one command. It indexes two small repos, runs two searches, needs no account and no key, and the first run downloads an
+embedding model of about 600 MB.
+
+```sh
+uvx engineering-corpus demo
+```
+
+The [Quickstart](#quickstart) connects it to Claude Code or Codex.
+
+What an agent hands back, from hits to receipts:
+
+<picture>
+  <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-return-phone-dark.svg">
+  <source media="(max-width: 560px) and (prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-return-phone-light.svg">
+  <source media="(max-width: 860px) and (prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-return-medium-dark.svg">
+  <source media="(max-width: 860px) and (prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-return-medium-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-return-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-return-light.svg">
+  <img src="https://engineeringcorpus.com/diagrams/rag-return-medium-light.svg" width="100%" alt="What an agent hands back: from a question to receipts. It asks the corpus tools, reads the lines it will cite, and ends with one receipt line per source.">
+</picture>
+
+<details>
+<summary>Text version</summary>
+
+1. Research agent (`pack/agents`)
+    - You ask one of seven agents, inside the coding agent you already use: `corpus-miner`, `design-explorer`, `precedent-reviewer`, `prior-art-researcher`, `provenance-guard`, `test-scout` and `usage-finder`.
+    - The receipt rules are the same block in all seven.
+2. Corpus tools (`server.py`)
+    - Twelve tools, all read-only: `corpus_search`, `corpus_compare`, `corpus_explore`, `corpus_read`, `corpus_grep`, `corpus_symbols`, `corpus_references`, `corpus_context`, `corpus_package`, `corpus_usage`, `corpus_repos` and `corpus_status`.
+    - Corpus text is treated as evidence. Every result that holds corpus text has a notice that says so. With `--agent-files warn`, a hit on a file written to steer agents has a warning.
+3. Search, alongside Read and grep, Structure (`server.py`)
+    - `corpus_search` returns one hit per file, best first.
+    - Each hit has a license class, a permalink pinned to the commit, and a snippet for P, B, W and C. The result lists one verdict for each class.
+4. Read and grep, alongside Search, Structure (`read.rs`)
+    - `corpus_read`: the file's text at the indexed commit, only for files the secret scan saw. A page is at most 200 lines and 16,000 characters, cut at whole lines.
+    - `corpus_grep`: a regex over the same files, at most 100 matches, each line cut at 300 characters.
+5. Structure, alongside Search, Read and grep (`symbols.rs`)
+    - `corpus_symbols` and `corpus_references` find definitions and references by name. References are inferred.
+    - `corpus_context` shows a definition with its callers, tests and docs.
+    - `corpus_package` lists which repos use a package, at which version, with lockfile lines.
+    - `corpus_usage` shows call sites of an API with their error path.
+6. The report (`usage-finder.md`)
+    - Every citation is written in full: `owner/repo@commit` and `path:line`.
+    - A snippet is pasted only when the user is told to paste lines, and only for classes P, B, W and C. R and U are always pattern only.
+7. The receipt block (`usage-finder.md`)
+    - `bytedance/deer-flow@35656d6a9fe2ac76ddcf40335ede7361504ddf5b | backend/packages/harness/deerflow/models/claude_provider.py:376-447 | class P (MIT) | pattern only`
+    - One line per cited source: the 40 character commit, the lines, the class and its SPDX id (`none` for U).
+    - Then `pattern only`, or `copied with notice` and a notice line with the copyright and the license name.
+    - No source cited: `No sources cited.`
+8. The closing line (`usage-finder.md`)
+    - `Licence classes are automated verdicts, not legal advice.`
+    - The agents print this line last.
+
+Beside the steps:
+
+- Class verdicts (`server.py`)
+    - P: reuse the code if you keep its copyright and license notice.
+    - B: reuse the code with its notice. The names and logos are excluded.
+    - W: changes to these files stay under the same license; keep the notice.
+    - C: reuse puts your derived work under the same license; keep the notice.
+    - R and U: location only. Read the file on GitHub and reuse the pattern, without the code.
+    - Each verdict says it is automated and is not legal advice.
+
+</details>
 
 ## One brief
 
@@ -26,11 +89,7 @@ question shows it: how long to wait when a server sends a `Retry-After` header.
 - deer-flow accepts a delay of up to 24 hours and falls back to its own backoff above that ([`retry_after.py:7-16`](https://github.com/bytedance/deer-flow/blob/35656d6a9fe2ac76ddcf40335ede7361504ddf5b/backend/packages/harness/deerflow/utils/retry_after.py#L7-L16)).
 - tradingagents caps it at 60 seconds ([`reddit.py:151-165`](https://github.com/tauricresearch/tradingagents/blob/c4544913a14ed3df5f1ed7b9e8483270ce20682a/tradingagents/dataflows/vendors/reddit.py#L151-L165)).
 
-Run a brief before a design decision, while the choice is still open.
-
-Claude Code ran the `prior-art-researcher` agent on it on 2026-11-13, against an index of 14 public repos, the set the project uses to test comparisons. The agent made 52 calls to the corpus tools in 862 seconds, on Claude Opus 5.5: 99,224 output tokens and 1,802,609 input tokens, 1,539,847 of them cached context read again on later steps. The run cost $3.68 at list prices.
-
-The page it returned is in [docs/example-brief.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/docs/example-brief.md), unedited. Its pick, in its words:
+Claude Code ran the `prior-art-researcher` agent on that question on 2026-11-13, against an index of 14 public repos, the set the project uses to test comparisons. The page it returned is in [docs/example-brief.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/docs/example-brief.md), unedited. Its pick, in its words:
 
 > **Pick: B, your own loop, with the SDK's `max_retries=0` whenever an SDK sits underneath.** The deciding constraint is that your client is unknown and the general case is any failed HTTP request. A only exists where an SDK offers the setting. B covers SDK calls and raw httpx/requests/urllib calls with one policy, and adds no dependency or service. Its state stays local, which is all one process needs (inference).
 
@@ -40,23 +99,172 @@ Every source on the page gets a receipt, for example:
 bytedance/deer-flow@35656d6a9fe2ac76ddcf40335ede7361504ddf5b | backend/packages/harness/deerflow/models/claude_provider.py:376-447 | class P (MIT) | pattern only
 ```
 
-To get one for your own question, ask your agent to run the `prior-art-researcher` agent on it. If an agent gets a question wrong, [tell us with the failed-question form](https://github.com/ymcbzrgn/engineering-corpus/issues/new?template=question_wrong.yml): the question, the agent, its receipt block and what was wrong.
+The agent made 52 calls to the corpus tools in 862 seconds, on Claude Opus 5.5: 99,224 output tokens and 1,802,609 input tokens, 1,539,847 of them cached context read again on later steps. The run cost $3.68 at list prices.
+
+To get a brief for your own question, ask your agent to run the `prior-art-researcher` agent on it.
 
 ## How it works
 
-Indexing builds one index from the repos you choose. Searching reads it. The research agents sit on top of searching and write the receipts. [ARCHITECTURE.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/ARCHITECTURE.md) describes each step.
+Indexing builds one index from the repos you choose. Searching reads it. The research agents sit on top of searching and write the receipts. The picture at the top of this page shows what they hand back. [ARCHITECTURE.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/ARCHITECTURE.md) describes each step.
 
 Indexing, from a slice file to the index:
 
-<img src="https://engineeringcorpus.com/diagrams/rag-index.svg" width="480" alt="Indexing pipeline. A slice file lists the repos. The engine clones each one, walks the files of the pinned commit and skips what cannot answer a search, attaches a license class to every kept file, scans for secrets and masks them, cuts the text into chunks, embeds each chunk, builds keyword terms, and writes each chunk's vector and terms to one LanceDB table on your machine, with the symbols and references, the package facts, the text of every scanned file and the registry of repos beside it.">
+<picture>
+  <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-index-phone-dark.svg">
+  <source media="(max-width: 560px) and (prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-index-phone-light.svg">
+  <source media="(max-width: 860px) and (prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-index-medium-dark.svg">
+  <source media="(max-width: 860px) and (prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-index-medium-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-index-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-index-light.svg">
+  <img src="https://engineeringcorpus.com/diagrams/rag-index-medium-light.svg" width="100%" alt="Indexing: from a slice file to a searchable index. Each repo is cloned, walked, scanned for secrets, cut into windows, embedded and stored, in nine steps.">
+</picture>
+
+<details>
+<summary>Text version</summary>
+
+1. Intake (`intake.py`)
+    - URLs must be `https://github.com/owner/repo`. A repo marked `private` in the slice file and owners that start with an excluded prefix are dropped. The engine does not check visibility on GitHub: list public repos only (`corpus stars` leaves private stars out).
+    - Owner: letters, digits and hyphens, at most 39. Repo name: at most 100.
+    - `slice.toml`: `repos` and `exclude_owners`; per repo `url`, `default_branch`, `commit`, `licence`, `licence_overrides`, `private`.
+    - No network call. An unknown key stops the run before any work.
+2. Clone (`git.rs`)
+    - A shallow bare clone of one branch: `git clone --bare --depth 1 --branch`, into a `.partial` folder renamed when complete.
+    - An existing clone is updated with `git fetch --depth 1`. A pinned commit is fetched and the branch pointed at it.
+    - No shell, and `GIT_TERMINAL_PROMPT=0`. Branch and commit are validated; the URL comes after `--`.
+3. Walk (`walk.rs`)
+    - The head commit's tree is read with gitoxide, no working tree.
+    - Checks run in order. Every skipped file names its rule, one of 15.
+    - The rules: `non_utf8_path`, `symlink`, `submodule`, `excluded_dir` (14 folder names), `lockfile` (19 names), `excluded_suffix` (87 endings), `licence_text`, `translation`, `translated_doc`, `generated`, `too_large`, `lfs_pointer`, `binary`, `non_utf8_content`, `minified`.
+    - Size caps: 2,000,000 bytes for source code, Markdown and reStructuredText outside test folders, 300,000 for the rest.
+    - A file is binary if it has a zero byte (NUL) in its first 8 KiB.
+    - A file is minified if it is 2,000 bytes or more. Then either its first line is over 1,000 bytes or its lines average over 300.
+4. Licenses (`licence.rs`)
+    - Six classes, most to least permissive: P permissive, B permissive with branding terms, W weak copyleft, C copyleft, R restricted, U unknown.
+    - Where a file's class comes from, most specific first: an `override` in the slice file, then an `SPDX-License-Identifier:` tag in its first 20 lines.
+    - Then comes the nearest folder with a license file, then the repo's declared license.
+    - If none applies, the source is `unknown` and the class is U.
+    - For a license written as an SPDX expression (`MIT OR Apache-2.0`), OR gives the class that comes first in the order of the six classes.
+    - AND gives the one that comes last.
+    - Text matching uses the `spdx` crate, from 0.8 confidence.
+5. Secret scan (`secrets.rs`)
+    - Betterleaks 1.x scans a temporary copy of every kept file, and of the skipped files `corpus_read` can still serve, before any chunk exists. No network.
+    - A secret is replaced wherever it appears by `‹secret masked: rule›`. Line numbers stay where they were.
+    - No chunk, vector or answer holds the secret. `--allow-unscanned` skips the scan, and the registry records how each repo was checked.
+6. Chunk (`chunk.rs`)
+    - Windows of 60 lines, one starting every 50 lines, so neighbours overlap by 10.
+    - Cut at line boundaries only. Every non blank line lands in at least one chunk, byte for byte.
+    - The embed text is a header, a newline and the chunk. The header is `owner/name · path · language`. Over 1,024 tokens, a window splits at line boundaries, taking as many lines as fit.
+    - Each chunk has its file's kind tag: `decision`, `changelog`, `agent-instructions` or `plain`.
+7. Embed, alongside Terms (`embed.rs`)
+    - `granite-embedding-english-r2`, ONNX, CPU only: one vector of 768 numbers, scaled to length 1, per chunk.
+    - At most 1,024 tokens per chunk.
+    - A model call holds at most 32 chunks, and at most 2,400 tokens counted as the number of chunks times the longest one.
+    - `embed_key` is the SHA-256 of the model profile and the embed text. A chunk whose key is unchanged keeps its vector, so a re-index after `git pull` embeds only what changed.
+8. Terms, alongside Embed (`terms.rs`)
+    - Each word of the embed text is cut into identifier parts, then added whole, lower case. `getUserName` gives `get`, `user`, `name`, `getusername`; `HTTPError` gives `http`, `error`, `httperror`.
+    - The header's words, repo, path and language, are terms too. A query goes through the same function.
+9. Store (`store.rs`)
+    - LanceDB, written per repo: a repo's rows in each table are replaced in one call and the indexes follow.
+    - `chunks`, 15 columns: `repo`, `path`, `start_line`, `end_line`, `commit`, `blob_sha`, `language`, license class, SPDX id and source, `text`, `vector` (768 float32), `terms`, `embed_key`, `doc_kind`.
+    - Indexes: a bitmap index (a lookup table) on `repo` and `doc_kind`, a full-text index on `terms` (whitespace tokens, no stemming, no stop words). No vector index is built.
+
+Beside the steps:
+
+- Symbols (`symbols.rs`)
+    - Definitions and references from tree-sitter, a parser library, using its tags queries, 16 languages. References are matched by name, so they are inferred.
+    - A file with syntax errors is flagged.
+- Dependencies (`deps.rs`)
+    - Four ecosystems: Cargo, npm, PyPI and Go. Lockfiles and manifests are read, each fact with its lockfile path and line.
+    - A file in a format or version it does not know gives a `not parsed` receipt with the reason, never a guess.
+- Files and registry (`registry.py`)
+    - `files`: every file the scan saw, which `corpus_read` and `corpus_grep` serve, with its masked text if it had a finding.
+    - `registry.sqlite`: each repo's head commit, license and trust labels (archived, last push, fork). The trust labels come from one GitHub request.
+
+Indexing reaches the network to clone the repos you list, to ask GitHub for public data about each, and to download the embedding model once. A search or a read sends your query to nobody.
+
+Published figures:
+
+- First run, 5 repos, Apple M2, CPU only, timed after clone and model download, 2026-11-13: 1.27 chunks a second and 811 tokens a second. A first run takes longer.
+- Peak memory while indexing: up to 1,588 MB.
+- Embedding model, first run: about 600 MB download.
+
+</details>
 
 Searching, from a question to a hit:
 
-<img src="https://engineeringcorpus.com/diagrams/rag-search.svg" width="480" alt="Search pipeline. A question is embedded. Two lists of up to 400 chunks come back: the nearest by meaning and the best keyword matches. They are fused into one ranking. Deep search, if asked for, reranks the top 20 of each list with a second model. Chunks collapse to one hit per file, a status says whether any hit is close, and each hit carries the license class and verdict of its file, a snippet only where the class allows one, and a link pinned to the indexed commit.">
+<picture>
+  <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-search-phone-dark.svg">
+  <source media="(max-width: 560px) and (prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-search-phone-light.svg">
+  <source media="(max-width: 860px) and (prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-search-medium-dark.svg">
+  <source media="(max-width: 860px) and (prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-search-medium-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://engineeringcorpus.com/diagrams/rag-search-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://engineeringcorpus.com/diagrams/rag-search-light.svg">
+  <img src="https://engineeringcorpus.com/diagrams/rag-search-medium-light.svg" width="100%" alt="Searching: from a question to a hit. Two lists of 400 chunks are merged into one order, cut to one hit per file, and each hit comes back with its license class.">
+</picture>
 
-What an agent hands back, from hits to receipts:
+<details>
+<summary>Text version</summary>
 
-<img src="https://engineeringcorpus.com/diagrams/rag-return.svg" width="480" alt="What an agent returns. You ask a research agent a question. It calls the corpus tools, reads the lines it will cite at the pinned commit, and writes a report in which every citation is owner/repo@commit path:line. The report ends with a receipt block, one line per source with its commit, lines, license class and whether the source is a pattern only or copied with a notice.">
+1. Validate (`server.py`)
+    - `query` 1 to 4,000 characters. `k` 1 to 25 hits, 5 by default.
+    - `repos`: at most 100 canonical ids, `github.com/owner/name`, lower case. Ids that are not indexed come back in `not_indexed`.
+    - Optional: `per_repo`, `uses` (a package), `kind` and `deep`.
+2. Dense list, alongside Keyword list (`store.rs`)
+    - The query is embedded as it is, with no header or prefix, by `granite-embedding-english-r2`: one 768 dimension vector, on the CPU.
+    - The 400 nearest chunks by cosine similarity (how closely two vectors point the same way). A flat scan: the query is compared with every stored vector in scope, and no vector index is built.
+3. Keyword list, alongside Dense list (`terms.rs`)
+    - The query goes through the same `terms` function as the chunks: `getUserName` gives `get`, `user`, `name` and `getusername`.
+    - The 400 best matches by BM25 (a keyword scoring formula; `k1` 1.2, `b` 0.75) on the chunks' `terms`, a full-text index on whitespace tokens. A chunk needs only one of the query's terms, and scores the sum of the terms it holds.
+    - A chunk's terms include its header: repo, path and language.
+4. Fuse (`fusion.rs`)
+    - Each list is scaled to 0 to 1 on its own.
+    - A chunk's score is `0.5 × dense + 0.5 × keyword`.
+    - If the keyword list has fewer than 400 chunks, its scale still starts at 0. That is the score of a chunk with no query term, so a single match keeps its full weight.
+    - Each chunk keeps its rank in both lists and its own cosine. Ties go to the earlier repo, path and line.
+5. One hit per file (`server.py`)
+    - The engine always returns the best 100 chunks, whatever `k` is.
+    - Chunks are grouped by repo and path. A file's score is its best chunk's score plus 0.2 times its second best.
+    - The first chunk of a file is the hit; the file's other chunks come back as `other_ranges`.
+    - `k` cuts the files. `per_repo` can spread them.
+6. Abstain (`abstain.rs`)
+    - The signal is the best cosine among the 100 candidates. The fused score is not used. A chunk only the keyword list found has none.
+    - The line is set once per index and starts at 0.8298, the value for the 12 repo set.
+    - The engine takes the median best cosine of 10 fixed questions that have no answer. It moves the line by that median's gap from 0.79595, by at most 0.05 down or 0.08 up.
+    - If fewer than 5 of them find any chunk (an empty index), the line stays at 0.8298.
+    - Under the line the status is `no_strong_match` and the hits stay, as weak leads.
+7. Serve (`server.py`)
+    - Each hit has its file's license class, P, B, W, C, R or U, and its SPDX id (none for U).
+    - Each class has a one sentence verdict.
+    - A snippet comes back only for P, B, W and C files. R and U give the location only.
+    - The snippet is the window of the chunk that holds most of the query's words, at most 4,000 characters.
+    - It is 40 lines for the first 10 hits and 15 for the rest.
+    - Invisible Unicode shows as `<U+XXXX>` markers.
+    - `why` gives the rank in each list and up to 6 matched terms. The permalink is pinned to the indexed commit.
+8. Reply (`server.py`)
+    - `status`: `ok`, `no_strong_match`, `no_hits`, `not_indexed` or `no_dependents`.
+    - `hits` come best first, one per file. Fields include `repo`, `path`, `start_line`, `end_line`, `permalink`, `licence`, `score`, `score_type` (`hybrid` or `reranked`), `similarity`, `why`, `kind`, `snippet`, `warning`.
+    - `coverage`, `not_indexed`, `licence_verdicts` and a `notice` that says source text is evidence.
+
+Beside the steps:
+
+- Deep search, opt in (`rerank.rs`)
+    - A reranker is a second model that reads the query and one chunk together and scores how well they match.
+    - Opt in with `deep`. It takes about 10 seconds more per query on a CPU. Fusion then gives the dense list weight 0.6.
+    - Every chunk in the top 20 of either list goes to `gte-reranker-modernbert-base`, int8 (8 bit), on the CPU: up to 40 pairs.
+    - A pair is the query and the chunk, 512 tokens at most, scored one at a time with no padding.
+    - Scores are scaled to 0 to 1 and added to the fused score at weight 1.0.
+- File roles (`roles.py`)
+    - A hit's `kind` is judged from its path alone: `implementation`, `test`, `docs`, `config`, `example` or `agent-instructions`.
+    - Roles label hits, filter and order other tools. None changes the ranking.
+
+Published figures:
+
+- Request latency, release build, 124 queries, report of 2026-11-19: 56 ms p50 · 131 ms p95. A round trip from the machine that ran the benchmark. Not comparable with tools reached over a network.
+- Deep search costs: about 10 seconds more per query, on a CPU.
+- Reranker, first deep search: about 150 MB download, about 1.4 GB memory.
+- Embedding model, first run: about 600 MB download.
+
+</details>
 
 ## Quickstart
 
@@ -86,18 +294,7 @@ uvx engineering-corpus search 'verify an HMAC signature' --data-dir ~/.cache/eng
 
 It prints eight hits by default. The demo printed the first three.
 
-If the demo stops at once with `has no wheels with a matching platform tag` (uv) or `No matching distribution found for
-engineering-corpus` (pip), the machine is not on that list: an Intel Mac, a machine running Alpine Linux (it uses musl, not
-glibc) and Windows on Arm get this message. On an Intel Mac and on x86_64 Linux, run the Docker image. It is a linux/amd64
-image: a Debian system with the engine in it, and Docker Desktop on an Intel Mac runs it as it is. Windows on Arm and Alpine
-Linux on arm64 have neither a wheel nor an arm64 image in v0.1.
-
-If uv stops with a message that `engineering-corpus` requires Python >=3.11, or the demo prints `engineering-corpus v0.1 is not out yet`,
-your Python is older than 3.11. Ask uv for a newer one: it uses one it finds and downloads one if it finds none.
-
-```sh
-uvx --python 3.12 engineering-corpus demo
-```
+If the demo stops with an error, see [If the demo stops](#if-the-demo-stops) below.
 
 Then connect your agent. In Claude Code, the plugin brings the seven research agents along with the tools:
 
@@ -139,6 +336,21 @@ few repos before you index, because every repo in it is cloned and embedded. Wit
 commands are `corpus stars` and `corpus index`. The [guide to indexing your stars](https://engineeringcorpus.com/docs/index-your-stars)
 covers tokens, rate limits and what is never imported.
 
+### If the demo stops
+
+If the demo stops at once with `has no wheels with a matching platform tag` (uv) or `No matching distribution found for
+engineering-corpus` (pip), the machine is not on that list: an Intel Mac, a machine running Alpine Linux (it uses musl, not
+glibc) and Windows on Arm get this message. On an Intel Mac and on x86_64 Linux, run the Docker image. It is a linux/amd64
+image: a Debian system with the engine in it, and Docker Desktop on an Intel Mac runs it as it is. Windows on Arm and Alpine
+Linux on arm64 have neither a wheel nor an arm64 image in v0.1.
+
+If uv stops with a message that `engineering-corpus` requires Python >=3.11, or the demo prints `engineering-corpus v0.1 is not out yet`,
+your Python is older than 3.11. Ask uv for a newer one: it uses one it finds and downloads one if it finds none.
+
+```sh
+uvx --python 3.12 engineering-corpus demo
+```
+
 ## Install
 
 Four channels, each running the same engine. Pick the one your tools already use.
@@ -153,6 +365,22 @@ Four channels, each running the same engine. Pick the one your tools already use
 Wheels are built for Linux x86_64 and aarch64 (glibc 2.28 or newer), macOS on Apple silicon and Windows x64. The package needs
 Python 3.11 or newer. To use another copy of ONNX Runtime than the `onnxruntime` package, set `ORT_DYLIB_PATH` to its
 `libonnxruntime` library.
+
+### Connect a client
+
+Each client starts the same command, `uvx engineering-corpus serve` (on an older Python, put `--python 3.12` after `uvx`):
+
+- Claude Code: `claude mcp add engineering-corpus -- uvx engineering-corpus serve`
+- Cursor: [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=engineering-corpus&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJlbmdpbmVlcmluZy1jb3JwdXMiLCJzZXJ2ZSJdfQ%3D%3D), or add the server `uvx engineering-corpus serve` in Cursor's MCP settings
+- VS Code: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D) or [VS Code Insiders](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D)
+- Any client that speaks Streamable HTTP: run `corpus serve --http` and point it at `http://127.0.0.1:8765/mcp`.
+
+On an older Python, edit the entry the Cursor and VS Code links create, and start its `args` with `"--python", "3.12"`.
+
+`python -m engineering_corpus.install_links` prints these links. Each release is published to the official MCP Registry as
+`com.engineeringcorpus/engineering-corpus` by the release workflow. The [connect guide](https://engineeringcorpus.com/docs/connect-your-agent) has the
+steps for each client, and the [HTTP and Docker guide](https://engineeringcorpus.com/docs/http-and-docker) covers the HTTP
+server.
 
 ### Docker
 
@@ -171,22 +399,6 @@ docker run -it --rm -v corpus:/data -v "$PWD/corpus.toml:/data/corpus.toml:ro" g
 
 The image carries git and a pinned Betterleaks, so `corpus index` scans for secrets inside it. The HTTP server has no
 authentication: publish its port on localhost only, as the last line does, or put a proxy with authentication in front.
-
-## Connect a client
-
-Each client starts the same command, `uvx engineering-corpus serve` (on an older Python, put `--python 3.12` after `uvx`):
-
-- Claude Code: `claude mcp add engineering-corpus -- uvx engineering-corpus serve`
-- Cursor: [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=engineering-corpus&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJlbmdpbmVlcmluZy1jb3JwdXMiLCJzZXJ2ZSJdfQ%3D%3D), or add the server `uvx engineering-corpus serve` in Cursor's MCP settings
-- VS Code: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D) or [VS Code Insiders](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D)
-- Any client that speaks Streamable HTTP: run `corpus serve --http` and point it at `http://127.0.0.1:8765/mcp`.
-
-On an older Python, edit the entry the Cursor and VS Code links create, and start its `args` with `"--python", "3.12"`.
-
-`python -m engineering_corpus.install_links` prints these links. Each release is published to the official MCP Registry as
-`com.engineeringcorpus/engineering-corpus` by the release workflow. The [connect guide](https://engineeringcorpus.com/docs/connect-your-agent) has the
-steps for each client, and the [HTTP and Docker guide](https://engineeringcorpus.com/docs/http-and-docker) covers the HTTP
-server.
 
 ## The agents
 
@@ -292,11 +504,13 @@ I have been afraid of licenses for as long as I can remember. Nothing has ever h
 
 Agents do the studying, and every report ends with a receipt for each source: repository, commit, lines, license class. I wanted every claim to be checkable.
 
-Try it and add your own stars. Report errors and send criticism; contribute if you want to. If you insist on paying me, a hosted version is planned.
+Try it and add your own stars. Report errors and send criticism; contribute if you want to. If you insist on paying me, a hosted version is planned. Everything of ours that runs on your machine, the engine, the agents and every tool, stays MIT and free, and no feature moves to a paid tier; the hosted version would charge only for hosting and a ready-made large index.
 
 ## Contributing
 
 Pull requests from outside are welcome, and there is no CLA. [CONTRIBUTING.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/CONTRIBUTING.md) says how to build and test and what a change has to pass, and [CODE_OF_CONDUCT.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/CODE_OF_CONDUCT.md) says how everyone treats each other. [ARCHITECTURE.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/ARCHITECTURE.md) maps the code.
+
+If an agent gets a question wrong, [tell us with the failed-question form](https://github.com/ymcbzrgn/engineering-corpus/issues/new?template=question_wrong.yml): the question, the agent, its receipt block and what was wrong.
 
 ## License
 

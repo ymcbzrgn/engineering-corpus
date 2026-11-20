@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "benchmark": "public head-to-head",
-  "generated": "2026-11-12T16:49:37Z",
+  "generated": "2026-11-19T17:49:03Z",
   "inputs": "e93991adb2d96cf29da651010f43d4a5321f91e0b974f7fd843f42209057704b",
   "tokenizer": "o200k_base",
   "tracks": [
@@ -29,9 +29,9 @@
             "mrr": 0.9946236559139786
           },
           "unjudged_at_10": 0.09135004042037187,
-          "latency_p50_ms": 166.9362089887727,
-          "latency_p95_ms": 492.0843295636587,
-          "tokens_per_relevant_hit": 3470.390048154093,
+          "latency_p50_ms": 55.85425003664568,
+          "latency_p95_ms": 131.45094640785828,
+          "tokens_per_relevant_hit": 1806.0256821829855,
           "strata": {
             "config-docs": {
               "queries": 16,

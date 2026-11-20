@@ -5,7 +5,7 @@ open-source projects solved your problem and cite every source. The engine is a 
 [uv](https://docs.astral.sh/uv/), pinned to the same version as this package.
 
 ```sh
-npx engineering-corpus demo      # index two small repos and try three searches
+npx engineering-corpus demo      # index two small repos and try two searches
 npx engineering-corpus serve     # the MCP server over stdio
 ```
 

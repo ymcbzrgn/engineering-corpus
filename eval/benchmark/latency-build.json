@@ -1,4 +1,4 @@
 {
   "schema": 1,
-  "note": ""
+  "note": "Ours was measured on the release-build wheel 0.1.0.dev1 (macOS arm64), installed from TestPyPI into a fresh environment, on an Apple M2 laptop (8 cores, 16 GB), CPU only, recorded on 2026-11-18."
 }
