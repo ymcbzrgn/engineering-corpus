@@ -292,9 +292,9 @@ def test_the_changelog_follows_the_index_format_convention() -> None:
 
 
 def test_the_0_1_0_section_is_dated_the_day_the_release_goes_out() -> None:
-    # The packages are published on the evening of 2026-11-23, and the draft GitHub Release is cut from this section.
+    # The packages are published on the evening of 2026-11-25, and the draft GitHub Release is cut from this section.
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert re.search(r"^## \[0\.1\.0\] - 2026-11-23$", changelog, re.MULTILINE)
+    assert re.search(r"^## \[0\.1\.0\] - 2026-11-25$", changelog, re.MULTILINE)
 
 
 def test_the_changelog_has_no_bold_labels_or_dashes() -> None:

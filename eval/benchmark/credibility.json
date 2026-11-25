@@ -23,7 +23,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-recall-20"
@@ -36,7 +36,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-ndcg-10"
@@ -49,7 +49,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/metrics/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-mrr"
@@ -62,7 +62,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/unjudged_at_10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-unjudged-10"
@@ -75,7 +75,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/metrics/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-recall-20"
@@ -88,7 +88,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/metrics/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-ndcg-10"
@@ -101,7 +101,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/metrics/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-mrr"
@@ -114,7 +114,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/unjudged_at_10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-unjudged-10"
@@ -127,7 +127,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-recall-20"
@@ -140,7 +140,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-ndcg-10"
@@ -153,7 +153,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/metrics/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-mrr"
@@ -166,7 +166,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/unjudged_at_10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-unjudged-10"
@@ -179,7 +179,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-recall-20"
@@ -192,7 +192,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-ndcg-10"
@@ -205,7 +205,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/metrics/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-mrr"
@@ -218,7 +218,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/unjudged_at_10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-unjudged-10"
@@ -432,7 +432,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/queries",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "queries-asked-per-tool"
@@ -445,7 +445,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-queries-answered"
@@ -458,7 +458,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-errors"
@@ -471,7 +471,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-queries-answered"
@@ -484,7 +484,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-errors"
@@ -497,7 +497,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-queries-answered"
@@ -510,7 +510,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-errors"
@@ -523,7 +523,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-queries-answered"
@@ -536,7 +536,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-errors"
@@ -549,7 +549,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-query-recall-20"
@@ -562,7 +562,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-query-ndcg-10"
@@ -575,7 +575,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-query-mrr"
@@ -588,7 +588,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-query-queries-answered"
@@ -601,7 +601,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/other_forms/query/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-query-errors"
@@ -614,7 +614,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-query-recall-20"
@@ -627,7 +627,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-query-ndcg-10"
@@ -640,7 +640,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-query-mrr"
@@ -653,7 +653,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-query-queries-answered"
@@ -666,7 +666,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/other_forms/query/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-query-errors"
@@ -679,7 +679,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-query-recall-20"
@@ -692,7 +692,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-query-ndcg-10"
@@ -705,7 +705,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/mrr",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-query-mrr"
@@ -718,7 +718,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/answered",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-query-queries-answered"
@@ -731,7 +731,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/other_forms/query/errors",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-query-errors"
@@ -755,7 +755,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/how-to",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "queries-of-kind-how-to"
@@ -768,7 +768,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/config-docs",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "queries-of-kind-config-docs"
@@ -781,7 +781,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/identifier",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "queries-of-kind-identifier"
@@ -794,7 +794,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/strata/turkish-translated",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "queries-of-kind-turkish-translated"
@@ -807,7 +807,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/how-to/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-how-to-recall-20"
@@ -820,7 +820,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/how-to/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-how-to-ndcg-10"
@@ -833,7 +833,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/config-docs/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-config-docs-recall-20"
@@ -846,7 +846,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/config-docs/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-config-docs-ndcg-10"
@@ -859,7 +859,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/identifier/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-identifier-recall-20"
@@ -872,7 +872,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/identifier/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-identifier-ndcg-10"
@@ -885,7 +885,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/turkish-translated/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-turkish-translated-recall-20"
@@ -898,7 +898,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/strata/turkish-translated/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-turkish-translated-ndcg-10"
@@ -911,7 +911,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/how-to/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-how-to-recall-20"
@@ -924,7 +924,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/how-to/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-how-to-ndcg-10"
@@ -937,7 +937,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/config-docs/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-config-docs-recall-20"
@@ -950,7 +950,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/config-docs/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-config-docs-ndcg-10"
@@ -963,7 +963,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/identifier/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-identifier-recall-20"
@@ -976,7 +976,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/identifier/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-identifier-ndcg-10"
@@ -989,7 +989,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/turkish-translated/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-turkish-translated-recall-20"
@@ -1002,7 +1002,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/strata/turkish-translated/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-turkish-translated-ndcg-10"
@@ -1015,7 +1015,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/how-to/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-how-to-recall-20"
@@ -1028,7 +1028,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/how-to/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-how-to-ndcg-10"
@@ -1041,7 +1041,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/config-docs/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-config-docs-recall-20"
@@ -1054,7 +1054,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/config-docs/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-config-docs-ndcg-10"
@@ -1067,7 +1067,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/identifier/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-identifier-recall-20"
@@ -1080,7 +1080,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/identifier/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-identifier-ndcg-10"
@@ -1093,7 +1093,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/turkish-translated/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-turkish-translated-recall-20"
@@ -1106,7 +1106,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/strata/turkish-translated/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-turkish-translated-ndcg-10"
@@ -1119,7 +1119,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/how-to/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-how-to-recall-20"
@@ -1132,7 +1132,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/how-to/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-how-to-ndcg-10"
@@ -1145,7 +1145,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/config-docs/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-config-docs-recall-20"
@@ -1158,7 +1158,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/config-docs/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-config-docs-ndcg-10"
@@ -1171,7 +1171,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/identifier/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-identifier-recall-20"
@@ -1184,7 +1184,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/identifier/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-identifier-ndcg-10"
@@ -1197,7 +1197,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/recall@20",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-turkish-translated-recall-20"
@@ -1210,7 +1210,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/ndcg@10",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-turkish-translated-ndcg-10"
@@ -1234,7 +1234,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/latency_p50_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-latency-p50"
@@ -1247,7 +1247,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/latency_p95_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "ours-latency-p95"
@@ -1260,7 +1260,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/latency_p50_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-latency-p50"
@@ -1273,7 +1273,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/latency_p95_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "github-keywords-latency-p95"
@@ -1286,7 +1286,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/latency_p50_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-latency-p50"
@@ -1299,7 +1299,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/latency_p95_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "searchcode-keywords-latency-p95"
@@ -1312,7 +1312,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/latency_p50_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-latency-p50"
@@ -1325,7 +1325,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/latency_p95_ms",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "sourcegraph-keywords-latency-p95"
@@ -5082,7 +5082,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=engineering-corpus][form=query]/metrics/recall@20",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "ours-recall-20"
@@ -5095,7 +5095,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=engineering-corpus][form=query]/metrics/ndcg@10",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "ours-ndcg-10"
@@ -5108,7 +5108,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=engineering-corpus][form=query]/metrics/mrr",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "ours-mrr"
@@ -5121,7 +5121,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=github][form=keywords]/metrics/recall@20",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "github-keywords-recall-20"
@@ -5134,7 +5134,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=github][form=keywords]/metrics/ndcg@10",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "github-keywords-ndcg-10"
@@ -5147,7 +5147,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=github][form=keywords]/metrics/mrr",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "github-keywords-mrr"
@@ -5160,7 +5160,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=searchcode][form=keywords]/metrics/recall@20",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "searchcode-keywords-recall-20"
@@ -5173,7 +5173,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=searchcode][form=keywords]/metrics/ndcg@10",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "searchcode-keywords-ndcg-10"
@@ -5186,7 +5186,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=searchcode][form=keywords]/metrics/mrr",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "searchcode-keywords-mrr"
@@ -5199,7 +5199,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=sourcegraph][form=keywords]/metrics/recall@20",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "sourcegraph-keywords-recall-20"
@@ -5212,7 +5212,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=sourcegraph][form=keywords]/metrics/ndcg@10",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "sourcegraph-keywords-ndcg-10"
@@ -5225,7 +5225,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-b.json",
             "pointer": "/tracks[id=B]/tools[tool=sourcegraph][form=keywords]/metrics/mrr",
-            "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f",
+            "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88",
             "date": "2026-11-13"
           },
           "key": "sourcegraph-keywords-mrr"
@@ -7346,7 +7346,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=engineering-corpus][form=query]/tokens_per_relevant_hit",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "published-ours"
@@ -7359,7 +7359,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=github][form=keywords]/tokens_per_relevant_hit",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "published-github-keywords"
@@ -7372,7 +7372,7 @@
           "source": {
             "path": "eval/benchmark/sources/track-a.json",
             "pointer": "/tracks[id=A]/tools[tool=searchcode][form=keywords]/tokens_per_relevant_hit",
-            "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a",
+            "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956",
             "date": "2026-11-19"
           },
           "key": "published-searchcode-keywords"

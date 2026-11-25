@@ -243,8 +243,8 @@
     "Latency is each request's round trip from the machine that ran the benchmark: ours is a local stdio server and the others are reached over the network, so it is not a like-for-like speed comparison."
   ],
   "notes": [
-    "Files a tool returned that are not judged yet count as not relevant, so every tool's numbers are lower bounds until its pool is judged (Unjudged@10 is the share of its top ten with no grade).",
-    "Only the first 10 files of each answer were judged: a file ranked 11 to 20 that no earlier round graded counts as not relevant, so Recall@20 is a lower bound for every tool.",
+    "Files a tool returned that are not judged yet count as not relevant, so grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and one that only another tool returned lowers the others' (Unjudged@10 is the share of its top ten with no grade).",
+    "Only the first 10 files of each answer were judged: a file ranked 11 to 20 that no earlier round graded counts as not relevant, so grading ranks 11 to 20 could move any tool's Recall@20 either way.",
     "Track A asks each tool in the repo its answer lives in; the cross-repo queries are scored apart, as track B.",
     "Tokens per relevant hit counts the answer as an agent reads it, in o200k_base tokens (an approximation of Claude's); n/a where a tool has no agent-facing answer."
   ]

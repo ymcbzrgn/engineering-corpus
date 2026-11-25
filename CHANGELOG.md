@@ -13,7 +13,7 @@ never served. `tests/test_public_repo.py` keeps these lines in step with the eng
 
 Index format: 1
 
-## [0.1.0] - 2026-11-23
+## [0.1.0] - 2026-11-25
 
 Index format: 1
 

@@ -1244,6 +1244,17 @@ def test_no_caveat_calls_a_score_a_lower_bound() -> None:
             assert "lower bound" not in headline["title"].lower(), headline["id"]
 
 
+@pytest.mark.parametrize("name", ["track-a.json", "track-b.json"])
+def test_the_notes_of_the_tracked_track_reports_call_no_score_a_lower_bound(name: str) -> None:
+    """The same rule for the notes the two track reports carry: a file nobody graded can lower a tool's score as well
+    as raise it, so the two notes about ungraded files say "either way", never "lower bound"."""
+    notes = json.loads((ROOT / "eval" / "benchmark" / "sources" / name).read_text("utf-8"))["notes"]
+    assert not [note for note in notes if re.search(r"lower[ -]bound", note, re.IGNORECASE)]
+    about_ungraded = [note for note in notes if note.startswith(("Files a tool returned", "Only the first"))]
+    assert len(about_ungraded) == 2
+    assert all("either way" in note for note in about_ungraded)
+
+
 def test_the_first_run_is_summarised_from_the_run_log_and_the_stored_chunks_with_rates_and_a_total(
     tmp_path: Path,
 ) -> None:

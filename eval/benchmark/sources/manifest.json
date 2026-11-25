@@ -4,7 +4,7 @@
     "track-a.json": {
       "origin": "data/bench/report/benchmark-track-a.json",
       "date": "2026-11-19",
-      "sha256": "6d83ea6d1e02849a1f9c3c798e50c754dc74f9b3ef14024f189755033b3e017a"
+      "sha256": "7c3d9c0cf7c77d2b8e80448184f3d2ea01b8386ba5a5997778d52250bbf27956"
     },
     "track-a-bound.json": {
       "origin": "data/bench/final/validity-pool.json",
@@ -29,7 +29,7 @@
     "track-b.json": {
       "origin": "data/bench/report-final-b/benchmark-track-b.json",
       "date": "2026-11-13",
-      "sha256": "a5ffbc99b58a12258f5f164fb60bd546969c60d9fec49eff01d6a567809ea15f"
+      "sha256": "1ecf12678262242d0e27743699c94b8aa3c3b52ed636657ba26bd7fca2144f88"
     },
     "track-b-score.json": {
       "origin": "data/bench/reports/o32-trackb-figures.json",
