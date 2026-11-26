@@ -194,8 +194,9 @@ def test_the_readme_and_architecture_list_every_place_the_engine_reaches_the_net
         path.relative_to(python).as_posix() for path in python.rglob("*.py") if network.search(path.read_text("utf-8"))
     }
     # A new module that talks to the network has to be added here, and so to ARCHITECTURE.md's list, on purpose.
-    # `bench/public.py` is the dev-only benchmark of other tools, outside what a user's engine does.
-    assert callers == {"github.py", "bench/public.py"}
+    # `bench/public.py` and `bench/tool_comparison.py` are the dev-only benchmarks of other tools, outside what a
+    # user's engine does.
+    assert callers == {"github.py", "bench/public.py", "bench/tool_comparison.py"}
     core = ROOT / "crates" / "corpus-core" / "src"
     reaching = {p.name for p in core.glob("*.rs") if re.search(r'hf_hub|Command::new\("git"\)', p.read_text("utf-8"))}
     assert reaching == {"embed.rs", "rerank.rs", "git.rs"}
@@ -207,6 +208,7 @@ def test_the_readme_and_architecture_list_every_place_the_engine_reaches_the_net
         assert named in section, named
     # The README counts four cases; the benchmark's other tools are the fourth, and the page says so too.
     assert "`corpus bench`" in section and "`--tool`" in section
+    assert "`bench/tool_comparison.py`" in section  # the by-hand comparison script names its own network use
     section = README[README.index("It reaches the network in four cases") :]
     section = section[: section.index("\n\n## ")]
     for named in ("GitHub API", "`api.github.com`", "`git`", "Hugging Face", "embedding model", "reranker"):

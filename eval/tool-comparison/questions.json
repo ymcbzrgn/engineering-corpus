@@ -1,0 +1,831 @@
+{
+ "schema": 1,
+ "status": "FROZEN by the commit that adds this file (2026-11-26, after 18:30); any later change is a deviation listed in the results",
+ "written": "2026-11-26",
+ "questions": [
+  {
+   "id": "A1",
+   "pool": "A",
+   "class": "api",
+   "repos": [
+    "sindresorhus/ky"
+   ],
+   "question": "With ky, how do I retry a failed request up to 5 times, and which HTTP methods and status codes are retried by default?",
+   "source": "ky README, option `retry`",
+   "scope": {
+    "repo": "sindresorhus/ky"
+   },
+   "must_have": [
+    {
+     "id": "A1.1",
+     "fact": "`retry: 5` (a number) or `retry: {limit: 5}` sets the retry limit; the default limit is 2.",
+     "evidence": [
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "^- `limit`: `2`"
+      },
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "If `retry` is a number, it will be used as `limit`"
+      }
+     ]
+    },
+    {
+     "id": "A1.2",
+     "fact": "By default only get, put, head, delete, options, trace and query are retried (not post or patch).",
+     "evidence": [
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "^- `methods`:"
+      }
+     ]
+    },
+    {
+     "id": "A1.3",
+     "fact": "By default these status codes are retried: 408, 413, 429, 500, 502, 503, 504.",
+     "evidence": [
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "^- `statusCodes`:"
+      }
+     ]
+    }
+   ],
+   "keywords": "retry limit status codes methods"
+  },
+  {
+   "id": "A2",
+   "pool": "A",
+   "class": "api",
+   "repos": [
+    "sindresorhus/ky"
+   ],
+   "question": "How do I run my own code on every ky request just before it is sent, for example to add an Authorization header, and share that setup across requests?",
+   "source": "ky README, option `hooks`, `ky.extend()`",
+   "scope": {
+    "repo": "sindresorhus/ky"
+   },
+   "must_have": [
+    {
+     "id": "A2.1",
+     "fact": "Use the `hooks.beforeRequest` hook: it runs right before the request is sent and may modify the request.",
+     "evidence": [
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "^###### hooks\\.beforeRequest"
+      },
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "modify the request right before it is sent"
+      }
+     ]
+    },
+    {
+     "id": "A2.2",
+     "fact": "Create a shared instance with `ky.extend({hooks: ...})` so the hook applies to every request made with it.",
+     "evidence": [
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "readme.md",
+       "pattern": "const api = ky\\.extend\\(\\{"
+      }
+     ]
+    }
+   ],
+   "keywords": "hooks before request extend"
+  },
+  {
+   "id": "A3",
+   "pool": "A",
+   "class": "api",
+   "repos": [
+    "pallets/itsdangerous"
+   ],
+   "question": "How do I create a signed token with itsdangerous that is only valid for one hour, and what do I catch when it has expired?",
+   "source": "itsdangerous docs, timed serializers",
+   "scope": {
+    "repo": "pallets/itsdangerous"
+   },
+   "must_have": [
+    {
+     "id": "A3.1",
+     "fact": "Use `URLSafeTimedSerializer(secret_key)` (or `TimedSerializer`); `dumps(data)` makes the token.",
+     "evidence": [
+      {
+       "repo": "github.com/pallets/itsdangerous",
+       "path": "src/itsdangerous/url_safe.py",
+       "pattern": "^class URLSafeTimedSerializer"
+      }
+     ]
+    },
+    {
+     "id": "A3.2",
+     "fact": "`loads(token, max_age=3600)` rejects a token older than 3600 seconds.",
+     "evidence": [
+      {
+       "repo": "github.com/pallets/itsdangerous",
+       "path": "src/itsdangerous/timed.py",
+       "pattern": "if age > max_age:"
+      }
+     ]
+    },
+    {
+     "id": "A3.3",
+     "fact": "An expired token raises `SignatureExpired`, a subclass of `BadSignature` (via `BadTimeSignature`).",
+     "evidence": [
+      {
+       "repo": "github.com/pallets/itsdangerous",
+       "path": "src/itsdangerous/exc.py",
+       "pattern": "^class SignatureExpired\\(BadTimeSignature\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "timed serializer max age expired"
+  },
+  {
+   "id": "A4",
+   "pool": "A",
+   "class": "api",
+   "repos": [
+    "fmtlib/fmt"
+   ],
+   "question": "How do I print the current time as hours and minutes with the fmt library in C++?",
+   "source": "fmt README, 'Print dates and times'",
+   "scope": {
+    "repo": "fmtlib/fmt"
+   },
+   "must_have": [
+    {
+     "id": "A4.1",
+     "fact": "Include `<fmt/chrono.h>` to format std::chrono types.",
+     "evidence": [
+      {
+       "repo": "github.com/fmtlib/fmt",
+       "path": "README.md",
+       "pattern": "#include <fmt/chrono\\.h>"
+      }
+     ]
+    },
+    {
+     "id": "A4.2",
+     "fact": "Pass `std::chrono::system_clock::now()` and a chrono format spec: `fmt::print(\"Time: {:%H:%M}\\n\", now)`.",
+     "evidence": [
+      {
+       "repo": "github.com/fmtlib/fmt",
+       "path": "README.md",
+       "pattern": "\\{:%H:%M\\}"
+      }
+     ]
+    },
+    {
+     "id": "A4.3",
+     "fact": "The chrono format specifiers are listed in the 'Chrono Format Specification' of the syntax page.",
+     "evidence": [
+      {
+       "repo": "github.com/fmtlib/fmt",
+       "path": "doc/syntax.md",
+       "pattern": "^## Chrono Format Specification"
+      }
+     ]
+    }
+   ],
+   "keywords": "chrono time format"
+  },
+  {
+   "id": "A5",
+   "pool": "A",
+   "class": "api",
+   "repos": [
+    "microsoft/markitdown"
+   ],
+   "question": "How do I convert a PDF file to Markdown with MarkItDown from Python, and which pip extra gives me PDF support?",
+   "source": "MarkItDown README, installation and usage",
+   "scope": {
+    "repo": "microsoft/markitdown"
+   },
+   "must_have": [
+    {
+     "id": "A5.1",
+     "fact": "Install with the `pdf` extra (`pip install 'markitdown[pdf]'`) or everything with `[all]`.",
+     "evidence": [
+      {
+       "repo": "github.com/microsoft/markitdown",
+       "path": "README.md",
+       "pattern": "^\\* `\\[pdf\\]`"
+      },
+      {
+       "repo": "github.com/microsoft/markitdown",
+       "path": "README.md",
+       "pattern": "pip install 'markitdown\\[all\\]'"
+      }
+     ]
+    },
+    {
+     "id": "A5.2",
+     "fact": "Create `MarkItDown()` and call `convert(\"file.pdf\")`; the Markdown is `result.markdown` (the README prints it).",
+     "evidence": [
+      {
+       "repo": "github.com/microsoft/markitdown",
+       "path": "README.md",
+       "pattern": "from markitdown import MarkItDown"
+      },
+      {
+       "repo": "github.com/microsoft/markitdown",
+       "path": "README.md",
+       "pattern": "print\\(result\\.markdown\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "convert pdf markdown install"
+  },
+  {
+   "id": "B1",
+   "pool": "B",
+   "class": "implementation",
+   "repos": [
+    "schollz/croc"
+   ],
+   "question": "How does croc agree on an encryption key between the sender and the receiver, and how is the data encrypted afterwards?",
+   "source": "croc README, 'How it works' topic; code reading",
+   "scope": {
+    "repo": "schollz/croc"
+   },
+   "must_have": [
+    {
+     "id": "B1.1",
+     "fact": "The two sides run a PAKE (password-authenticated key exchange) seeded by the shared code phrase (the `pake` package).",
+     "evidence": [
+      {
+       "repo": "github.com/schollz/croc",
+       "path": "src/croc/croc.go",
+       "pattern": "schollz/pake/v3"
+      },
+      {
+       "repo": "github.com/schollz/croc",
+       "path": "src/croc/croc.go",
+       "pattern": "c\\.Pake\\.Update\\(m\\.Bytes\\)"
+      }
+     ]
+    },
+    {
+     "id": "B1.2",
+     "fact": "Each side derives the shared session key with `SessionKey()`.",
+     "evidence": [
+      {
+       "repo": "github.com/schollz/croc",
+       "path": "src/croc/croc.go",
+       "pattern": "sharedKey, err := c\\.Pake\\.SessionKey\\(\\)"
+      }
+     ]
+    },
+    {
+     "id": "B1.3",
+     "fact": "The data is then encrypted with an AEAD cipher (AES-GCM) built from that key.",
+     "evidence": [
+      {
+       "repo": "github.com/schollz/croc",
+       "path": "src/croc/croc.go",
+       "pattern": "crypt\\.NewAESGCM\\(c\\.Key\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "key exchange encryption"
+  },
+  {
+   "id": "B2",
+   "pool": "B",
+   "class": "implementation",
+   "repos": [
+    "sherlock-project/sherlock"
+   ],
+   "question": "How does sherlock decide whether a username exists on a given site?",
+   "source": "sherlock README and site data format; code reading",
+   "scope": {
+    "repo": "sherlock-project/sherlock"
+   },
+   "must_have": [
+    {
+     "id": "B2.1",
+     "fact": "Each site entry in the site data has an `errorType`: `status_code`, `message` or `response_url`.",
+     "evidence": [
+      {
+       "repo": "github.com/sherlock-project/sherlock",
+       "path": "sherlock_project/sherlock.py",
+       "pattern": "error_type = net_info\\[\\\"errorType\\\"\\]"
+      }
+     ]
+    },
+    {
+     "id": "B2.2",
+     "fact": "`status_code`: an error status (or a status outside 200-299) means the username does not exist; `message`: the site's error text appears in the response body; `response_url`: a redirect to an error URL means it does not exist.",
+     "evidence": [
+      {
+       "repo": "github.com/sherlock-project/sherlock",
+       "path": "sherlock_project/sherlock.py",
+       "pattern": "\\\"response_url\\\" in error_type"
+      },
+      {
+       "repo": "github.com/sherlock-project/sherlock",
+       "path": "sherlock_project/sherlock.py",
+       "pattern": "\\\"status_code\\\" in error_type"
+      }
+     ]
+    }
+   ],
+   "keywords": "username exists status code response"
+  },
+  {
+   "id": "B3",
+   "pool": "B",
+   "class": "implementation",
+   "repos": [
+    "genymobile/scrcpy"
+   ],
+   "question": "How does scrcpy get the phone's screen onto the computer: what runs on the device and what runs on the computer?",
+   "source": "scrcpy README and developer docs; code reading",
+   "scope": {
+    "repo": "genymobile/scrcpy"
+   },
+   "must_have": [
+    {
+     "id": "B3.1",
+     "fact": "The computer pushes a small server (`scrcpy-server.jar`) to the device with adb and starts it, then connects through an adb tunnel (reverse by default, forward as a fallback).",
+     "evidence": [
+      {
+       "repo": "github.com/genymobile/scrcpy",
+       "path": "app/src/server.c",
+       "pattern": "sc_adb_push\\(intr, serial, server_path"
+      },
+      {
+       "repo": "github.com/genymobile/scrcpy",
+       "path": "app/src/adb/adb_tunnel.c",
+       "pattern": "sc_adb_reverse\\(intr, serial"
+      }
+     ]
+    },
+    {
+     "id": "B3.2",
+     "fact": "On the device the server captures the screen and encodes it with Android's MediaCodec (`SurfaceEncoder`).",
+     "evidence": [
+      {
+       "repo": "github.com/genymobile/scrcpy",
+       "path": "server/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java",
+       "pattern": "MediaCodec\\.createEncoderByType"
+      }
+     ]
+    },
+    {
+     "id": "B3.3",
+     "fact": "On the computer the stream is decoded with FFmpeg (libavcodec).",
+     "evidence": [
+      {
+       "repo": "github.com/genymobile/scrcpy",
+       "path": "app/src/decoder.c",
+       "pattern": "avcodec_send_packet\\(decoder->ctx, packet\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "adb server screen stream"
+  },
+  {
+   "id": "B4",
+   "pool": "B",
+   "class": "implementation",
+   "repos": [
+    "localsend/localsend"
+   ],
+   "question": "How does LocalSend find other devices on the same network?",
+   "source": "LocalSend protocol notes and AGENTS.md; code reading",
+   "scope": {
+    "repo": "localsend/localsend"
+   },
+   "must_have": [
+    {
+     "id": "B4.1",
+     "fact": "It announces and discovers devices with UDP multicast (a multicast group joined on each interface).",
+     "evidence": [
+      {
+       "repo": "github.com/localsend/localsend",
+       "path": "AGENTS.md",
+       "pattern": "^### Multicast discovery"
+      },
+      {
+       "repo": "github.com/localsend/localsend",
+       "path": "packages/core/src/discovery/mod.rs",
+       "pattern": "The multicast group to join"
+      }
+     ]
+    },
+    {
+     "id": "B4.2",
+     "fact": "Devices register with each other over HTTP(S) on port 53317 at `/api/localsend/v2/register`.",
+     "evidence": [
+      {
+       "repo": "github.com/localsend/localsend",
+       "path": "packages/core/src/http/client/url.rs",
+       "pattern": "api/localsend/v2/register"
+      }
+     ]
+    }
+   ],
+   "keywords": "discovery devices network"
+  },
+  {
+   "id": "B5",
+   "pool": "B",
+   "class": "implementation",
+   "repos": [
+    "chromedevtools/chrome-devtools-mcp"
+   ],
+   "question": "How does chrome-devtools-mcp decide whether to start its own Chrome or attach to one that is already running?",
+   "source": "chrome-devtools-mcp README options; code reading",
+   "scope": {
+    "repo": "chromedevtools/chrome-devtools-mcp"
+   },
+   "must_have": [
+    {
+     "id": "B5.1",
+     "fact": "If `browserUrl`, `wsEndpoint` or `autoConnect` is configured it connects to an existing browser instead of launching one.",
+     "evidence": [
+      {
+       "repo": "github.com/chromedevtools/chrome-devtools-mcp",
+       "path": "src/BrowserManager.ts",
+       "pattern": "this\\.#config\\.resolved\\.browserUrl \\|\\|"
+      }
+     ]
+    },
+    {
+     "id": "B5.2",
+     "fact": "Otherwise it launches Chrome itself (`#launch`, using the configured executable path and options).",
+     "evidence": [
+      {
+       "repo": "github.com/chromedevtools/chrome-devtools-mcp",
+       "path": "src/BrowserManager.ts",
+       "pattern": "return await this\\.#launch\\(\\)"
+      },
+      {
+       "repo": "github.com/chromedevtools/chrome-devtools-mcp",
+       "path": "src/BrowserManager.ts",
+       "pattern": "async #launch\\(\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "launch browser connect existing"
+  },
+  {
+   "id": "C1",
+   "pool": "C",
+   "class": "cross-repo",
+   "repos": [
+    "schollz/croc",
+    "localsend/localsend"
+   ],
+   "question": "How do independent file-sharing tools find peers on the local network without a server?",
+   "source": "written from the two projects' READMEs",
+   "must_have": [
+    {
+     "id": "C1.1",
+     "fact": "croc: the `peerdiscovery` library finds a sender on the local network.",
+     "evidence": [
+      {
+       "repo": "github.com/schollz/croc",
+       "path": "src/croc/croc.go",
+       "pattern": "peerdiscovery\\.Settings\\{"
+      }
+     ]
+    },
+    {
+     "id": "C1.2",
+     "fact": "LocalSend: UDP multicast discovery with an HTTP register fallback.",
+     "evidence": [
+      {
+       "repo": "github.com/localsend/localsend",
+       "path": "packages/core/src/discovery/mod.rs",
+       "pattern": "The multicast group to join"
+      }
+     ]
+    }
+   ],
+   "keywords": "peer discovery local network"
+  },
+  {
+   "id": "C2",
+   "pool": "C",
+   "class": "cross-repo",
+   "repos": [
+    "schollz/croc",
+    "localsend/localsend"
+   ],
+   "question": "How do peer-to-peer file transfer tools protect the data in transit between two devices?",
+   "source": "written from the two projects' READMEs",
+   "must_have": [
+    {
+     "id": "C2.1",
+     "fact": "croc: PAKE key agreement from the code phrase, then an AES-GCM AEAD.",
+     "evidence": [
+      {
+       "repo": "github.com/schollz/croc",
+       "path": "src/croc/croc.go",
+       "pattern": "crypt\\.NewAESGCM\\(c\\.Key\\)"
+      }
+     ]
+    },
+    {
+     "id": "C2.2",
+     "fact": "LocalSend: HTTPS with a self-signed certificate whose SHA-256 fingerprint identifies the device.",
+     "evidence": [
+      {
+       "repo": "github.com/localsend/localsend",
+       "path": "packages/core/src/crypto/cert.rs",
+       "pattern": "self-signed certificate whose SHA-256 fingerprint identifies the device"
+      }
+     ]
+    }
+   ],
+   "keywords": "encrypt transfer key"
+  },
+  {
+   "id": "C3",
+   "pool": "C",
+   "class": "cross-repo",
+   "repos": [
+    "sindresorhus/ky",
+    "bytedance/deer-flow"
+   ],
+   "question": "How do real projects retry failed network calls with a growing delay, and where do they stop retrying?",
+   "source": "written from the HTTP-client and agent-framework code and docs (TradingAgents was dropped on 2026-11-26: its Yahoo helper no longer exists at HEAD, the repo moved to TypeScript)",
+   "must_have": [
+    {
+     "id": "C3.1",
+     "fact": "ky: `retry.delay(attemptCount)` computes an exponential delay; the limit stops the retries.",
+     "evidence": [
+      {
+       "repo": "github.com/sindresorhus/ky",
+       "path": "source/core/Ky.ts",
+       "pattern": "const retryDelay = retry\\.delay\\(this\\.#retryCount \\+ 1\\)"
+      }
+     ]
+    },
+    {
+     "id": "C3.2",
+     "fact": "deer-flow: the Claude provider retries only rate-limit and server errors, honouring a Retry-After value.",
+     "evidence": [
+      {
+       "repo": "github.com/bytedance/deer-flow",
+       "path": "backend/packages/harness/deerflow/models/claude_provider.py",
+       "pattern": "Retry-After"
+      }
+     ]
+    },
+    {
+     "id": "C3.3",
+     "fact": "deer-flow's channel code delays each retry (a doubling delay in a bounded loop) and re-raises the last error after the final attempt.",
+     "evidence": [
+      {
+       "repo": "github.com/bytedance/deer-flow",
+       "path": "backend/app/channels/base.py",
+       "pattern": "if attempt < max_retries - 1:"
+      }
+     ]
+    }
+   ],
+   "keywords": "retry delay backoff"
+  },
+  {
+   "id": "C4",
+   "pool": "C",
+   "class": "cross-repo",
+   "repos": [
+    "chromedevtools/chrome-devtools-mcp",
+    "microsoft/markitdown"
+   ],
+   "question": "How do open-source projects register their functions as tools of an MCP server?",
+   "source": "written from the two projects' MCP docs",
+   "must_have": [
+    {
+     "id": "C4.1",
+     "fact": "chrome-devtools-mcp: each tool definition is registered on the MCP server by a `#registerTool` method.",
+     "evidence": [
+      {
+       "repo": "github.com/chromedevtools/chrome-devtools-mcp",
+       "path": "src/index.ts",
+       "pattern": "#registerTool\\(tool: AnyToolDefinition\\)"
+      }
+     ]
+    },
+    {
+     "id": "C4.2",
+     "fact": "markitdown-mcp: a Python function decorated with `@mcp.tool()`.",
+     "evidence": [
+      {
+       "repo": "github.com/microsoft/markitdown",
+       "path": "packages/markitdown-mcp/src/markitdown_mcp/__main__.py",
+       "pattern": "^@mcp\\.tool\\(\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "register tool mcp server"
+  },
+  {
+   "id": "C5",
+   "pool": "C",
+   "class": "cross-repo",
+   "repos": [
+    "microsoft/markitdown",
+    "d4vinci/scrapling",
+    "panniantong/agent-reach"
+   ],
+   "question": "How do projects turn a web page into clean Markdown or text that an LLM can read?",
+   "source": "written from the three projects' READMEs",
+   "must_have": [
+    {
+     "id": "C5.1",
+     "fact": "markitdown: a custom `markdownify` subclass converts HTML to Markdown.",
+     "evidence": [
+      {
+       "repo": "github.com/microsoft/markitdown",
+       "path": "packages/markitdown/src/markitdown/converters/_markdownify.py",
+       "pattern": "class _CustomMarkdownify"
+      }
+     ]
+    },
+    {
+     "id": "C5.2",
+     "fact": "Scrapling: its shell converts a response body with the `markdownify` package (extra `scrapling[rag]`).",
+     "evidence": [
+      {
+       "repo": "github.com/d4vinci/scrapling",
+       "path": "scrapling/core/shell.py",
+       "pattern": "from markdownify import markdownify"
+      }
+     ]
+    },
+    {
+     "id": "C5.3",
+     "fact": "Agent-Reach: reads a page through Jina Reader, with Exa as fallback.",
+     "evidence": [
+      {
+       "repo": "github.com/panniantong/agent-reach",
+       "path": "agent_reach/channels/web.py",
+       "pattern": "read any page \\(Jina Reader, Exa fallback\\)"
+      }
+     ]
+    }
+   ],
+   "keywords": "html markdown convert"
+  },
+  {
+   "id": "F1",
+   "pool": "F",
+   "class": "fresh",
+   "repos": [
+    "localsend/localsend"
+   ],
+   "question": "What is the command to send files with the LocalSend command line tool in the newest release? Did the `--file` option change?",
+   "source": "LocalSend v1.19.0 release notes (published 2026-11-24)",
+   "scope": {
+    "repo": "localsend/localsend"
+   },
+   "changed_after_pin": "2026-11-24",
+   "must_have": [
+    {
+     "id": "F1.1",
+     "fact": "In v1.19.0 the `--file` option was replaced by a `send` command for sending files and directories (a breaking CLI change).",
+     "evidence": [
+      {
+       "release": "github.com/localsend/localsend",
+       "tag": "v1.19.0",
+       "quote": "feat(cli)!: replace `--file` with the `send` command for sending files and directories"
+      }
+     ]
+    }
+   ],
+   "keywords": "send command cli files"
+  },
+  {
+   "id": "F2",
+   "pool": "F",
+   "class": "fresh",
+   "repos": [
+    "chromedevtools/chrome-devtools-mcp"
+   ],
+   "question": "How do I stop new_page from pulling new tabs to the foreground in chrome-devtools-mcp?",
+   "source": "chrome-devtools-mcp v1.14.0 release notes (published 2026-11-24)",
+   "scope": {
+    "repo": "chromedevtools/chrome-devtools-mcp"
+   },
+   "changed_after_pin": "2026-11-24",
+   "must_have": [
+    {
+     "id": "F2.1",
+     "fact": "Pass `--backgroundNewPages` to keep tabs opened by `new_page` in the background (added in v1.14.0).",
+     "evidence": [
+      {
+       "release": "github.com/chromedevtools/chrome-devtools-mcp",
+       "tag": "chrome-devtools-mcp-v1.14.0",
+       "quote": "add --backgroundNewPages to keep new_page tabs in the background"
+      }
+     ]
+    }
+   ],
+   "keywords": "new_page background"
+  },
+  {
+   "id": "F3",
+   "pool": "F",
+   "class": "fresh",
+   "repos": [
+    "schollz/croc"
+   ],
+   "question": "Which environment variable sets the web URL that croc uses, and when was it added?",
+   "source": "croc v11.6.6 release notes (published 2026-11-21)",
+   "scope": {
+    "repo": "schollz/croc"
+   },
+   "changed_after_pin": "2026-11-21",
+   "must_have": [
+    {
+     "id": "F3.1",
+     "fact": "`CROC_WEB_URL`, added in v11.6.6 (issue 1428, pull request 1431).",
+     "evidence": [
+      {
+       "release": "github.com/schollz/croc",
+       "tag": "v11.6.6",
+       "quote": "fix: add CROC_WEB_URL Fixes #1428"
+      }
+     ]
+    }
+   ],
+   "keywords": "environment variable web url"
+  },
+  {
+   "id": "F4",
+   "pool": "F",
+   "class": "fresh",
+   "repos": [
+    "fmtlib/fmt"
+   ],
+   "question": "What does fmt::to_string(nullptr) return in the latest fmt release?",
+   "source": "fmt 12.2.1 release notes (published 2026-11-07)",
+   "scope": {
+    "repo": "fmtlib/fmt"
+   },
+   "changed_after_pin": "2026-11-07",
+   "must_have": [
+    {
+     "id": "F4.1",
+     "fact": "Since 12.2.1 formatting `nullptr` (also with FMT_COMPILE) gives `0x0` instead of crashing.",
+     "evidence": [
+      {
+       "release": "github.com/fmtlib/fmt",
+       "tag": "12.2.1",
+       "quote": "Fixed a crash when formatting `nullptr` with `FMT_COMPILE` and an exception in `fmt::to_string(nullptr)`; both now format it as `0x0`"
+      }
+     ]
+    }
+   ],
+   "keywords": "to_string nullptr"
+  },
+  {
+   "id": "F5",
+   "pool": "F",
+   "class": "fresh",
+   "repos": [
+    "apple/container"
+   ],
+   "question": "Can I set default DNS nameservers and search domains for containers in a config file with Apple's container tool, and since which release?",
+   "source": "apple/container 1.7.1 release notes (published 2026-11-06)",
+   "scope": {
+    "repo": "apple/container"
+   },
+   "changed_after_pin": "2026-11-06",
+   "must_have": [
+    {
+     "id": "F5.1",
+     "fact": "Yes: defaults for DNS nameservers, search domains and options can be set in `config.toml`, since 1.7.1.",
+     "evidence": [
+      {
+       "release": "github.com/apple/container",
+       "tag": "1.7.1",
+       "quote": "Default DNS nameservers, search domains, and options can now be set in `config.toml`"
+      }
+     ]
+    }
+   ],
+   "keywords": "dns nameservers config"
+  }
+ ],
+ "keywords_note": "Frozen hand-written keyword query per question for GitMCP's exact-match code search and for our secondary arm: written 2026-11-26 from the question's own words and general API vocabulary, before any call to GitMCP's answer tools, never from the gold lines or any tool output (the PM's ruling of 2026-11-26)."
+}

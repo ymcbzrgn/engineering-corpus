@@ -238,7 +238,7 @@ for everything else, and a format refusal carries the command that fixes it.
 | Hostile input stays cheap. | The bounds in `server.py`; the body limit and header checks in `http_app`; the size limit on a grep pattern; the 120-byte limit on a license expression. |
 
 The engine reaches the network in three places: git (clone and fetch, at index time), the GitHub REST API (stars and trust
-labels, at index time, paced and without following redirects off `api.github.com`) and Hugging Face (the model download, once). `corpus bench` with another tool's `--tool` also sends the benchmark's queries to that tool's service.
+labels, at index time, paced and without following redirects off `api.github.com`) and Hugging Face (the model download, once). `corpus bench` with another tool's `--tool` also sends the benchmark's queries to that tool's service, and the comparison script `bench/tool_comparison.py`, run by hand, sends its pre-registered questions to GitMCP's public server.
 
 ## Tests and gates
 

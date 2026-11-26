@@ -95,6 +95,12 @@ class McpTool:
     async def __aexit__(self, *exc_info: object) -> None:
         await self._client.__aexit__(*exc_info)
 
+    @property
+    def server_version(self) -> str | None:
+        """The version the server announced when the session opened (inside `async with`), None if it announced none."""
+        info = self._client.server_info
+        return info.version if info is not None else None
+
     def named(self, tool: str) -> "McpTool":
         """The same session asking another tool, so one model load serves a whole round. Enter and leave the session
         through the tool it was made for, not through this view."""
