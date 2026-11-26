@@ -2,10 +2,15 @@
 
 <!-- mcp-name: com.engineeringcorpus/engineering-corpus -->
 
-Research agents that cite their sources. They study how serious open-source projects solved your problem, and they run
-inside the coding agent you already use. Engineering Corpus gives them a library of the public GitHub repos you choose and
-returns the exact lines at a pinned commit, the license of every file, and a receipt for each source. The engine is MIT and
-runs on your machine, on the CPU. On one question, the agent's page shows that deer-flow accepts a server's Retry-After of up to 24 hours while tradingagents caps it at 60 seconds, each cited with its lines.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/ymcbzrgn/engineering-corpus/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/engineering-corpus.svg)](https://pypi.org/project/engineering-corpus/)
+[![Engineering Corpus MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/ymcbzrgn/engineering-corpus/badges/score.svg)](https://glama.ai/mcp/servers/ymcbzrgn/engineering-corpus)
+
+[![Engineering Corpus: real code your agent can cite. Research agents read the repos you choose, and every report ends with a receipt: a repository at a pinned commit, a file with its lines, and its license.](https://engineeringcorpus.com/og-en.png)](https://engineeringcorpus.com)
+
+Research agents that cite their sources. My agents kept forgetting the repos I told them to learn from and made up sources, so I built agents that study the public GitHub repos you choose, inside the coding agent you already use, and end every report with a receipt: the repository, the commit, the lines and the license of each source. The engine is MIT and runs on your machine, on the CPU.
+
+On one question, the agent's page shows that deer-flow accepts a server's Retry-After of up to 24 hours while tradingagents caps it at 60 seconds, each cited with its lines.
 
 [Docs](https://engineeringcorpus.com/docs/getting-started) ·
 [How the benchmark works](https://engineeringcorpus.com/docs/benchmark-method) ·
@@ -13,7 +18,8 @@ runs on your machine, on the CPU. On one question, the agent's page shows that d
 [Changelog](https://github.com/ymcbzrgn/engineering-corpus/blob/main/CHANGELOG.md)
 
 Try it with one command. It indexes two small repos, runs two searches, needs no account and no key, and the first run downloads an
-embedding model of about 600 MB.
+embedding model of about 600 MB. On a 16 GB Apple M2 Mac it took 112 seconds, about 20 of them for the download. A slower
+connection adds to that.
 
 ```sh
 uvx engineering-corpus demo
@@ -344,7 +350,7 @@ glibc) and Windows on Arm get this message. On an Intel Mac and on x86_64 Linux,
 image: a Debian system with the engine in it, and Docker Desktop on an Intel Mac runs it as it is. Windows on Arm and Alpine
 Linux on arm64 have neither a wheel nor an arm64 image in v0.1.
 
-If uv stops with a message that `engineering-corpus` requires Python >=3.11, or the demo prints `engineering-corpus v0.1 is not out yet`,
+If uv stops with `No solution found when resolving tool dependencies` and a hint that it only found `cp311` wheels,
 your Python is older than 3.11. Ask uv for a newer one: it uses one it finds and downloads one if it finds none.
 
 ```sh
@@ -494,7 +500,7 @@ Indexing again embeds only the chunks whose text changed, so a re-index after `g
 
 The longer version is in [the launch post](https://engineeringcorpus.com/docs/launch).
 
-More than 900 starred repos on GitHub, and I can no longer keep track of them. They are my library for learning from other people.
+More than 1,000 starred repos on GitHub, and I can no longer keep track of them. They are my library for learning from other people.
 
 I would hand my agents a link and tell them to take inspiration from it. Two days later they had forgotten it. Without search by meaning we spent a lot of tokens, and the agents made up sources. I tried GitHub code search, Sourcegraph, cloning with grep and the agent's own knowledge, and I still needed this tool.
 
@@ -504,7 +510,7 @@ I have been afraid of licenses for as long as I can remember. Nothing has ever h
 
 Agents do the studying, and every report ends with a receipt for each source: repository, commit, lines, license class. I wanted every claim to be checkable.
 
-Try it and add your own stars. Report errors and send criticism; contribute if you want to. If you insist on paying me, a hosted version is planned. Everything of ours that runs on your machine, the engine, the agents and every tool, stays MIT and free, and no feature moves to a paid tier; the hosted version would charge only for hosting and a ready-made large index.
+Try it and add your own stars. Report errors and send criticism; contribute if you want to. If you insist on paying me, a hosted version is planned. Everything of ours that runs on your machine, the engine, the agents and every tool, stays MIT and free, and no feature moves to a paid tier; the hosted version would charge only for hosting and a ready-made large index. The hosted beta has a [waitlist](https://engineeringcorpus.com/#waitlist).
 
 ## Contributing
 

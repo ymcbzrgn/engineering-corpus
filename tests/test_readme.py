@@ -228,6 +228,35 @@ def test_the_first_screen_has_the_one_command_that_tries_the_product() -> None:
     assert "[Quickstart](#quickstart)" in first_screen
 
 
+def test_the_first_screen_runs_title_marker_badges_one_picture_the_claim_and_the_example_in_that_order() -> None:
+    # Line 1 is the title and line 3 the registry's marker. Then the badges, one line each: the license, the package,
+    # and the listing on Glama once it is live. Then one picture, the card the site shares, as a markdown image because
+    # the picture test below fails on any `<img` outside a `<picture>`; its alt is short, like the other pictures'.
+    # Then the claim in the owner's words, and the one example that shows it.
+    lines = README.splitlines()
+    assert lines[0] == "# Engineering Corpus" and lines[2].startswith("<!-- mcp-name: "), lines[:3]
+    _title, _marker, badges, picture, claim, example, *_ = README.split("\n\n")
+    repo = PROJECT["urls"]["Source"]
+    glama = f"https://glama.ai/mcp/servers/{repo.removeprefix('https://github.com/')}"
+    expected = [
+        (f"https://img.shields.io/badge/license-{PROJECT['license']}-blue.svg", f"{repo}/blob/main/LICENSE"),
+        (f"https://img.shields.io/pypi/v/{PROJECT['name']}.svg", f"https://pypi.org/project/{PROJECT['name']}/"),
+        (f"{glama}/badges/score.svg", glama),
+    ]
+    found = [re.fullmatch(r"\[!\[[^\]]+\]\((\S+)\)\]\((\S+)\)", line) for line in badges.split("\n")]
+    assert all(found), f"the badges are one linked image to a line, in the paragraph after the marker: {badges!r}"
+    assert [(match.group(1), match.group(2)) for match in found if match] == expected[: len(found)]
+    assert len(found) in (2, 3), "the licence and the package badges, then the Glama one only once it is live"
+    card = re.fullmatch(r"\[!\[([^\]]+)\]\((\S+)\)\]\((\S+)\)", picture)
+    assert card, f"the picture after the badges is one linked markdown image: {picture!r}"
+    alt, image, target = card.groups()
+    assert (image, target) == ("https://engineeringcorpus.com/og-en.png", "https://engineeringcorpus.com")
+    assert 150 <= len(alt) <= 250 and len(re.findall(r"[.!?](?:\s|$)", alt)) <= 2, alt
+    assert claim.startswith("Research agents that cite their sources. ")
+    assert "inside the coding agent you already use" in claim and "The engine is MIT and runs on your machine" in claim
+    assert example.startswith("On one question, the agent's page shows that deer-flow accepts")
+
+
 def test_the_example_brief_says_which_index_it_ran_on_and_what_price_its_cost_is_at() -> None:
     # What a reader asks of one example: which index, and whose price is that. docs/example-brief.md says both. The 14
     # repos are the set the project tests comparisons on, 13 of them the repos of the held-out queries, so the README
@@ -276,11 +305,11 @@ def test_the_readme_says_what_stays_free_beside_the_hosted_version() -> None:
 
 
 def test_a_reader_with_an_older_python_is_told_to_ask_uv_for_one_and_the_command_is_the_demo() -> None:
-    # On a Python below the package's, uv falls back to the 0.0.1 placeholder ("v0.1 is not out yet"); `--python` makes
-    # uv use or download a newer one.
+    # On a Python below the package's, uv finds no wheel to install (the 0.0.1 placeholder is yanked) and stops with
+    # "No solution found when resolving tool dependencies"; `--python` makes uv use or download a newer one.
     minimum = PROJECT["requires-python"].removeprefix(">=")
     prose = " ".join(_quickstart().split())
-    assert f"requires Python >={minimum}" in prose and "engineering-corpus v0.1 is not out yet" in prose
+    assert "No solution found when resolving tool dependencies" in prose and "only found `cp311` wheels" in prose
     assert f"your Python is older than {minimum}" in prose
     match = re.search(r"uvx --python (\d+\.\d+) engineering-corpus (demo)\n", _quickstart())
     assert match is not None
