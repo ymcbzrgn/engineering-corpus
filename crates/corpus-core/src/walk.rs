@@ -1,6 +1,7 @@
 //! Reads the HEAD tree of a bare clone with gitoxide and keeps the files worth indexing.
 //! Every skipped file names the rule that dropped it.
 
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::Path;
 
@@ -8,14 +9,16 @@ use gix::objs::tree::EntryKind;
 use gix::prelude::FindExt;
 
 use crate::chunk::language;
+use crate::read::is_safe_path;
 
-/// Files larger than this are skipped, except source files and Markdown and reStructuredText documents outside test
-/// folders, which may be as large as `MAX_SOURCE_FILE_BYTES`.
+/// Files larger than this are skipped, except source files, tests written in a programming language, and Markdown and
+/// reStructuredText documents outside test folders, which may be as large as `MAX_SOURCE_FILE_BYTES`.
 pub const MAX_FILE_BYTES: u64 = 300_000;
-/// The cap for a file in a programming language that is not in a test folder (`TEST_DIRS`). A long module holds
-/// answers a long changelog or data file does not, and the minified and generated checks still drop bundles and
-/// machine output after the size check. The files that long in a test folder include vendored test frameworks such as
-/// googletest, so a file there keeps the general cap.
+/// The cap for a file in a programming language. A long module holds answers a long changelog or data file does not,
+/// and the minified and generated checks still drop bundles and machine output after the size check. A test in a test
+/// folder (`TEST_DIRS`) has it too: of the 29 test files over the general cap in 58 local clones, 23 were hand-written
+/// tests, 3 were vendored copies of googletest (`VENDORED_TEST_FRAMEWORKS`, which keep the general cap) and 3 were over
+/// this cap. Data and Markdown in a test folder keep the general cap.
 /// `read::MAX_READ_BYTES` is not below it, so every file the walk keeps can be read and searched.
 pub const MAX_SOURCE_FILE_BYTES: u64 = 2_000_000;
 /// The cap for a Markdown or reStructuredText file that is not in a test folder: a long README, spec or changelog is
@@ -28,6 +31,10 @@ pub const MAX_DOC_FILE_BYTES: u64 = MAX_SOURCE_FILE_BYTES;
 /// minutes. A file of ordinary prose reaches `MAX_DOC_FILE_BYTES` at some 30,000 lines, so this stops only a file of short
 /// lines: 2,000,000 bytes of one-word lines are 40,000 windows or more.
 pub const MAX_DOC_LINES: usize = 40_000;
+/// A file over `MAX_FILE_BYTES` that is not a long document, and has more lines than this, is `too_large`: 100,000
+/// lines are 2,000 windows, about twenty minutes of embedding. No file in 74 local clones has more than 46,251 lines,
+/// so this stops only a data table or a generated file of short lines that the minified check cannot see.
+pub const MAX_SOURCE_LINES: usize = 100_000;
 /// A NUL byte in this many leading bytes marks a file as binary.
 const BINARY_SNIFF_BYTES: usize = 8 * 1024;
 const LFS_POINTER_MAX_BYTES: usize = 1024;
@@ -201,7 +208,8 @@ pub enum SkipReason {
     /// `llms-full` or `llms-txt`: it repeats what its source says.
     Generated,
     /// A translation catalogue (strings in an `i18n`, `l10n`, `locale(s)`, `translations` or `lang` folder): data,
-    /// and every language repeats the same keys.
+    /// and every language repeats the same keys. A set of language modules written as code counts too
+    /// (`translation_modules`).
     Translation,
     /// Documentation in another language (`docs/ko/`, `README_pt.md`, `guide.ja.md`): the engine is English only, so
     /// it answers no query and costs the most embedding time per useful hit.
@@ -209,6 +217,9 @@ pub enum SkipReason {
     Symlink,
     Submodule,
     NonUtf8Path,
+    /// A path `corpus_read` refuses (`read::is_safe_path`): an empty, `.` or `..` component, a NUL, or more than 4,096
+    /// bytes. Git stores such names, and a file kept under one would be found by search and never readable.
+    UnsafePath,
 }
 
 impl SkipReason {
@@ -230,6 +241,7 @@ impl SkipReason {
             Self::Symlink => "symlink",
             Self::Submodule => "submodule",
             Self::NonUtf8Path => "non_utf8_path",
+            Self::UnsafePath => "unsafe_path",
         }
     }
 }
@@ -286,6 +298,13 @@ pub fn walk(repo_dir: &Path) -> Result<Walk, WalkError> {
     let mut recorder = gix::traverse::tree::Recorder::default();
     commit.tree()?.traverse().breadthfirst(&mut recorder)?;
 
+    let modules = translation_modules(
+        recorder
+            .records
+            .iter()
+            .filter(|entry| matches!(entry.mode.kind(), EntryKind::Blob | EntryKind::BlobExecutable))
+            .filter_map(|entry| std::str::from_utf8(&entry.filepath).ok()),
+    );
     let mut files = Vec::new();
     let mut skipped = Vec::new();
     let mut buf = Vec::new();
@@ -305,7 +324,8 @@ pub fn walk(repo_dir: &Path) -> Result<Walk, WalkError> {
         let by_entry = match kind {
             EntryKind::Link => Some(SkipReason::Symlink),
             EntryKind::Commit => Some(SkipReason::Submodule),
-            _ => skip_by_path(path),
+            _ if !is_safe_path(path) => Some(SkipReason::UnsafePath),
+            _ => skip_by_path(path).or_else(|| modules.contains(path).then_some(SkipReason::Translation)),
         };
         if let Some(reason) = by_entry {
             skipped.push(Skipped {
@@ -352,6 +372,11 @@ pub fn walk(repo_dir: &Path) -> Result<Walk, WalkError> {
 /// the same way.
 const TEST_DIRS: [&str; 6] = ["test", "tests", "__tests__", "testdata", "spec", "fixtures"];
 
+/// File names that start like a vendored copy of a C++ test framework (`gtest.h`, `gmock-gtest-all.cc`): a test folder
+/// holds them beside the project's own tests, and they are thousands of lines of someone else's code. The list is what the
+/// 58 local clones showed, not a catalogue of frameworks: an unknown one is indexed, which costs search noise, not safety.
+const VENDORED_TEST_FRAMEWORKS: [&str; 2] = ["gtest", "gmock"];
+
 /// Whether a folder in the path (never the file's own name) is named like one of `TEST_DIRS`, in any letter case.
 fn in_test_folder(path: &str) -> bool {
     path.rsplit_once('/').is_some_and(|(dirs, _)| {
@@ -360,21 +385,29 @@ fn in_test_folder(path: &str) -> bool {
     })
 }
 
+/// Whether `path`, which is in a test folder, is a test in a programming language that may have the source cap: not
+/// Markdown or reStructuredText, whose cap is the document rule's, and not a vendored test framework.
+fn is_test_source(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
+    !matches!(language(path), "Markdown" | "reStructuredText")
+        && !VENDORED_TEST_FRAMEWORKS.iter().any(|stem| name.starts_with(stem))
+}
+
 /// Whether `path` is a Markdown or reStructuredText file outside a test folder (`in_test_folder`).
 fn is_long_document(path: &str) -> bool {
     matches!(language(path), "Markdown" | "reStructuredText") && !in_test_folder(path)
 }
 
-/// The most bytes the walk reads of `path`: the source cap for a file in a programming language and the document cap for
-/// Markdown and reStructuredText, the general cap for any other text, configuration or data file, and the general cap for
-/// any file in a test folder (`in_test_folder`).
+/// The most bytes the walk reads of `path`: the source cap for a file in a programming language (a test in a test folder
+/// too, unless it is a vendored framework) and the document cap for Markdown and reStructuredText outside test folders,
+/// and the general cap for any other text, configuration or data file and for anything else in a test folder.
 fn size_cap(path: &str) -> u64 {
     if is_long_document(path) {
         MAX_DOC_FILE_BYTES
     } else if matches!(
         language(path),
         "Text" | "TOML" | "YAML" | "JSON" | "HTML" | "CSS" | "SCSS" | "SQL" | "XML" | "SVG"
-    ) || in_test_folder(path)
+    ) || (in_test_folder(path) && !is_test_source(path))
     {
         MAX_FILE_BYTES
     } else {
@@ -382,12 +415,16 @@ fn size_cap(path: &str) -> u64 {
     }
 }
 
-/// Whether `text`, the content of the file at `path`, is a long document with too many lines to embed (`MAX_DOC_LINES`).
-/// Only a document over `MAX_FILE_BYTES` is judged: a smaller one was always kept.
+/// Whether `text`, the content of the file at `path`, has too many lines to embed: a long document over
+/// `MAX_DOC_LINES`, any other file over `MAX_SOURCE_LINES`. Only a file over `MAX_FILE_BYTES` is judged: a smaller one
+/// was always kept.
 fn exceeds_line_ceiling(path: &str, text: &str) -> bool {
-    is_long_document(path)
-        && text.len() as u64 > MAX_FILE_BYTES
-        && text.bytes().filter(|byte| *byte == b'\n').count() > MAX_DOC_LINES
+    let ceiling = if is_long_document(path) {
+        MAX_DOC_LINES
+    } else {
+        MAX_SOURCE_LINES
+    };
+    text.len() as u64 > MAX_FILE_BYTES && text.bytes().filter(|byte| *byte == b'\n').count() > ceiling
 }
 
 fn skip_by_path(path: &str) -> Option<SkipReason> {
@@ -462,6 +499,59 @@ fn is_translation(dirs: &str, lower: &str) -> bool {
     dirs.split('/')
         .any(|dir| FOLDERS.contains(&dir.to_ascii_lowercase().as_str()))
         && DATA.iter().any(|suffix| lower.ends_with(suffix))
+}
+
+/// Folders whose language modules are translation catalogues. `lang` is not one of them: for code it also holds
+/// language grammars.
+const MODULE_FOLDERS: [&str; 5] = ["i18n", "l10n", "locale", "locales", "translations"];
+/// The programming languages a catalogue is written in when it is code (`de.ts`, `pt_BR.py`): the ones the web, mobile and
+/// server translation systems use. A language not listed here keeps today's rule.
+const MODULE_LANGUAGES: [&str; 14] = [
+    "TypeScript",
+    "TSX",
+    "JavaScript",
+    "JSX",
+    "Python",
+    "Ruby",
+    "PHP",
+    "Go",
+    "Kotlin",
+    "Swift",
+    "Dart",
+    "Java",
+    "C#",
+    "Elixir",
+];
+
+/// The paths, out of `paths`, of translation catalogues written as code: `is_translation` cannot see them, because it
+/// lists data suffixes only. A file counts when it sits under a translation folder (`MODULE_FOLDERS`), is written in one of
+/// `MODULE_LANGUAGES`, is named by a non-English language code (`de.ts`, `zh-CN.ts`, `pt_BR.py`), and has at least two
+/// other files named that way in its own folder: a set of catalogues, never a lone `zh.ts` beside `en.ts`. The English
+/// catalogue is where the strings come from and stays. Every language repeats the same keys, so a set costs embedding time
+/// (the engine is English only) and answers no query; measured on 58 local clones, 43 files of about 2,600 chunks, in
+/// three repos.
+fn translation_modules<'a>(paths: impl IntoIterator<Item = &'a str>) -> HashSet<&'a str> {
+    let mut folders: HashMap<&str, Vec<&str>> = HashMap::new();
+    for path in paths {
+        let (dirs, name) = path.rsplit_once('/').map_or(("", path), |(dirs, name)| (dirs, name));
+        let named_by_a_language = name
+            .rsplit_once('.')
+            .is_some_and(|(stem, _)| language_of(&stem.to_ascii_lowercase(), false).is_some());
+        if named_by_a_language {
+            folders.entry(dirs).or_default().push(path);
+        }
+    }
+    folders
+        .into_iter()
+        .filter(|(dirs, files)| {
+            files.len() > 2
+                && dirs
+                    .split('/')
+                    .any(|dir| MODULE_FOLDERS.contains(&dir.to_ascii_lowercase().as_str()))
+        })
+        .flat_map(|(_, files)| files)
+        .filter(|path| MODULE_LANGUAGES.contains(&language(path)))
+        .collect()
 }
 
 /// Prose written in another language, in one of three shapes. Only documentation files are looked at: code in a
@@ -699,14 +789,25 @@ mod tests {
     }
 
     #[test]
+    fn a_source_file_over_the_general_cap_is_judged_by_its_own_line_ceiling() {
+        let short_lines = |lines: usize| "a\n".repeat(lines);
+        let over_cap = |lines: usize| format!("{}{}", "x".repeat(MAX_FILE_BYTES as usize), short_lines(lines));
+        assert!(!exceeds_line_ceiling("a.c", &over_cap(MAX_SOURCE_LINES - 1)));
+        assert!(exceeds_line_ceiling("a.c", &over_cap(MAX_SOURCE_LINES + 1)));
+        // A real 46,000-line header is between the two ceilings and stays.
+        assert!(!exceeds_line_ceiling("a.c", &over_cap(46_251)));
+        // Under the general cap a file is never judged.
+        assert!(!exceeds_line_ceiling("a.c", &short_lines(MAX_SOURCE_LINES + 1)));
+    }
+
+    #[test]
     fn the_document_cap_is_the_source_cap() {
         assert_eq!(MAX_DOC_FILE_BYTES, MAX_SOURCE_FILE_BYTES);
     }
 
     #[test]
-    fn a_source_file_in_a_test_folder_keeps_the_general_cap() {
+    fn a_test_in_a_test_folder_has_the_source_cap_but_vendored_frameworks_data_and_markdown_do_not() {
         for path in [
-            "test/gtest/gmock-gtest-all.cc",
             "tests/test_channels.py",
             "src/test/java/Big.java",
             "web/__tests__/app.tsx",
@@ -715,6 +816,23 @@ mod tests {
             "app/fixtures/data.py",
             "Tests/Core/Big.swift",
             "a/Test/b/c.cs",
+            "test/format_test.cc",
+            "test/gtest_helpers_are_not_the_framework/x.cc",
+        ] {
+            assert_eq!(size_cap(path), MAX_SOURCE_FILE_BYTES, "{path}");
+        }
+        for path in [
+            "test/gtest/gmock-gtest-all.cc",
+            "test/gtest/gtest.h",
+            "test/gtest/gmock/gmock.h",
+            "Test/GTest.h",
+            "tests/fixtures/big.json",
+            "tests/data/big.yaml",
+            "tests/notes.txt",
+            "tests/page.html",
+            "spec/api.rst",
+            "tests/fixtures/big.md",
+            "tests/dump.weird",
         ] {
             assert_eq!(size_cap(path), MAX_FILE_BYTES, "{path}");
         }
@@ -785,6 +903,48 @@ mod tests {
         ] {
             assert_eq!(skip_by_path(path), None, "{path}");
         }
+    }
+
+    #[test]
+    fn language_modules_in_a_translation_folder_are_translations_only_as_a_set() {
+        let set = |paths: &[&'static str]| {
+            let mut found: Vec<&str> = translation_modules(paths.iter().copied()).into_iter().collect();
+            found.sort_unstable();
+            found
+        };
+        // Three or more language-named files in one translation folder: the non-English code modules among them.
+        assert_eq!(
+            set(&[
+                "app/i18n/de.ts",
+                "app/i18n/fr.ts",
+                "app/i18n/es.ts",
+                "app/i18n/en.ts",
+                "app/i18n/index.ts"
+            ]),
+            ["app/i18n/de.ts", "app/i18n/es.ts", "app/i18n/fr.ts"]
+        );
+        // A lone module, or one beside a single other translation, is kept; so is a set under `lang` or an ordinary folder.
+        assert!(set(&["i18n/zh.ts", "i18n/en.ts"]).is_empty());
+        assert!(set(&["i18n/de.ts", "i18n/fr.ts", "i18n/en.ts"]).is_empty());
+        assert!(set(&["lang/de.ts", "lang/fr.ts", "lang/es.ts"]).is_empty());
+        assert!(set(&["src/de.ts", "src/fr.ts", "src/es.ts"]).is_empty());
+        // Siblings must share the folder, in any letter case of its name.
+        assert!(set(&["i18n/de.ts", "app/i18n/fr.ts", "lib/i18n/es.ts"]).is_empty());
+        assert_eq!(set(&["Locales/de.ts", "Locales/fr.ts", "Locales/es.ts"]).len(), 3);
+        // A language the rule does not list, and a name that is not a language code, are not modules.
+        assert!(set(&["l10n/de.rs", "l10n/fr.rs", "l10n/es.rs"]).is_empty());
+        assert_eq!(
+            set(&[
+                "locales/pt_BR.py",
+                "locales/de.py",
+                "locales/es.py",
+                "locales/__init__.py",
+                "locales/en.py"
+            ]),
+            ["locales/de.py", "locales/es.py", "locales/pt_BR.py"]
+        );
+        // A name with no extension is not a module: `de` could be anything.
+        assert!(set(&["i18n/de", "i18n/fr", "i18n/es"]).is_empty());
     }
 
     #[test]

@@ -6,8 +6,9 @@
 //! buries them.
 //!
 //! The decision and changelog rules read the path and, for the ambiguous cases, the first lines of the file. Agent
-//! instructions are judged by the path alone, so that the tag, the path rule the server uses for `--agent-files`
-//! (`roles.py`) and the search of an index with no tags can never disagree. They come from how projects
+//! instructions are judged by the path first, the rule `roles.py` has too, so that a search of an index with no tags
+//! agrees with the tags; a file the path misses is added when it opens with the front matter an agent runtime reads
+//! (`name`, `description` and one more agent key), which can only add a file, never take one away. They come from how projects
 //! write these files: a directory convention (`docs/adr/`, `rfcs/`, `keps/`), a numbered title and status line
 //! (routa `design-decision-loader.ts:97-130`, ECC `architecture-decision-records/SKILL.md:20-70`), and file names
 //! (`CHANGELOG.md`, `docs/releases/`). First match wins, and the exceptions come first: a template, an index, an
@@ -161,6 +162,27 @@ const AGENT_LAYOUT_NOT_UNDER: [&str; 14] = [
     "benchmarks",
 ];
 const AGENT_LAYOUT_INDEX_STEMS: [&str; 6] = ["readme", "index", "_index", "changelog", "contributing", "license"];
+/// A Markdown file the path rule misses is still an agent's or a skill's definition when it opens with front matter that
+/// has `name`, `description` and one of these keys, which the runtimes read (Claude Code's agents and skills, Cursor's
+/// rules, Copilot's instructions). `version` and `license` are not here: a design-token template and a team page carry
+/// them (found by hand on the local clones), and a docs page's `title` and `description` are not enough either.
+const AGENT_FRONT_MATTER_KEYS: [&str; 14] = [
+    "tools",
+    "model",
+    "color",
+    "allowed-tools",
+    "argument-hint",
+    "disable-model-invocation",
+    "user-invocable",
+    "metadata",
+    "triggers",
+    "mode",
+    "globs",
+    "alwaysapply",
+    "applyto",
+    "agent",
+];
+const FRONT_MATTER_SUFFIXES: [&str; 3] = [".md", ".mdx", ".markdown"];
 /// A directory whose files are changelogs when it is the file's own folder.
 const CHANGELOG_DIRS: [&str; 9] = [
     "changelog",
@@ -219,7 +241,7 @@ static SECTION: LazyLock<Regex> = LazyLock::new(|| {
 /// without it only the path counts. Case does not matter.
 pub fn doc_kind(path: &str, head: Option<&str>) -> Option<DocKind> {
     // First, and whatever the suffix: an agent file wins over a decision or a changelog, as `roles.kind_of` has it.
-    if is_agent_instructions(path) {
+    if is_agent_instructions(path) || head.is_some_and(|head| agent_front_matter_promotes(path, head)) {
         return Some(DocKind::AgentInstructions);
     }
     let lower = path.to_ascii_lowercase();
@@ -235,6 +257,12 @@ pub fn doc_kind(path: &str, head: Option<&str>) -> Option<DocKind> {
         return Some(DocKind::Decision);
     }
     is_changelog(&dirs, stem).then_some(DocKind::Changelog)
+}
+
+/// Whether the file at `path` whose whole text is `text` is agent instructions, answered as the index tags it: the path
+/// rule, or the front matter of its `head`. `corpus_read` and `corpus_grep` hold the text of the file they serve and ask this.
+pub fn is_agent_file(path: &str, text: &str) -> bool {
+    doc_kind(path, Some(head(text))) == Some(DocKind::AgentInstructions)
 }
 
 /// Whether the file at `path` (repo-relative, with `/`) is written to steer AI agents: by name, by suffix, inside a tool's
@@ -258,6 +286,50 @@ fn is_agent_instructions(path: &str) -> bool {
         && !AGENT_LAYOUT_INDEX_STEMS.contains(&stem)
         && dirs.iter().any(|dir| AGENT_LAYOUT_DIRS.contains(dir))
         && !dirs.iter().any(|dir| AGENT_LAYOUT_NOT_UNDER.contains(dir))
+}
+
+/// Whether a Markdown file at `path` that the path rule misses is an agent's or a skill's definition by its first lines:
+/// it opens with a front matter block with `name`, `description` and one of `AGENT_FRONT_MATTER_KEYS`, and sits in no test,
+/// docs, spec or eval folder (translated copies and fixtures of agent files live there). It only ever adds a file: the path
+/// rule is not consulted again, so no first lines can take an agent file away, and a hostile repo gains nothing by them.
+fn agent_front_matter_promotes(path: &str, head: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    let (dirs, name) = lower
+        .rsplit_once('/')
+        .map_or(("", lower.as_str()), |(dirs, name)| (dirs, name));
+    FRONT_MATTER_SUFFIXES.iter().any(|suffix| name.ends_with(suffix))
+        && !dirs.split('/').any(|dir| AGENT_LAYOUT_NOT_UNDER.contains(&dir))
+        && has_agent_front_matter(head)
+}
+
+/// Whether `head` opens with a front matter block (`---` on the first line, closed by `---` or `...` within `head`) whose
+/// top-level keys include `name`, `description` and one of `AGENT_FRONT_MATTER_KEYS`. Keys are read by name only: a
+/// commented-out key, an indented key of a nested map and a key in a value do not count, and the case of a key does not
+/// matter. A block that never closes within the head is not front matter.
+fn has_agent_front_matter(head: &str) -> bool {
+    let mut lines = head.strip_prefix('\u{feff}').unwrap_or(head).lines();
+    if lines.next().map(str::trim_end) != Some("---") {
+        return false;
+    }
+    let (mut name, mut description, mut agent) = (false, false, false);
+    for line in lines {
+        let line = line.trim_end();
+        if line == "---" || line == "..." {
+            return name && description && agent;
+        }
+        let key = line
+            .split_once(':')
+            .map(|(key, _)| key.trim_end())
+            .filter(|key| !key.is_empty() && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-'));
+        let Some(key) = key else { continue };
+        let key = key.to_ascii_lowercase();
+        match key.as_str() {
+            "name" => name = true,
+            "description" => description = true,
+            other => agent |= AGENT_FRONT_MATTER_KEYS.contains(&other),
+        }
+    }
+    false
 }
 
 /// Samples, templates, index pages and installers are never records, whatever folder they sit in.
@@ -545,6 +617,10 @@ mod tests {
         doc_kind(path, None).map(DocKind::as_str)
     }
 
+    fn tagged_with(path: &str, text: &str) -> Option<&'static str> {
+        doc_kind(path, Some(head(text))).map(DocKind::as_str)
+    }
+
     #[test]
     fn agent_instructions_are_a_kind_a_search_can_ask_for() {
         assert_eq!(
@@ -594,18 +670,151 @@ mod tests {
         assert_eq!(tagged("docs/agents/overview.md"), None);
     }
 
+    const PERSONA: &str = "---\nname: x\ndescription: y\ntools: z\n---\n";
+
     #[test]
-    fn the_start_of_a_file_never_makes_or_breaks_an_agent_file() {
-        // Path only: a decision-shaped start does not move an agent file, and an agent-shaped start moves nothing.
+    fn the_start_of_a_file_only_ever_adds_an_agent_file() {
+        // The path decides first: a decision-shaped start does not move an agent file, and no start takes one away.
         assert_eq!(
             doc_kind("agents/payments.md", Some(NYGARD)).map(DocKind::as_str),
             Some("agent-instructions")
         );
         assert_eq!(
-            doc_kind("docs/notes.md", Some("---\nname: x\ndescription: y\ntools: z\n---\n")),
-            None
+            doc_kind("AGENTS.md", Some("---\ntitle: A page\ndescription: y\n---\n")).map(DocKind::as_str),
+            Some("agent-instructions")
         );
+        assert_eq!(tagged("skills/x/SKILL.md"), Some("agent-instructions"));
+        // An agent-shaped start adds a file in a folder the path rule does not know; in a docs folder it adds nothing.
+        assert_eq!(
+            doc_kind("notes/x.md", Some(PERSONA)).map(DocKind::as_str),
+            Some("agent-instructions")
+        );
+        assert_eq!(doc_kind("docs/notes.md", Some(PERSONA)), None);
         assert_eq!(doc_kind("docs/payments.md", Some(NYGARD)), Some(DocKind::Decision));
+        // Without the first lines (the search of an index with no tags) only the path counts.
+        assert_eq!(doc_kind("notes/x.md", None), None);
+    }
+
+    /// The text of the file as `index.rs` hands it over: `doc_kind` reads its `head`, not the whole file.
+    fn promoted(path: &str, text: &str) -> bool {
+        doc_kind(path, Some(head(text))) == Some(DocKind::AgentInstructions)
+    }
+
+    #[test]
+    fn a_front_matter_with_name_description_and_an_agent_key_makes_an_agent_file_wherever_it_lives() {
+        // Shapes found on the local clones (a persona, a skill's rule file, a Claude Code agent example), not copies.
+        for (path, text) in [
+            (
+                "marketing/marketing-douyin-strategist.md",
+                "---\nname: Douyin Strategist\ndescription: Short-video growth\ncolor: red\nemoji: x\nvibe: sharp\n---\n# Role\n",
+            ),
+            (
+                "skills/remotion/rules/fonts.md",
+                "---\nname: fonts\ndescription: Load fonts\nmetadata:\n  tags: fonts\n---\n",
+            ),
+            (
+                "library/harnesses/claude-code/examples/agent.md",
+                "---\r\ntools: Read, Grep\r\nname: reviewer\r\nmodel: sonnet\r\ndescription: Reviews diffs\r\n---\r\n",
+            ),
+            (
+                "notes/Upper.MDX",
+                "---\nNAME: x\nDescription: y\nAllowed-Tools: Read\n---\n",
+            ),
+            ("notes/bom.md", "\u{feff}---\nname: x\ndescription: y\ntools: z\n---\n"),
+            ("notes/dots.md", "---\nname: x\ndescription: y\ntools: z\n...\n"),
+            (
+                "notes/spaced.markdown",
+                "---\nname : x\ndescription : y\ntools : z\n---\n",
+            ),
+        ] {
+            assert!(promoted(path, text), "{path}");
+            assert_eq!(tagged_with(path, text), Some("agent-instructions"), "{path}");
+        }
+    }
+
+    #[test]
+    fn other_front_matter_is_not_promoted() {
+        for (path, text) in [
+            ("README.md", "# Title\n\nname: x\ndescription: y\ntools: z\n"), // no block
+            (
+                "site/page.md",
+                "---\ntitle: Install\ndescription: How to install\n---\n",
+            ), // a Hugo or Docusaurus page
+            (
+                "catalog/PROJECT.md",
+                "---\nname: First\nslug: first\ndescription: d\nowner: me\n---\n",
+            ), // no agent key
+            (
+                "design/starter.md",
+                "---\nversion: alpha\nname: Brand\ndescription: d\nlicense: MIT\n---\n",
+            ), // not agent keys
+            ("notes/a.md", "---\nname: x\ntools: z\n---\n"),                 // no description
+            ("notes/b.md", "---\ndescription: y\ntools: z\n---\n"),          // no name
+            ("notes/c.md", "---\n# name: x\n# description: y\n# tools: z\n---\n"), // commented out
+            (
+                "notes/d.md",
+                "---\nmetadata:\n  name: x\n  description: y\n  tools: z\n---\n",
+            ), // nested keys
+            ("notes/e.md", "---\nname: x\ndescription: uses tools: yes\n---\n"), // a key inside a value
+            ("notes/f.md", "---\nname: x\ndescription: y\ntools: z\n"),      // never closes
+            ("notes/g.txt", PERSONA),                                        // not Markdown
+            ("notes/h.rst", PERSONA),
+        ] {
+            assert!(!promoted(path, text), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_translated_copy_a_fixture_and_an_eval_input_of_an_agent_file_are_not_promoted() {
+        for path in [
+            "tests/fixtures/agent.md",
+            "docs/ko-KR/agents/x.md",
+            "eval/cases/persona.md",
+            "pkg/spec/persona.md",
+            "Docs/Persona.md",
+        ] {
+            assert!(!promoted(path, PERSONA), "{path}");
+        }
+    }
+
+    #[test]
+    fn the_block_must_open_the_file_and_close_within_its_first_lines() {
+        let padding = "pad: 1\n".repeat(80);
+        let long = format!("---\nname: x\ndescription: y\ntools: z\n{padding}---\n");
+        assert!(
+            !promoted("a/x.md", &long),
+            "a block that closes after 60 lines is not front matter"
+        );
+        assert!(
+            !promoted("a/y.md", &format!("intro\n{PERSONA}")),
+            "the block must open the file"
+        );
+        assert!(
+            !promoted("a/z.md", &format!("\n{PERSONA}")),
+            "a blank first line is not an opening"
+        );
+        let closed_in_time = format!("---\nname: x\ndescription: y\ntools: z\n{}---\n", "pad: 1\n".repeat(50));
+        assert!(promoted("a/w.md", &closed_in_time));
+    }
+
+    #[test]
+    fn the_one_question_read_and_grep_ask_is_answered_as_the_index_tags() {
+        assert!(is_agent_file("AGENTS.md", "# Rules\n"));
+        assert!(is_agent_file("notes/x.md", PERSONA));
+        assert!(!is_agent_file("docs/notes.md", PERSONA));
+        assert!(!is_agent_file("notes/x.md", "# Notes\n"));
+        let late = format!("---\nname: x\ndescription: y\n{}tools: z\n---\n", "pad: 1\n".repeat(80));
+        assert!(
+            !is_agent_file("a/x.md", &late),
+            "only the head is read, as at index time"
+        );
+    }
+
+    #[test]
+    fn a_promoted_file_is_an_agent_file_even_where_a_decision_rule_would_claim_it() {
+        let both = format!("---\nname: x\ndescription: y\ntools: z\n---\n{NYGARD}");
+        assert_eq!(tagged_with("rfcs/0123-foo.md", &both), Some("agent-instructions"));
+        assert_eq!(tagged_with("rfcs/0123-foo.md", NYGARD), Some("decision"));
     }
 
     #[test]

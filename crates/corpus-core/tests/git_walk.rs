@@ -665,10 +665,21 @@ fn short_lines(bytes: usize) -> Vec<u8> {
     b"a\n".repeat(bytes / 2)
 }
 
+/// One 40-byte line of ordinary code, so a file of it has the line count of a real file.
+const ORDINARY_LINE: &str = "    total = total + item.price * qty #a\n";
+const _: () = assert!(ORDINARY_LINE.len() == 40);
+
+/// `bytes` bytes of ordinary 40-byte code lines (`bytes` a multiple of 40): 400,000 bytes are 10,000 lines. A source file
+/// of two-byte lines that size has 200,000, over the 100,000-line ceiling of a source file over the general cap, which is
+/// what a data table looks like and is skipped as `too_large`; the tests of the byte caps use this instead.
+fn ordinary_lines(bytes: usize) -> Vec<u8> {
+    ORDINARY_LINE.repeat(bytes / ORDINARY_LINE.len()).into_bytes()
+}
+
 #[test]
 fn a_source_file_over_300000_bytes_is_indexed_up_to_the_source_cap() {
     let fx = fixture();
-    write(&fx.work, "src/big.py", &short_lines(400_000));
+    write(&fx.work, "src/big.py", &ordinary_lines(400_000));
     commit_and_update(&fx, "a long source file");
     let result = walk(&fx.bare).expect("walk");
     let kept = result
@@ -681,27 +692,30 @@ fn a_source_file_over_300000_bytes_is_indexed_up_to_the_source_cap() {
 }
 
 #[test]
-fn a_source_file_over_300000_bytes_in_a_test_folder_is_too_large() {
-    // A vendored framework or a generated fixture far more often than code someone wrote (`fmt/test/gtest`).
+fn a_source_file_over_300000_bytes_in_a_test_folder_is_kept_unless_it_is_a_vendored_framework() {
+    // A vendored copy of googletest or googlemock (`fmt/test/gtest`) keeps the general cap; a test someone wrote, in a
+    // test folder, has the source cap like any other source file.
     let fx = fixture();
-    let folders = [
-        "test/gtest/gmock-gtest-all.cc",
-        "tests/test_channels.py",
-        "web/__tests__/app.tsx",
-    ];
-    for path in folders {
-        write(&fx.work, path, &short_lines(400_000));
+    let vendored = "test/gtest/gmock-gtest-all.cc";
+    let own_tests = ["tests/test_channels.py", "web/__tests__/app.tsx"];
+    write(&fx.work, vendored, &ordinary_lines(400_000));
+    for path in own_tests {
+        write(&fx.work, path, &ordinary_lines(400_000));
     }
-    write(&fx.work, "src/index.ts", &short_lines(400_000));
-    write(&fx.work, "src/dag-executor.test.ts", &short_lines(400_000));
+    write(&fx.work, "src/index.ts", &ordinary_lines(400_000));
+    write(&fx.work, "src/dag-executor.test.ts", &ordinary_lines(400_000));
     commit_and_update(&fx, "long files in and out of test folders");
     let result = walk(&fx.bare).expect("walk");
-    for path in folders {
-        assert!(result.files.iter().all(|f| f.path != path), "{path} was indexed");
-        let skipped = result.skipped.iter().find(|s| s.path == path).expect("skipped");
-        assert_eq!(skipped.reason, SkipReason::TooLarge, "{path}");
-    }
-    for path in ["src/index.ts", "src/dag-executor.test.ts"] {
+    assert!(
+        result.files.iter().all(|f| f.path != vendored),
+        "{vendored} was indexed"
+    );
+    let skipped = result.skipped.iter().find(|s| s.path == vendored).expect("skipped");
+    assert_eq!(skipped.reason, SkipReason::TooLarge, "{vendored}");
+    for path in own_tests
+        .into_iter()
+        .chain(["src/index.ts", "src/dag-executor.test.ts"])
+    {
         assert!(result.files.iter().any(|f| f.path == path), "{path} was not indexed");
     }
 }

@@ -75,6 +75,7 @@ SKIP_REASONS = (
     "symlink",
     "submodule",
     "non_utf8_path",
+    "unsafe_path",
 )
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 # A token is printable ASCII with no spaces; anything else would break the header or leak into an error message.

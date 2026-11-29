@@ -209,6 +209,7 @@ def test_no_tracked_file_names_a_private_path_host_or_person() -> None:
         ".github/ISSUE_TEMPLATE/bug_report.yml",
         ".github/ISSUE_TEMPLATE/feature_request.yml",
         ".github/ISSUE_TEMPLATE/question_wrong.yml",
+        ".github/ISSUE_TEMPLATE/question.yml",
     ],
 )
 def test_the_public_repo_has_its_community_files(name: str) -> None:
@@ -222,6 +223,19 @@ def test_issue_forms_cannot_be_skipped_and_security_reports_go_private() -> None
     security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
     assert "https://github.com/ymcbzrgn/engineering-corpus/security/advisories/new" in security
     assert SECURITY_CONTACT in security
+
+
+def test_the_plain_question_form_sends_vulnerabilities_to_the_private_route_and_asks_for_little() -> None:
+    import yaml
+
+    form = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / "question.yml").read_text(encoding="utf-8"))
+    assert form["name"] == "A question" and form["labels"] == ["question"]
+    fields = {item["id"]: item for item in form["body"] if "id" in item}
+    assert list(fields) == ["question", "tried", "version"]
+    assert fields["question"]["validations"]["required"] is True
+    assert not any(item.get("validations", {}).get("required") for key, item in fields.items() if key != "question")
+    intro = next(item for item in form["body"] if item["type"] == "markdown")["attributes"]["value"]
+    assert "SECURITY.md" in intro, "a vulnerability is not a question: the form must point to the private route"
 
 
 def test_the_failed_question_form_asks_for_what_a_report_of_a_wrong_answer_needs() -> None:

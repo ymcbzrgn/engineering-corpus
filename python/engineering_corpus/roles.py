@@ -12,7 +12,9 @@ Kind = Literal["implementation", "test", "docs", "config", "example", "agent-ins
 
 # The kinds a search can ask for. The index tags each file with one when it reads it: `decision` and `changelog` from
 # the path and the first lines, which this module's path-only rules cannot do (so a hit says one of them only when the
-# search asked for it); `agent-instructions` from the path alone, so it is also a `Kind` and the two rules must agree.
+# search asked for it); `agent-instructions` from the path, so it is also a `Kind` and the two path rules must agree,
+# and, for a Markdown file the path misses, from front matter that names an agent (the core only: a hit says so
+# through its stored tag, and `kind_of` stays path-only).
 DocKind = Literal["decision", "changelog", "agent-instructions"]
 HitKind = Literal["implementation", "test", "docs", "config", "example", "agent-instructions", "decision", "changelog"]
 

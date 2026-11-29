@@ -248,16 +248,19 @@ def run_ours(
     record_missing: bool,
     refresh: bool,
     track: str = "A",
+    scoped: bool = True,
 ) -> ToolReport:
     """Our server over stdio on `data_dir`: record what is missing when asked to, then report. Track A asks
     each query in its one repo; track B asks a query that spans repos once, in all of them, as our server searches
-    several repos at once (the other tools are asked per repo and merged, `tools.MergedTool`)."""
+    several repos at once (the other tools are asked per repo and merged, `tools.MergedTool`). With `scoped=False` the
+    queries are asked with no repo filter (`bench.unscoped`); the labels stay the track's, so a judged file in a repo
+    the query was not written for is still not counted."""
     if track not in ("A", "B"):
         raise ValueError(f"unknown track {track!r}")
     queries = track_a(merged_queries(queries_paths)) if track == "A" else track_b(merged_queries(queries_paths))
     judged = load_judged(judged_path)
     store = Store(store_dir)
-    requests = [ours_request(q) for q in queries]
+    requests = [ours_request(q, scoped=scoped) for q in queries]
     if record_missing or refresh:
         todo = pending(requests, store, parse_ours, refresh=refresh)
         server = server_parameters(data_dir)
@@ -270,6 +273,8 @@ def run_ours(
         asked = anyio.run(ask) if todo else 0
         print(f"asked {OURS} {asked} of {len(requests)} queries", file=sys.stderr)
     label = OURS if track == "A" else f"{OURS} (track B, native)"
+    if not scoped:
+        label = f"{OURS} (unscoped)" if track == "A" else f"{OURS} (track B, unscoped)"
     return report(label, queries, judged, requests, store, parse_ours, scope_of, o200k_tokens)
 
 

@@ -105,8 +105,9 @@ def pid_of_grandchild(tmp_path: Path) -> int:
     return int((tmp_path / "grandchild.pid").read_text())
 
 
-def gone(pid: int, seconds: float = 5.0) -> bool:
-    """True once no process has this pid (an orphan is reaped by init within moments)."""
+def gone(pid: int, seconds: float = 30.0) -> bool:
+    """True once no process has this pid (an orphan is reaped by init within moments). The budget is long: on a busy
+    machine the guard has needed many seconds for what it does in two."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         try:
@@ -187,12 +188,14 @@ def test_a_signal_to_the_guard_takes_the_command_and_its_grandchild_with_it(tmp_
         stderr=subprocess.DEVNULL,
     )
     try:
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 60
         while not (tmp_path / "grandchild.pid").exists() and time.monotonic() < deadline:
             time.sleep(0.05)
         grandchild = pid_of_grandchild(tmp_path)
         guard.send_signal(sent)
-        assert guard.wait(timeout=30) == 128 + sent
+        # bash runs a trap only when its foreground command ends, and the guard's poll loop starts ps, top, df and date
+        # each round: on a loaded machine (the 0.1.1 rehearsal's full run, 131 s) the stop took longer than 30 s.
+        assert guard.wait(timeout=120) == 128 + sent
     finally:
         if guard.poll() is None:
             guard.kill()
@@ -222,17 +225,25 @@ def test_a_descendant_in_a_session_of_its_own_dies_with_the_command(tmp_path: Pa
 # ---------------------------------------------------------------- the memory of the whole tree
 
 # A light command that starts a child holding about 400 MB: the memory is in the child, as `corpus serve`'s is in the
-# child of the benchmark runner. The command ends by itself after 30 seconds (8 was too short on a loaded
-# machine, where the child's 400 MB came late: the full suite once saw exit 0), so a guard that does not look at the
-# child lets it finish (exit 0) instead of killing it (137).
+# child of the benchmark runner. The child touches every page of it again and again: an idle child's pages are the
+# first the machine compresses or swaps when it is short of memory (a loaded machine, a cargo build beside it), and
+# the guard reads the resident size, so a child that went quiet could slip under the limit and the full suite saw exit
+# 0 instead of 137 (2026-11-26, load average 8 to 11). The command ends by itself after 60 seconds, far later than the
+# guard needs, so a guard that does not look at the child lets it finish (exit 0) instead of killing it (137).
+LIMIT_MB = 100
 HOLDER = """
 import subprocess, sys, time
-child = subprocess.Popen(
-    [sys.executable, "-c", "junk = b'x' * (400 * 2**20); import time; time.sleep(300)"],
-    start_new_session=sys.argv[2] == "session",
-)
+CHILD = '''
+import time
+junk = bytearray(400 * 2**20)
+while True:
+    for page in range(0, len(junk), 4096):
+        junk[page] = 1
+    time.sleep(0.2)
+'''
+child = subprocess.Popen([sys.executable, "-c", CHILD], start_new_session=sys.argv[2] == "session")
 open(sys.argv[1], "w").write(str(child.pid))
-time.sleep(30)
+time.sleep(60)
 """
 
 
@@ -242,12 +253,12 @@ def test_the_memory_limit_counts_the_commands_children_in_the_group_or_out_of_it
         work.mkdir()
         pids = work / "child.pid"
         try:
-            done, mem, _ = run_guard(work, 150, sys.executable, "-c", HOLDER, str(pids), mode)
+            done, mem, _ = run_guard(work, LIMIT_MB, sys.executable, "-c", HOLDER, str(pids), mode)
             assert done.returncode == KILLED, mode
             killed = [line for line in mem if line.startswith("GUARD: killed pid ")]
             assert killed and "footprint" in killed[0], mode
             # The sum is what passed the limit: the command alone is a few MB.
-            assert int(killed[0].split("rss=")[1].split("MB")[0]) > 150, mode
+            assert int(killed[0].split("rss=")[1].split("MB")[0]) > LIMIT_MB, mode
             assert gone(int(pids.read_text())), mode
         finally:
             if pids.exists():

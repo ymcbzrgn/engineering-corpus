@@ -1,0 +1,26 @@
+name: A question
+description: You want to know how something works or how to use it, and nothing is broken.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The README and https://engineeringcorpus.com/docs/getting-started answer most first questions.
+        A vulnerability is not a question: use the private route in SECURITY.md.
+        Remove tokens, secrets and the names of private repos from anything you paste.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you are trying to do, and what you are not sure about.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `corpus --version`, if it matters.

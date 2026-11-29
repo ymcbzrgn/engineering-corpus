@@ -95,6 +95,19 @@ def test_our_request_can_name_a_list_arm_and_keeps_the_default_form_otherwise() 
     assert request_key(default) != request_key(semantic)
 
 
+def test_an_unscoped_request_drops_the_repos_and_keeps_every_other_field() -> None:
+    scoped, unscoped = ours_request(QUERY), ours_request(QUERY, scoped=False)
+    assert unscoped == {
+        "tool": "engineering-corpus",
+        "query_id": "sign",
+        "form": "query",
+        "args": {"query": QUERY.query, "k": 20},
+    }
+    assert ours_request(QUERY, scoped=True) == scoped, "scoped stays the default"
+    assert request_key(scoped) != request_key(unscoped), "the store keeps the two apart by their own key"
+    assert ours_request(QUERY, "semantic", scoped=False)["form"] == "semantic"
+
+
 async def test_our_answer_is_recorded_whole_and_parsed_into_ranked_files() -> None:
     hits = [FakeHit("src/itsdangerous/signer.py"), FakeHit("src/itsdangerous/signer.py", 40), FakeHit("docs/a.rst")]
     async with McpTool(server(hits), "corpus_search") as tool:

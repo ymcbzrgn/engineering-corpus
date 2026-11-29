@@ -73,11 +73,14 @@ def round_robin(lists: Sequence[Sequence[str]]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(file for rank in zip_longest(*lists) for file in rank if file is not None))
 
 
-def ours_request(query: SeedQuery, form: str = "query") -> dict[str, object]:
+def ours_request(query: SeedQuery, form: str = "query", *, scoped: bool = True) -> dict[str, object]:
     """Our server's request for `query`: the query as written, in its repos. `form` is `query` for the answer the server
     gives; `semantic` and `keyword` name the arms made from the server's own two lists (`bench.list_arms`), which are
-    stored beside it under the same request and a form of their own."""
-    args = {"query": query.query, "k": K, "repos": scope_of(query)}
+    stored beside it under the same request and a form of their own. With `scoped=False` the request names no repos, so
+    the server searches every indexed repo; its arguments differ, so the store keys it apart from the scoped one."""
+    args: dict[str, object] = {"query": query.query, "k": K}
+    if scoped:
+        args["repos"] = scope_of(query)
     return {"tool": OURS, "query_id": query.id, "form": form, "args": args}
 
 

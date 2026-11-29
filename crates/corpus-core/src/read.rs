@@ -149,7 +149,7 @@ fn read_in_tree(repo: &gix::Repository, tree: &gix::Tree<'_>, path: &str) -> Res
 }
 
 /// A repo-relative path made of plain components: no leading slash, no `.` or `..`, no empty parts, no NUL.
-fn is_safe_path(path: &str) -> bool {
+pub(crate) fn is_safe_path(path: &str) -> bool {
     !path.is_empty()
         && path.len() <= MAX_PATH_BYTES
         && !path.contains('\0')

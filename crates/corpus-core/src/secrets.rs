@@ -70,6 +70,16 @@ impl From<std::io::Error> for SecretScanError {
 
 /// The second name of every scanned file; no path in the scanner's default allowlist matches it.
 const NEUTRAL_NAME: &str = "corpus-scan-copy.txt";
+/// The longest file name, in bytes, that Linux and macOS accept: a longer one cannot be hard-linked, and a repo with
+/// such a name in its tree (git itself has no limit) must not fail the whole scan.
+const MAX_NAME_BYTES: usize = 255;
+
+/// Whether a scanned copy also gets the file's own name, so the scanner's path rules see it: not the neutral name
+/// (the copy has it already), not `.` or `..`, and not a name no file system takes. Such a file is scanned under the
+/// neutral name only.
+fn has_own_name(name: &str) -> bool {
+    !name.eq_ignore_ascii_case(NEUTRAL_NAME) && name != "." && name != ".." && name.len() <= MAX_NAME_BYTES
+}
 /// The first line of every scanned copy; reported lines come back one lower.
 const FIRST_LINE: &str = "corpus scan copy\n";
 /// Betterleaks skips, without a word, a file larger than this many megabytes of 1,000,000 bytes (measured: a
@@ -108,7 +118,7 @@ pub fn scan(files: &[FileBlob]) -> Result<Vec<Finding>, SecretScanError> {
         let neutral = folder.join(NEUTRAL_NAME);
         std::fs::write(&neutral, format!("{FIRST_LINE}{}", file.text))?;
         let name = file.path.rsplit('/').next().unwrap_or(&file.path);
-        if !name.eq_ignore_ascii_case(NEUTRAL_NAME) && name != "." && name != ".." {
+        if has_own_name(name) {
             std::fs::hard_link(&neutral, folder.join(name))?;
         }
     }
@@ -276,6 +286,16 @@ fn marker(rule: &str, line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_name_no_file_system_takes_is_scanned_under_the_neutral_name_only() {
+        assert!(has_own_name(&"a".repeat(MAX_NAME_BYTES)));
+        assert!(!has_own_name(&"a".repeat(MAX_NAME_BYTES + 1)));
+        assert!(!has_own_name("CORPUS-scan-copy.TXT"));
+        assert!(!has_own_name(".."));
+        assert!(!has_own_name("."));
+        assert!(has_own_name("new\nline.md"));
+    }
 
     fn file(path: &str, text: &str) -> FileBlob {
         FileBlob {

@@ -139,9 +139,10 @@ Indexing, from a slice file to the index:
     - No shell, and `GIT_TERMINAL_PROMPT=0`. Branch and commit are validated; the URL comes after `--`.
 3. Walk (`walk.rs`)
     - The head commit's tree is read with gitoxide, no working tree.
-    - Checks run in order. Every skipped file names its rule, one of 15.
-    - The rules: `non_utf8_path`, `symlink`, `submodule`, `excluded_dir` (14 folder names), `lockfile` (19 names), `excluded_suffix` (87 endings), `licence_text`, `translation`, `translated_doc`, `generated`, `too_large`, `lfs_pointer`, `binary`, `non_utf8_content`, `minified`.
+    - Checks run in order. Every skipped file names its rule, one of 16.
+    - The rules: `non_utf8_path`, `symlink`, `submodule`, `unsafe_path`, `excluded_dir` (14 folder names), `lockfile` (19 names), `excluded_suffix` (87 endings), `licence_text`, `translation`, `translated_doc`, `generated`, `too_large`, `lfs_pointer`, `binary`, `non_utf8_content`, `minified`.
     - Size caps: 2,000,000 bytes for source code, Markdown and reStructuredText outside test folders, 300,000 for the rest.
+    - A file over 300,000 bytes that is not a long document and has more than 100,000 lines is skipped as `too_large`; Markdown and reStructuredText files over 300,000 bytes keep their own ceiling of 40,000 lines; a file under 300,000 bytes is never judged by its lines.
     - A file is binary if it has a zero byte (NUL) in its first 8 KiB.
     - A file is minified if it is 2,000 bytes or more. Then either its first line is over 1,000 bytes or its lines average over 300.
 4. Licenses (`licence.rs`)
