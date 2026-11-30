@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "labels": "the bake-off's judged labels",
+  "fusion": "each model fused with BM25 by a convex combination",
+  "log": "data/bakeoff/logs/eg2-score-judged.log",
+  "log_sha256": "ee9a3a92e8bd0bfbad8a1f43b87e693a108df960e35e3ccdee10584b57b24f45",
+  "arms": {
+    "granite-r2": {
+      "recall@20": 0.92,
+      "ndcg@10": 0.818,
+      "turkish ndcg@10": 0.38
+    },
+    "embeddinggemma-2": {
+      "recall@20": 0.899,
+      "ndcg@10": 0.788,
+      "turkish ndcg@10": 0.623
+    }
+  }
+}

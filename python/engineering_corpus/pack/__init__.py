@@ -35,6 +35,10 @@ CODEX_DESCRIPTION = (
     "Seven read-only research agents that study how open-source projects solved your problem and "
     "cite every source: repo, commit, lines and license class."
 )
+# The portable format Copilot CLI, VS Code and the awesome-copilot list read: a root `plugin.json` and `mcp.json` that
+# name this schema version (https://agent-plugins.org/specification, 1.0.0). Their schemas are closed; the Claude and
+# Codex manifests are kept.
+AGENT_PLUGINS_SCHEMAS = "https://agent-plugins.org/schemas/1.0.0"
 HOMEPAGE = "https://engineeringcorpus.com"
 REPOSITORY = "https://github.com/ymcbzrgn/engineering-corpus"
 # The pages the directory listing links to (its `plugin.json` fields): the package's own documentation and issue
@@ -264,6 +268,17 @@ def render(data_dir: Path | None = None) -> dict[str, str]:
     files[f"{PLUGIN}/.codex-plugin/plugin.json"] = _json(
         {**plugin, "description": CODEX_DESCRIPTION, "skills": "./skills/"}
     )
+    # The portable manifest names no client, so its description is the Codex one. Component locations are fixed by the
+    # format (`skills/`, `mcp.json`), so it carries no path field; a root manifest of this kind takes precedence over
+    # `.claude-plugin/plugin.json` in Copilot CLI, and Claude Code keeps reading its own.
+    files[f"{PLUGIN}/plugin.json"] = _json(
+        {
+            "$schema": f"{AGENT_PLUGINS_SCHEMAS}/plugin.schema.json",
+            **{key: plugin[key] for key in ("name", "version")},
+            "description": CODEX_DESCRIPTION,
+            **{key: plugin[key] for key in ("author", "homepage", "repository", "license", "keywords")},
+        }
+    )
     files[f"{PLUGIN}/hooks/hooks.json"] = _json(
         {
             "description": (
@@ -278,8 +293,10 @@ def render(data_dir: Path | None = None) -> dict[str, str]:
             },
         }
     )
-    files[f"{PLUGIN}/.mcp.json"] = _json(
-        {"mcpServers": {NAME: {"command": "uvx", "args": [_launcher(), "serve", *pinned]}}}
+    server = {"command": "uvx", "args": [_launcher(), "serve", *pinned]}
+    files[f"{PLUGIN}/.mcp.json"] = _json({"mcpServers": {NAME: server}})
+    files[f"{PLUGIN}/mcp.json"] = _json(
+        {"$schema": f"{AGENT_PLUGINS_SCHEMAS}/mcp.schema.json", "mcpServers": {NAME: {"type": "stdio", **server}}}
     )
     files[f"{PLUGIN}/README.md"] = _plugin_readme()
     return files

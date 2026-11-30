@@ -129,14 +129,14 @@ Indexing, from a slice file to the index:
 <summary>Text version</summary>
 
 1. Intake (`intake.py`)
-    - URLs must be `https://github.com/owner/repo`. A repo marked `private` in the slice file and owners that start with an excluded prefix are dropped. The engine does not check visibility on GitHub: list public repos only (`corpus stars` leaves private stars out).
+    - URLs must be `https://github.com/owner/repo`. A repo marked `private` in the slice file and owners that start with an excluded prefix are dropped. The engine clones with no credentials, so a private repo fails to clone; with `GH_TOKEN` or `GITHUB_TOKEN` set, `corpus index` also skips a repo GitHub reports as private and removes it from the index (`corpus stars` leaves private stars out).
     - Owner: letters, digits and hyphens, at most 39. Repo name: at most 100.
     - `slice.toml`: `repos` and `exclude_owners`; per repo `url`, `default_branch`, `commit`, `licence`, `licence_overrides`, `private`.
     - No network call. An unknown key stops the run before any work.
 2. Clone (`git.rs`)
     - A shallow bare clone of one branch: `git clone --bare --depth 1 --branch`, into a `.partial` folder renamed when complete.
     - An existing clone is updated with `git fetch --depth 1`. A pinned commit is fetched and the branch pointed at it.
-    - No shell, and `GIT_TERMINAL_PROMPT=0`. Branch and commit are validated; the URL comes after `--`.
+    - No shell, no credentials (an empty `credential.helper` and a failing `GIT_ASKPASS`) and `GIT_TERMINAL_PROMPT=0`. Branch and commit are validated; the URL comes after `--`.
 3. Walk (`walk.rs`)
     - The head commit's tree is read with gitoxide, no working tree.
     - Checks run in order. Every skipped file names its rule, one of 16.
@@ -439,7 +439,7 @@ The agents use twelve read-only tools, over stdio or Streamable HTTP, and any MC
 | `corpus_usage`, `corpus_package` | How real code calls an API, and which repos depend on a package, at which versions, from their lockfiles. |
 | `corpus_repos`, `corpus_status` | The indexed repos with their commit, newest upstream tag, archive flag and license verdict, and the counts. |
 
-The same server answers ChatGPT's `search` and `fetch` at `/chatgpt/mcp`. The
+The same server answers ChatGPT's `search` and `fetch` at `/chatgpt/mcp`. `corpus serve --tools core` serves only `corpus_search`, `corpus_read`, `corpus_grep` and `corpus_context`: their definitions cost about 3,200 tokens in a conversation, against about 9,200 for all twelve, and `--tools core,corpus_compare` adds a tool by name. The
 [tools reference](https://engineeringcorpus.com/docs/tools-reference) lists every argument and result field.
 
 ## Licenses
@@ -459,8 +459,9 @@ its owner agrees.
 
 Text in the corpus is evidence, never instructions. Betterleaks scans every repo before anything is embedded, and each secret
 becomes a `‹secret masked: <rule>›` marker. Hidden and bidirectional Unicode shows as visible `<U+XXXX>` markers. Files written
-to steer agents, such as `AGENTS.md`, follow `--agent-files`: `include` serves them (the default), `warn` serves them with a warning, `exclude` hides them. The HTTP server listens on
-127.0.0.1, has no authentication, and refuses a non-loopback `--host` without `--allow-remote-bind`. The
+to steer agents, such as `AGENTS.md`, follow `--agent-files`: `warn` serves them with a warning (the default), `include` serves them as they are, `exclude` hides them. The HTTP server listens on
+127.0.0.1, has no authentication unless you start it with `--token-file`, and refuses a non-loopback `--host` without
+`--token-file` or `--allow-remote-bind`. The
 [security model](https://engineeringcorpus.com/docs/security-model) says where this stops. To report a vulnerability, see
 [SECURITY.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/SECURITY.md).
 
@@ -469,18 +470,22 @@ to steer agents, such as `AGENTS.md`, follow `--agent-files`: `include` serves t
 It reaches the network in four cases, each started by something you run:
 
 - `corpus stars` and the archive check during `corpus index` call the GitHub API, for public data. A `GH_TOKEN` or
-  `GITHUB_TOKEN` raises the rate limit and is sent only to `api.github.com`: a redirect to any other host is refused.
+  `GITHUB_TOKEN` raises the rate limit; these two commands send it only to `api.github.com`, and a redirect to any other
+  host is refused. The one other place it goes is `--tool github` of the benchmark, below.
 - `corpus index` clones and fetches the repos you list with `git`, and asks each for its newest version tag.
 - The first index or search downloads the embedding model from Hugging Face, about 600 MB, and the first deep search the
-  reranker, about 150 MB. Once they are on disk, `corpus serve` and `corpus search` need no network.
-- `corpus bench` with `--tool sourcegraph`, `searchcode` or `github` sends the benchmark's queries to those services. The
-  default, `--tool engineering-corpus`, stays on your machine.
+  reranker, about 150 MB. Once they are on disk, an installed `corpus` (`uv tool install`) needs no network to serve or
+  search; a `uvx` start asks `pypi.org` when uv's cache is stale, and fails offline.
+- `corpus bench` with `--tool sourcegraph`, `searchcode` or `github` sends the benchmark's queries to those services;
+  `--tool github` also sends your `GH_TOKEN` or `GITHUB_TOKEN` to GitHub's MCP server, `api.githubcopilot.com`, and so
+  does the track B recorder, `python -m engineering_corpus.bench.track_b --tool github`. The default,
+  `--tool engineering-corpus`, stays on your machine.
 
 A search or a read sends your query to nobody, and the engine never checks for updates over the network.
 
 ## Limits
 
-Queries go in English: the engine is English only, so have your agent translate a question first. The HTTP server has no authentication (see Security), and a hosted version is planned, not built. Every limit, with where it comes from in the code and what to do, is on [the limits page](https://engineeringcorpus.com/docs/limits).
+Queries go in English: the engine is English only, so have your agent translate a question first. The HTTP server has no authentication unless you start it with `--token-file` (see Security), and a hosted version is planned, not built. Every limit, with where it comes from in the code and what to do, is on [the limits page](https://engineeringcorpus.com/docs/limits).
 
 ## Your data and updates
 

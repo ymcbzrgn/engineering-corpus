@@ -4981,13 +4981,26 @@
             "description": "Indexed repos whose text was not scanned for secrets.",
             "title": "Repos Unscanned",
             "type": "integer"
+          },
+          "repos_planned": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Repos the operator means the library to hold once it is built; null when the operator gave no number. A library still filling has fewer indexed than planned, so a search that finds nothing may be asking for a repo that is not indexed yet.",
+            "title": "Repos Planned"
           }
         },
         "required": [
           "version",
           "repos_indexed",
           "repos_registered",
-          "repos_unscanned"
+          "repos_unscanned",
+          "repos_planned"
         ],
         "title": "StatusResult",
         "type": "object"
@@ -5004,7 +5017,8 @@
           "version": "0.0.1",
           "repos_indexed": 4,
           "repos_registered": 4,
-          "repos_unscanned": 0
+          "repos_unscanned": 0,
+          "repos_planned": null
         },
         "is_error": false
       }

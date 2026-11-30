@@ -5,6 +5,13 @@
   "description": "Research agents over MCP that study open-source projects and cite lines, license and a receipt.",
   "version": "0.1.0",
   "websiteUrl": "https://engineeringcorpus.com",
+  "icons": [
+    {
+      "src": "https://engineeringcorpus.com/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/ymcbzrgn/engineering-corpus",
     "source": "github"

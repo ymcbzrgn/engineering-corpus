@@ -7,7 +7,7 @@ asks how far the numbers could move under a different, equally fair choice.
 
 Each function answers one question:
 - `pool_sensitivity`: the labels were pooled from some arms' files. How far could a tool's scores rise if its
-  unjudged files were all relevant (an upper bound), and is our lower bound still above every other tool's upper one?
+  unjudged files were all relevant (its best case), and is our published score still above every other tool's best case?
 - `depth_profile`, `equal_depth`: a tool that returns fewer than 20 files is capped on Recall@20; do the tools return
   the same depth, and does the order hold at a depth every tool reaches?
 - `win_table`: the unit of independence is the repo (12 of them), not the query (124): per repo and per stratum, ours

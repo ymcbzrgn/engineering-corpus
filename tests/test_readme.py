@@ -219,7 +219,52 @@ def test_the_readme_and_architecture_list_every_place_the_engine_reaches_the_net
     for tool in re.findall(r'"([a-z-]+)"', tools.group(1)):
         if tool != "engineering-corpus":
             assert tool in section, tool
+    # The token and the other hosts, each stated where a reader looks: `bench --tool github` sends the token to GitHub's
+    # MCP host, and a `uvx` start makes uv ask PyPI (the engine itself never does).
+    assert "api.githubcopilot.com" in (python / "bench" / "public.py").read_text("utf-8")
+    for named in ("`api.githubcopilot.com`", "`pypi.org`", "`uvx`"):
+        assert named in section, named
+        assert named in architecture, named
     assert "never checks for updates over the network" in PROSE
+
+
+def test_the_pages_name_every_place_the_github_token_is_read_and_every_host_it_goes_to() -> None:
+    python = ROOT / "python" / "engineering_corpus"
+    # A module reads the token when it names the variable alone, as a string; a message that mentions it does not count.
+    reading = re.compile(r'"(?:GH|GITHUB)_TOKEN"')
+    readers = {p.relative_to(python).as_posix() for p in python.rglob("*.py") if reading.search(p.read_text("utf-8"))}
+    # A new reader has to be added here, and so to the Network section, on purpose.
+    assert readers == {"cli.py", "bench/track_b.py"}
+    # cli.py hands the token to three commands: `corpus stars`, the archive check of `corpus index` and
+    # `corpus bench --tool github`.
+    cli_text = (python / "cli.py").read_text("utf-8")
+    assert len(re.findall(r"= _github_token\(\)", cli_text)) == 3
+    hosts = {
+        "github.py": re.search(r'^API = "https://([^/"]+)', (python / "github.py").read_text("utf-8"), re.MULTILINE),
+        "bench/public.py": re.search(
+            r'^GITHUB_URL = "https://([^/"]+)', (python / "bench" / "public.py").read_text("utf-8"), re.MULTILINE
+        ),
+    }
+    assert {name: found.group(1) for name, found in hosts.items() if found} == {
+        "github.py": "api.github.com",
+        "bench/public.py": "api.githubcopilot.com",
+    }
+    section = README[README.index("It reaches the network in four cases") :]
+    section = section[: section.index("\n\n## ")]
+    bullets = [" ".join(bullet.split()) for bullet in section.split("\n- ")]
+    # The bullet that scopes the token to the two API commands also says where else it goes.
+    [scoped] = [bullet for bullet in bullets if "`corpus stars`" in bullet and "`GH_TOKEN`" in bullet]
+    assert "`api.github.com`" in scoped and "`--tool github`" in scoped
+    # The bullet for the benchmark's tools names the other host, and the recorder that reads the token too.
+    [bench] = [bullet for bullet in bullets if "`corpus bench`" in bullet]
+    assert "`api.githubcopilot.com`" in bench and "`GITHUB_TOKEN`" in bench
+    for reader in sorted(readers - {"cli.py"}):
+        assert "engineering_corpus." + reader.removesuffix(".py").replace("/", ".") in bench, reader
+    # No page that names the token stops at one host: the plugin's README and ARCHITECTURE.md say both.
+    for page in ("README.md", "ARCHITECTURE.md", "plugin/README.md", "python/engineering_corpus/pack/plugin-readme.md"):
+        text = " ".join((ROOT / page).read_text(encoding="utf-8").split())
+        if "GH_TOKEN" in text:
+            assert "api.github.com" in text and "api.githubcopilot.com" in text, page
 
 
 def test_the_first_screen_has_the_one_command_that_tries_the_product() -> None:
@@ -277,17 +322,18 @@ def test_the_first_screen_does_not_say_memory_holds_nothing_about_real_projects(
 
 def test_the_security_paragraph_states_the_defaults_the_code_has() -> None:
     defaults = cli._parser().parse_args(["serve"])
-    assert (defaults.agent_files, defaults.host) == ("include", "127.0.0.1")
+    assert (defaults.agent_files, defaults.host) == ("warn", "127.0.0.1")
     paragraph = PROSE[PROSE.index("## Security") : PROSE.index("## Limits")]
     assert (
-        "follow `--agent-files`: `include` serves them (the default), `warn` serves them with a warning, "
+        "follow `--agent-files`: `warn` serves them with a warning (the default), `include` serves them as they are, "
         "`exclude` hides them." in paragraph
     )
     for value in ("include", "warn", "exclude"):
         assert cli._parser().parse_args(["serve", "--agent-files", value]).agent_files == value
         assert f"`{value}`" in paragraph
     assert (
-        "The HTTP server listens on 127.0.0.1, has no authentication, and refuses a non-loopback `--host`" in paragraph
+        "The HTTP server listens on 127.0.0.1, has no authentication unless you start it with `--token-file`, and "
+        "refuses a non-loopback `--host` without `--token-file` or `--allow-remote-bind`" in paragraph
     )
 
 
@@ -473,3 +519,16 @@ def test_the_pictures_come_in_three_widths_and_two_schemes_with_a_short_alt_and_
         )
     assert "<img" not in re.sub(r"<picture>.*?</picture>", "", README, flags=re.DOTALL)
     assert README.count("<details>") == 3 and README.count("</details>") == 3
+
+
+def test_the_readme_names_the_core_tool_profile_with_the_costs_the_changelog_gives() -> None:
+    section = PROSE[PROSE.index("## The tools") :]
+    sentence = (
+        "`corpus serve --tools core` serves only `corpus_search`, `corpus_read`, `corpus_grep` and `corpus_context`: "
+        "their definitions cost about 3,200 tokens in a conversation, against about 9,200 for all twelve, and "
+        "`--tools core,corpus_compare` adds a tool by name."
+    )
+    assert sentence in section
+    assert all(f"`{name}`" in sentence for name in cli.CORE_TOOLS)
+    unreleased = " ".join((ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split())
+    assert "about 3,200 tokens" in unreleased and "about 9,200 for all twelve" in unreleased  # the numbers are its own

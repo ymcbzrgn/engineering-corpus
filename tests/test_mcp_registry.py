@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import engineering_corpus
-from engineering_corpus import cli
+from engineering_corpus import cli, pack
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "com.engineeringcorpus/engineering-corpus"
@@ -39,6 +39,14 @@ def test_the_description_says_what_the_server_is_now() -> None:
     assert "cite" in description and "license" in description
     # A person scanning a list of MCP servers sees the kind of thing this is before anything else.
     assert "MCP" in description and description.startswith("Research agents")
+
+
+def test_the_entry_carries_the_projects_logo_as_its_icon() -> None:
+    # A registry version cannot be edited after it is published, so the icon is in the entry from the start. The
+    # schema's Icon object takes src (an HTTPS URL, at most 255 characters), mimeType, sizes ("WxH") and theme.
+    [icon] = SERVER["icons"]
+    assert icon == {"src": f"{pack.HOMEPAGE}/logo.png", "mimeType": "image/png", "sizes": ["512x512"]}
+    assert icon["src"].startswith("https://") and len(icon["src"]) <= 255
 
 
 def test_the_entry_points_at_this_repository() -> None:

@@ -127,6 +127,30 @@ Caveat: The 124 queries fall into four kinds: how-to, config-docs, identifier an
 | sourcegraph keywords, turkish-translated: recall@20 | 0.440 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/recall@20` (2026-11-19) |
 | sourcegraph keywords, turkish-translated: ndcg@10 | 0.442 | `eval/benchmark/sources/track-a.json` `/tracks[id=A]/tools[tool=sourcegraph][form=keywords]/strata/turkish-translated/ndcg@10` (2026-11-19) |
 
+## Turkish queries as written against the same nine translated into English (final)
+
+As of 2026-11-26.
+
+Caveat: The nine Turkish queries of track A, asked to our server as written and, in a second run, as their English translations, over the same index and with the same labels; nothing else differs between the two runs. The first six numbers lead because no judge is involved in them: they count only proof files, the files each query was written to find. The judged numbers count the files a judge graded 2 or 3 as relevant. The judges graded the files that the translated answers and the other tools' answers returned, and no judge has graded the as-written answers, so a large share of the first ten files of those answers is ungraded and counts as not relevant (the unjudged@10 rows). The judged gap is therefore an upper estimate, and the proof-file gap is the one to read. With nine queries and ten proof files this is a sample, not a rate, and no interval is shown. The engine is English only by design: the instructions it gives an agent say to translate a query before searching. Ours ran from the engine's source folder of 2026-11-26, not the released wheel, against the index that has stood since 2026-11-18, CPU only, on an Apple M2 laptop (8 cores, 16 GB). The same nine queries gave the same top 20 files in a run of 2026-11-18.
+
+| number | value | source |
+|---|---|---|
+| as written, proof files only: recall@20 | 0.611 | `eval/benchmark/sources/turkish-as-written.json` `/as_written/proof/recall@20` (2026-11-26) |
+| as written, proof files only: ndcg@10 | 0.463 | `eval/benchmark/sources/turkish-as-written.json` `/as_written/proof/ndcg@10` (2026-11-26) |
+| as written, proof files only: mrr | 0.420 | `eval/benchmark/sources/turkish-as-written.json` `/as_written/proof/mrr` (2026-11-26) |
+| translated, proof files only: recall@20 | 0.944 | `eval/benchmark/sources/turkish-as-written.json` `/translated/proof/recall@20` (2026-11-26) |
+| translated, proof files only: ndcg@10 | 0.694 | `eval/benchmark/sources/turkish-as-written.json` `/translated/proof/ndcg@10` (2026-11-26) |
+| translated, proof files only: mrr | 0.618 | `eval/benchmark/sources/turkish-as-written.json` `/translated/proof/mrr` (2026-11-26) |
+| as written, judged labels: recall@20 | 0.587 | `eval/benchmark/sources/turkish-as-written.json` `/as_written/judged/recall@20` (2026-11-26) |
+| as written, judged labels: ndcg@10 | 0.493 | `eval/benchmark/sources/turkish-as-written.json` `/as_written/judged/ndcg@10` (2026-11-26) |
+| as written, judged labels: mrr | 0.677 | `eval/benchmark/sources/turkish-as-written.json` `/as_written/judged/mrr` (2026-11-26) |
+| translated, judged labels: recall@20 | 0.970 | `eval/benchmark/sources/turkish-as-written.json` `/translated/judged/recall@20` (2026-11-26) |
+| translated, judged labels: ndcg@10 | 0.908 | `eval/benchmark/sources/turkish-as-written.json` `/translated/judged/ndcg@10` (2026-11-26) |
+| translated, judged labels: mrr | 1.000 | `eval/benchmark/sources/turkish-as-written.json` `/translated/judged/mrr` (2026-11-26) |
+| as written: unjudged@10 | 53.3% | `eval/benchmark/sources/turkish-as-written.json` `/as_written/judged/unjudged_at_10` (2026-11-26) |
+| translated: unjudged@10 | 10.0% | `eval/benchmark/sources/turkish-as-written.json` `/translated/judged/unjudged_at_10` (2026-11-26) |
+| queries asked | 9 | `eval/benchmark/sources/turkish-as-written.json` `/queries` (2026-11-26) |
+
 ## Track A: how long a request takes (final)
 
 As of 2026-11-19.
@@ -335,7 +359,7 @@ Caveat: Measured on one machine (an Apple M2 laptop, 8 cores, 16 GB), CPU only, 
 
 As of 2026-11-13.
 
-Caveat: 58 queries written from the projects' issues, documentation indexes and file layouts. The answers were recorded on 2026-11-12 and graded on 2026-11-13, before any change made from these queries; their misses have fed ranking work since, so this set is spent for tuning and a later set is the check on that work. The labels are the hand-written proofs plus one grade from 0 to 3 by a Sonnet judge on each file that ours, GitHub code search and searchcode returned in their first ten; a file graded 2 or 3 is relevant. Sourcegraph was not measured on this set. GitHub code search and searchcode look at the upstream HEAD while the labels are at the pinned commit, so a file they return that did not exist at the pin counts as not relevant (the main rule) or as relevant (the post-pin upper bound, shown for those two tools only: their score if every such file were relevant). One query's proof is gone at HEAD, so every score is also given on the 57 queries whose proofs are all there. Files no judge has graded count as not relevant. The judges graded each tool's first ten files, so unjudged@10 shows how many files in the ten that nDCG@10 and MRR read are ungraded, and unjudged@20 how many in the twenty that Recall@20 reads. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. The robustness figures score the three tools in each of eight combinations of which tools' unjudged top-20 files are relevant (all of a tool's, or none) and say in how many ours is first. The judge is one model, not a person, and the three sources of questions are small samples, not rates.
+Caveat: 58 queries written from the projects' issues, documentation indexes and file layouts. The answers were recorded on 2026-11-12 and graded on 2026-11-13, before any change made from these queries; their misses have fed ranking work since, so this set is spent for tuning and a later set is the check on that work. The labels are the hand-written proofs plus one grade from 0 to 3 by a Sonnet judge on each file that ours, GitHub code search and searchcode returned in their first ten; a file graded 2 or 3 is relevant. On 2026-11-26, after these numbers were published, Haiku graded all of those files again and Opus graded 214 of them: this headline keeps Sonnet's labels, and the held-out-judges headline gives how the three judges agree and the same scores under the other labels. Sourcegraph was not measured on this set. GitHub code search and searchcode look at the upstream HEAD while the labels are at the pinned commit, so a file they return that did not exist at the pin counts as not relevant (the main rule) or as relevant (the post-pin upper bound, shown for those two tools only: their score if every such file were relevant). One query's proof is gone at HEAD, so every score is also given on the 57 queries whose proofs are all there. Files no judge has graded count as not relevant. The judges graded each tool's first ten files, so unjudged@10 shows how many files in the ten that nDCG@10 and MRR read are ungraded, and unjudged@20 how many in the twenty that Recall@20 reads. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. The robustness figures score the three tools in each of eight combinations of which tools' unjudged top-20 files are relevant (all of a tool's, or none) and say in how many ours is first. The judges are Claude models, not people (no person graded a file), and the three sources of questions are small samples, not rates.
 
 | number | value | source |
 |---|---|---|
@@ -438,6 +462,93 @@ Caveat: 58 queries written from the projects' issues, documentation indexes and 
 | searchcode keywords: ndcg@10, highest of the eight worlds | 0.312 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-ndcg-10-highest-of-the-eight-worlds]/value` (2026-11-13) |
 | searchcode keywords: mrr, lowest of the eight worlds | 0.402 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-mrr-lowest-of-the-eight-worlds]/value` (2026-11-13) |
 | searchcode keywords: mrr, highest of the eight worlds | 0.488 | `eval/benchmark/sources/held-out-score.json` `/figures[key=searchcode-keywords-mrr-highest-of-the-eight-worlds]/value` (2026-11-13) |
+
+## Held-out: how three judges agree, and the headline under each judge's labels (final)
+
+As of 2026-11-26.
+
+Caveat: The first held-out set has 916 query-file pairs. Sonnet and Haiku graded all of them, and Opus graded 214. The grades were assigned by Claude models, not by people. Sonnet graded the pairs on 2026-11-13, and its grades are the labels the held-out headline uses. Haiku and Opus graded their pairs on 2026-11-26, after the held-out numbers were published. Opus graded the 122 pairs that Haiku and Sonnet put on different sides of the relevance line (a grade of 2 or 3 is relevant) and a fixed tenth of all pairs, 103, picked by a hash of the query and the file so that disagreement did not choose them (11 pairs are in both), so the shares and kappas that involve Opus are computed on that tenth. Agreement is the share of pairs on the same side of the relevance line and Cohen's kappa on that line; the share with the same grade from 0 to 3 and the quadratic-weighted kappa are shown too. Intervals are 95% bootstrap intervals over the pairs (2,000 draws, seed 7). The tenth is small (14 to 26 relevant pairs by judge), so the intervals are wide: Opus puts 7 of its 103 pairs on a different side of the line from Sonnet and 12 from Haiku. Haiku calls more pairs relevant than Sonnet does (339 against 239 of 916). Where Haiku and Sonnet differ (122 pairs, chosen because they differ), Opus sided with Sonnet in 95 and with Haiku in 27. The median of the three is each pair's middle grade where Opus graded it and Sonnet's grade elsewhere; it makes 16 pairs relevant and 11 not relevant, net +5 of 239. The held-out headline is scored again under Haiku's labels and under the median with the same scorer, and shown beside the published numbers, which stay Sonnet's. Under all three, ours leads GitHub code search by at least 0.48 on Recall@20 and on nDCG@10, and the order of the three tools is the same. The three judges are one family of models: their agreement does not show a bias they share, and no person graded a pair.
+
+| number | value | source |
+|---|---|---|
+| Haiku and Sonnet: pairs | 916 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-pairs]/value` (2026-11-26) |
+| Opus: reviewed pairs | 214 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-reviewed-pairs]/value` (2026-11-26) |
+| Haiku and Sonnet: same side of the relevance line | 86.7% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-same-side-of-the-relevance-line]/value` (2026-11-26) |
+| Haiku and Sonnet: same side of the line, interval low end | 84.4% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-same-side-of-the-line-interval-low-end]/value` (2026-11-26) |
+| Haiku and Sonnet: same side of the line, interval high end | 88.9% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-same-side-of-the-line-interval-high-end]/value` (2026-11-26) |
+| Haiku and Sonnet: Cohen's kappa on the line | 0.696 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-cohen-s-kappa-on-the-line]/value` (2026-11-26) |
+| Haiku and Sonnet: kappa on the line, interval low end | 0.646 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-kappa-on-the-line-interval-low-end]/value` (2026-11-26) |
+| Haiku and Sonnet: kappa on the line, interval high end | 0.743 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-kappa-on-the-line-interval-high-end]/value` (2026-11-26) |
+| Haiku and Sonnet: same grade, 0 to 3 | 66.7% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-same-grade-0-to-3]/value` (2026-11-26) |
+| Haiku and Sonnet: quadratic-weighted kappa | 0.743 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-quadratic-weighted-kappa]/value` (2026-11-26) |
+| Haiku and Sonnet: both call the file not relevant | 566 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-both-call-the-file-not-relevant]/value` (2026-11-26) |
+| Haiku and Sonnet: Sonnet calls it relevant, Haiku does not | 11 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-sonnet-calls-it-relevant-haiku-does-not]/value` (2026-11-26) |
+| Haiku and Sonnet: Haiku calls it relevant, Sonnet does not | 111 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-haiku-calls-it-relevant-sonnet-does-not]/value` (2026-11-26) |
+| Haiku and Sonnet: both call the file relevant | 228 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-both-call-the-file-relevant]/value` (2026-11-26) |
+| Haiku: files called relevant | 339 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-files-called-relevant]/value` (2026-11-26) |
+| Sonnet: files called relevant | 239 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=sonnet-files-called-relevant]/value` (2026-11-26) |
+| Haiku and Sonnet, docs-index queries: pairs | 83 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-docs-index-queries-pairs]/value` (2026-11-26) |
+| Haiku and Sonnet, docs-index queries: kappa on the line | 0.648 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-docs-index-queries-kappa-on-the-line]/value` (2026-11-26) |
+| Haiku and Sonnet, issue queries: pairs | 421 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-issue-queries-pairs]/value` (2026-11-26) |
+| Haiku and Sonnet, issue queries: kappa on the line | 0.698 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-issue-queries-kappa-on-the-line]/value` (2026-11-26) |
+| Haiku and Sonnet, layout queries: pairs | 412 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-layout-queries-pairs]/value` (2026-11-26) |
+| Haiku and Sonnet, layout queries: kappa on the line | 0.699 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-layout-queries-kappa-on-the-line]/value` (2026-11-26) |
+| Opus: fixed tenth, pairs | 103 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-fixed-tenth-pairs]/value` (2026-11-26) |
+| Opus and Sonnet: same side of the relevance line | 93.2% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-same-side-of-the-relevance-line]/value` (2026-11-26) |
+| Opus and Sonnet: same side of the line, interval low end | 87.4% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-same-side-of-the-line-interval-low-end]/value` (2026-11-26) |
+| Opus and Sonnet: same side of the line, interval high end | 98.1% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-same-side-of-the-line-interval-high-end]/value` (2026-11-26) |
+| Opus and Sonnet: Cohen's kappa on the line | 0.749 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-cohen-s-kappa-on-the-line]/value` (2026-11-26) |
+| Opus and Sonnet: kappa on the line, interval low end | 0.536 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-kappa-on-the-line-interval-low-end]/value` (2026-11-26) |
+| Opus and Sonnet: kappa on the line, interval high end | 0.912 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-kappa-on-the-line-interval-high-end]/value` (2026-11-26) |
+| Opus and Sonnet: same grade, 0 to 3 | 74.8% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-same-grade-0-to-3]/value` (2026-11-26) |
+| Opus and Sonnet: quadratic-weighted kappa | 0.696 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-sonnet-quadratic-weighted-kappa]/value` (2026-11-26) |
+| Opus and Haiku: same side of the relevance line | 88.3% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-same-side-of-the-relevance-line]/value` (2026-11-26) |
+| Opus and Haiku: same side of the line, interval low end | 81.6% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-same-side-of-the-line-interval-low-end]/value` (2026-11-26) |
+| Opus and Haiku: same side of the line, interval high end | 94.2% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-same-side-of-the-line-interval-high-end]/value` (2026-11-26) |
+| Opus and Haiku: Cohen's kappa on the line | 0.636 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-cohen-s-kappa-on-the-line]/value` (2026-11-26) |
+| Opus and Haiku: kappa on the line, interval low end | 0.429 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-kappa-on-the-line-interval-low-end]/value` (2026-11-26) |
+| Opus and Haiku: kappa on the line, interval high end | 0.807 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-kappa-on-the-line-interval-high-end]/value` (2026-11-26) |
+| Opus and Haiku: same grade, 0 to 3 | 80.6% | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-same-grade-0-to-3]/value` (2026-11-26) |
+| Opus and Haiku: quadratic-weighted kappa | 0.732 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-and-haiku-quadratic-weighted-kappa]/value` (2026-11-26) |
+| Haiku: fixed tenth, files called relevant | 26 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-fixed-tenth-files-called-relevant]/value` (2026-11-26) |
+| Opus: fixed tenth, files called relevant | 14 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-fixed-tenth-files-called-relevant]/value` (2026-11-26) |
+| Sonnet: fixed tenth, files called relevant | 19 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=sonnet-fixed-tenth-files-called-relevant]/value` (2026-11-26) |
+| Haiku and Sonnet differ on the line: pairs | 122 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=haiku-and-sonnet-differ-on-the-line-pairs]/value` (2026-11-26) |
+| Opus sided with Sonnet where Haiku and Sonnet differ | 95 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-sided-with-sonnet-where-haiku-and-sonnet-differ]/value` (2026-11-26) |
+| Opus sided with Haiku where Haiku and Sonnet differ | 27 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=opus-sided-with-haiku-where-haiku-and-sonnet-differ]/value` (2026-11-26) |
+| Median of three: files called relevant | 244 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=median-of-three-files-called-relevant]/value` (2026-11-26) |
+| Median of three: files that become relevant | 16 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=median-of-three-files-that-become-relevant]/value` (2026-11-26) |
+| Median of three: files that stop being relevant | 11 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=median-of-three-files-that-stop-being-relevant]/value` (2026-11-26) |
+| ours under sonnet labels: recall@20 | 0.893 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-under-sonnet-labels-recall-20]/value` (2026-11-26) |
+| ours under sonnet labels: ndcg@10 | 0.800 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-under-sonnet-labels-ndcg-10]/value` (2026-11-26) |
+| GitHub code search keywords under sonnet labels: recall@20 | 0.402 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=github-keywords-under-sonnet-labels-recall-20]/value` (2026-11-26) |
+| GitHub code search keywords under sonnet labels: ndcg@10 | 0.305 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=github-keywords-under-sonnet-labels-ndcg-10]/value` (2026-11-26) |
+| searchcode keywords under sonnet labels: recall@20 | 0.369 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=searchcode-keywords-under-sonnet-labels-recall-20]/value` (2026-11-26) |
+| searchcode keywords under sonnet labels: ndcg@10 | 0.282 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=searchcode-keywords-under-sonnet-labels-ndcg-10]/value` (2026-11-26) |
+| ours minus GitHub code search keywords under sonnet labels: recall@20 | 0.491 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-github-keywords-under-sonnet-labels-recall-20]/value` (2026-11-26) |
+| ours minus GitHub code search keywords under sonnet labels: ndcg@10 | 0.495 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-github-keywords-under-sonnet-labels-ndcg-10]/value` (2026-11-26) |
+| ours minus searchcode keywords under sonnet labels: recall@20 | 0.525 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-searchcode-keywords-under-sonnet-labels-recall-20]/value` (2026-11-26) |
+| ours minus searchcode keywords under sonnet labels: ndcg@10 | 0.518 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-searchcode-keywords-under-sonnet-labels-ndcg-10]/value` (2026-11-26) |
+| ours under haiku labels: recall@20 | 0.881 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-under-haiku-labels-recall-20]/value` (2026-11-26) |
+| ours under haiku labels: ndcg@10 | 0.815 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-under-haiku-labels-ndcg-10]/value` (2026-11-26) |
+| GitHub code search keywords under haiku labels: recall@20 | 0.398 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=github-keywords-under-haiku-labels-recall-20]/value` (2026-11-26) |
+| GitHub code search keywords under haiku labels: ndcg@10 | 0.331 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=github-keywords-under-haiku-labels-ndcg-10]/value` (2026-11-26) |
+| searchcode keywords under haiku labels: recall@20 | 0.369 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=searchcode-keywords-under-haiku-labels-recall-20]/value` (2026-11-26) |
+| searchcode keywords under haiku labels: ndcg@10 | 0.295 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=searchcode-keywords-under-haiku-labels-ndcg-10]/value` (2026-11-26) |
+| ours minus GitHub code search keywords under haiku labels: recall@20 | 0.482 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-github-keywords-under-haiku-labels-recall-20]/value` (2026-11-26) |
+| ours minus GitHub code search keywords under haiku labels: ndcg@10 | 0.484 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-github-keywords-under-haiku-labels-ndcg-10]/value` (2026-11-26) |
+| ours minus searchcode keywords under haiku labels: recall@20 | 0.511 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-searchcode-keywords-under-haiku-labels-recall-20]/value` (2026-11-26) |
+| ours minus searchcode keywords under haiku labels: ndcg@10 | 0.520 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-searchcode-keywords-under-haiku-labels-ndcg-10]/value` (2026-11-26) |
+| ours under median of three labels: recall@20 | 0.889 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-under-median-of-three-labels-recall-20]/value` (2026-11-26) |
+| ours under median of three labels: ndcg@10 | 0.792 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-under-median-of-three-labels-ndcg-10]/value` (2026-11-26) |
+| GitHub code search keywords under median of three labels: recall@20 | 0.408 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=github-keywords-under-median-of-three-labels-recall-20]/value` (2026-11-26) |
+| GitHub code search keywords under median of three labels: ndcg@10 | 0.307 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=github-keywords-under-median-of-three-labels-ndcg-10]/value` (2026-11-26) |
+| searchcode keywords under median of three labels: recall@20 | 0.371 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=searchcode-keywords-under-median-of-three-labels-recall-20]/value` (2026-11-26) |
+| searchcode keywords under median of three labels: ndcg@10 | 0.276 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=searchcode-keywords-under-median-of-three-labels-ndcg-10]/value` (2026-11-26) |
+| ours minus GitHub code search keywords under median of three labels: recall@20 | 0.481 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-github-keywords-under-median-of-three-labels-recall-20]/value` (2026-11-26) |
+| ours minus GitHub code search keywords under median of three labels: ndcg@10 | 0.484 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-github-keywords-under-median-of-three-labels-ndcg-10]/value` (2026-11-26) |
+| ours minus searchcode keywords under median of three labels: recall@20 | 0.518 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-searchcode-keywords-under-median-of-three-labels-recall-20]/value` (2026-11-26) |
+| ours minus searchcode keywords under median of three labels: ndcg@10 | 0.516 | `eval/benchmark/sources/held-out-judges.json` `/figures[key=ours-minus-searchcode-keywords-under-median-of-three-labels-ndcg-10]/value` (2026-11-26) |
 
 ## Track B: 9 cross-repo queries (final)
 
@@ -710,6 +821,75 @@ Caveat: One run (n=1) of the shipped prior-art researcher on one question (retry
 | cost per cited source | $0.18 | per_unit of sources cited, cost |
 | thinking share of the output tokens | 0.801 | share of output tokens, thinking tokens |
 | share of the calls after 90% of the sources | 0.481 | share of corpus calls, calls after 90% |
+
+## Embedding model choice: the engine's model against a smaller one and two larger ones (final)
+
+As of 2026-10-29.
+
+Caveat: The engine embeds with granite-embedding-english-r2. Here it stands against granite-embedding-small-english-r2, the smaller model of the same family, and against two larger models, with each model's ranking fused with a BM25 keyword ranking by a convex combination, as the engine does. They are scored on the bake-off's own queries and labels (the hand-written proofs plus the judges' grades, a file counting as relevant at median grade 2 or more) as they stood when the grades were merged: the queries scored and the chunks fetched per query are shown below. These are not the benchmark's 124 queries and final labels, where the engine scores differently, so no number here compares with the benchmark's tables: compare the four models with each other only. nDCG@10 and nDCG@5 read the order of the files and Recall@20 whether a relevant file is in the first twenty. The smaller model's Recall@20 is slightly higher than the engine's model's: it finds as many relevant files and ranks them lower. Files no judge graded count as not relevant; the engine's model's top five files were all graded and the smaller model's nearly all, so the smaller model's true score is not lower than shown. Measured once, and the judges are language models, not people.
+
+| number | value | source |
+|---|---|---|
+| granite-embedding-english-r2 (the engine's model): nDCG@10 | 0.808 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/granite-r2/ndcg@10` (2026-10-29) |
+| granite-embedding-english-r2 (the engine's model): nDCG@5 | 0.793 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/granite-r2/ndcg@5` (2026-10-29) |
+| granite-embedding-english-r2 (the engine's model): Recall@20 | 0.888 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/granite-r2/recall@20` (2026-10-29) |
+| granite-embedding-small-english-r2: nDCG@10 | 0.781 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/granite-small-r2/ndcg@10` (2026-10-29) |
+| granite-embedding-small-english-r2: nDCG@5 | 0.760 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/granite-small-r2/ndcg@5` (2026-10-29) |
+| granite-embedding-small-english-r2: Recall@20 | 0.891 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/granite-small-r2/recall@20` (2026-10-29) |
+| Qwen3-Embedding-0.6B: nDCG@10 | 0.771 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/qwen3-0.6b/ndcg@10` (2026-10-29) |
+| papr-embed-code-1-0.6b: nDCG@10 | 0.781 | `eval/benchmark/sources/model-choice-ranking.json` `/arms/papr-code-1-0.6b/ndcg@10` (2026-10-29) |
+| queries scored | 133 | `eval/benchmark/sources/model-choice-ranking.json` `/queries` (2026-10-29) |
+| chunks fetched per query | 50 | `eval/benchmark/sources/model-choice-ranking.json` `/chunks_per_query` (2026-10-29) |
+
+## Embedding model choice: EmbeddingGemma 2 against the engine's model (final)
+
+As of 2026-11-02.
+
+Caveat: EmbeddingGemma 2 (google/embeddinggemma-2) against granite-embedding-english-r2, with each model's ranking fused with a BM25 keyword ranking by a convex combination, as the engine does, on the bake-off's gate queries and its judged labels of 2026-11-02. These labels are not the ones of the table above, and they are not the benchmark's final labels: compare the two models here with each other only. EmbeddingGemma 2 scored lower on nDCG@10 and on Recall@20, and it is far ahead on the Turkish queries: that is its one lead. The engine is built for English queries and Turkish ones are translated before they reach it. Read from the score table the run printed, whose figures are rounded to three decimals; measured once.
+
+| number | value | source |
+|---|---|---|
+| granite-embedding-english-r2: nDCG@10 | 0.818 | `eval/benchmark/sources/model-choice-gemma.json` `/arms/granite-r2/ndcg@10` (2026-11-02) |
+| granite-embedding-english-r2: Recall@20 | 0.920 | `eval/benchmark/sources/model-choice-gemma.json` `/arms/granite-r2/recall@20` (2026-11-02) |
+| granite-embedding-english-r2: Turkish queries nDCG@10 | 0.380 | `eval/benchmark/sources/model-choice-gemma.json` `/arms/granite-r2/turkish ndcg@10` (2026-11-02) |
+| EmbeddingGemma 2: nDCG@10 | 0.788 | `eval/benchmark/sources/model-choice-gemma.json` `/arms/embeddinggemma-2/ndcg@10` (2026-11-02) |
+| EmbeddingGemma 2: Recall@20 | 0.899 | `eval/benchmark/sources/model-choice-gemma.json` `/arms/embeddinggemma-2/recall@20` (2026-11-02) |
+| EmbeddingGemma 2: Turkish queries nDCG@10 | 0.623 | `eval/benchmark/sources/model-choice-gemma.json` `/arms/embeddinggemma-2/turkish ndcg@10` (2026-11-02) |
+
+## Embedding model choice: NightJar-CodeSearch against the engine's model (interim)
+
+As of 2026-11-01.
+
+Caveat: NightJar-CodeSearch (Shuu12121/NightJar-CodeSearch-Embedding) against granite-embedding-english-r2, with each model's ranking fused with a BM25 keyword ranking by a convex combination, as the engine does, on the bake-off's gate queries with the chunks fetched per query shown below (the first table of this model choice fetched fewer, so the engine's model's Recall@20 differs a little between them). Two label states are shown and never mixed: the merged labels (the judges' grades with the proofs) and the hand-read proofs alone, which are the same for every model. The merged labels undercount NightJar, because a smaller share of its top five files was graded than of the engine's model's; it also scores lower on the proofs alone, so the result does not hang on that. NightJar is faster to embed (on MPS, Apple's GPU path, which the CPU speeds of this model choice do not compare with) and abstains better (the area under the curve of its top hit's score on the queries with no answer); neither outweighs the lower ranking. These figures are recorded in the bake-off's notes (the two tables are copied into eval/benchmark/model-choice-notes.md) and no score report for them was kept, so the status is interim.
+
+| number | value | source |
+|---|---|---|
+| granite-embedding-english-r2: nDCG@10 | 0.808 | `eval/benchmark/sources/model-choice-nightjar.json` `/merged/granite-r2/ndcg@10` (2026-11-01) |
+| granite-embedding-english-r2: Recall@20 | 0.893 | `eval/benchmark/sources/model-choice-nightjar.json` `/merged/granite-r2/recall@20` (2026-11-01) |
+| granite-embedding-english-r2: share of its top five files a judge graded | 77% | `eval/benchmark/sources/model-choice-nightjar.json` `/merged/granite-r2/judged_share_top5` (2026-11-01) |
+| NightJar-CodeSearch: nDCG@10 | 0.737 | `eval/benchmark/sources/model-choice-nightjar.json` `/merged/nightjar-codesearch/ndcg@10` (2026-11-01) |
+| NightJar-CodeSearch: Recall@20 | 0.843 | `eval/benchmark/sources/model-choice-nightjar.json` `/merged/nightjar-codesearch/recall@20` (2026-11-01) |
+| NightJar-CodeSearch: share of its top five files a judge graded | 68% | `eval/benchmark/sources/model-choice-nightjar.json` `/merged/nightjar-codesearch/judged_share_top5` (2026-11-01) |
+| granite-embedding-english-r2: nDCG@10 on the hand-read proofs alone | 0.671 | `eval/benchmark/sources/model-choice-nightjar.json` `/proofs_only/granite-r2/ndcg@10` (2026-11-01) |
+| NightJar-CodeSearch: nDCG@10 on the hand-read proofs alone | 0.625 | `eval/benchmark/sources/model-choice-nightjar.json` `/proofs_only/nightjar-codesearch/ndcg@10` (2026-11-01) |
+| NightJar-CodeSearch: embedding speed on MPS (chunks/s) | 13.7 | `eval/benchmark/sources/model-choice-nightjar.json` `/nightjar_wins/mps_chunks_per_s` (2026-11-01) |
+| NightJar-CodeSearch: abstention AUC | 0.98 | `eval/benchmark/sources/model-choice-nightjar.json` `/nightjar_wins/abstention_auc` (2026-11-01) |
+| granite-embedding-english-r2: abstention AUC | 0.95 | `eval/benchmark/sources/model-choice-nightjar.json` `/nightjar_wins/granite_r2_abstention_auc` (2026-11-01) |
+| chunks fetched per query | 100 | `eval/benchmark/sources/model-choice-nightjar.json` `/chunks_fetched` (2026-11-01) |
+
+## Embedding model choice: CPU embedding speed of the two granite models (interim)
+
+As of 2026-10-30.
+
+Caveat: Measured once, on one Apple Mac with the CPU only and nothing else running, with PyTorch in fp32 on a sample of chunks of up to 2,048 tokens, at the batch size shown. The engine itself embeds through ONNX Runtime, not PyTorch, and on this Mac ONNX Runtime was slower than PyTorch in the bake-off's other measurements, so no number here says how long the engine's first index takes (the first-run headline does) and the ratio is the two models' speed under one runtime, not a promise of a shorter first index. The run's own log was not kept: the figures are the ones the bake-off's notes recorded the same day (the table is copied into eval/benchmark/model-choice-notes.md), so the status is interim until the run is repeated.
+
+| number | value | source |
+|---|---|---|
+| granite-embedding-small-english-r2: chunks per second | 6.67 | `eval/benchmark/sources/model-choice-cpu-rates.json` `/arms/granite-small-r2/chunks_per_s` (2026-10-30) |
+| granite-embedding-english-r2: chunks per second | 2.59 | `eval/benchmark/sources/model-choice-cpu-rates.json` `/arms/granite-r2/chunks_per_s` (2026-10-30) |
+| chunks in the sample | 256 | `eval/benchmark/sources/model-choice-cpu-rates.json` `/sample_chunks` (2026-10-30) |
+| batch size | 8 | `eval/benchmark/sources/model-choice-cpu-rates.json` `/batch` (2026-10-30) |
+| the smaller model's speed against the engine's model's | 2.6x | ratio of granite-embedding-english-r2: chunks per second, granite-embedding-small-english-r2: chunks per second |
 
 ## Held-out, second set: 40 queries, answers recorded 2026-11-19, graded after launch (final)
 

@@ -101,7 +101,7 @@ def test_the_data_has_one_row_per_tool_on_its_better_form_and_keeps_the_other_fo
 
 def test_the_notes_say_what_the_numbers_cannot() -> None:
     notes = " ".join(build(ARMS, {"how-to": 3, "identifier": 1}, GENERATED, skipped=["github (query)"])["notes"])
-    assert "not judged" in notes and "lower bound" in notes
+    assert "not judged" in notes and "either way" in notes and "lower bound" not in notes
     assert "sourcegraph answered 3 of 4" in notes and "not scored as zero" in notes
     assert "github (query)" in notes and "not recorded" in notes
     assert "track B" in notes
@@ -222,7 +222,8 @@ def test_the_method_says_whose_grades_the_labels_are_and_that_this_round_has_one
 def test_the_notes_say_ranks_beyond_the_judged_depth_are_not_judged_even_when_the_top_ten_is() -> None:
     arms = {OURS: {"query": tool_report(OURS, 0.9, unjudged=0.0)}}
     notes = " ".join(build(arms, {"how-to": 3}, GENERATED, skipped=[])["notes"])
-    assert f"ranked {POOL_DEPTH + 1} to 20" in notes and "Recall@20" in notes and "lower bound" in notes
+    assert f"ranked {POOL_DEPTH + 1} to 20" in notes and "Recall@20" in notes and "either way" in notes
+    assert "lower bound" not in notes
 
 
 REPO_B = "github.com/burntsushi/walkdir"

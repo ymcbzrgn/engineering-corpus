@@ -211,9 +211,23 @@ pub fn validate_branch(branch: &str) -> Result<(), GitError> {
     }
 }
 
+/// A program that always fails, as git's `GIT_ASKPASS`: a login is asked of it and it gives none.
+const FAILING_ASKPASS: &str = "false";
+
+/// What a failure that git reports as a missing login gets added to it.
+const PUBLIC_ONLY: &str = "the engine clones with no credentials, so a repository must be public to be indexed; \
+    a private repository, or one that does not exist, fails here";
+
+/// git that cannot log in. The engine indexes public repositories only, and it reads them as anyone could: an empty
+/// `credential.helper` resets the list, so no helper of the user's or the system's runs (the keychain, Git Credential
+/// Manager, `gh auth setup-git`); `GIT_ASKPASS` names a program that fails, so an askpass in the environment (VS Code
+/// sets one) is not asked either; and prompts are off. A private repository the user can read therefore fails to clone
+/// instead of being read with their own access. A URL rewrite in their gitconfig (`insteadOf` to ssh) is not reset.
 fn git() -> Command {
     let mut cmd = Command::new("git");
-    cmd.env("GIT_TERMINAL_PROMPT", "0");
+    cmd.args(["-c", "credential.helper="])
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_ASKPASS", FAILING_ASKPASS);
     cmd
 }
 
@@ -228,15 +242,201 @@ fn run(cmd: Command, command: &'static str) -> Result<(), GitError> {
     output(cmd, command).map(|_| ())
 }
 
+/// Whether git's stderr says it was refused for want of a login: prompts are off and no helper answers, so a private
+/// repository fails as `could not read Username` (GitHub asks anonymous readers to log in for a private repository and for a
+/// missing one alike), and one that rejects what it was given as `Authentication failed` or `Repository not found`.
+fn asks_for_login(stderr: &str) -> bool {
+    [
+        "could not read Username",
+        "could not read Password",
+        "Authentication failed",
+        "Repository not found",
+    ]
+    .iter()
+    .any(|sign| stderr.contains(sign))
+}
+
 /// What git wrote to stdout, or the failure with its stderr.
 fn output(mut cmd: Command, command: &'static str) -> Result<Vec<u8>, GitError> {
     let out = cmd.output().map_err(GitError::Spawn)?;
     if out.status.success() {
         return Ok(out.stdout);
     }
+    let mut stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
+    if asks_for_login(&stderr) {
+        stderr.push('\n');
+        stderr.push_str(PUBLIC_ONLY);
+    }
     Err(GitError::Failed {
         command,
         code: out.status.code(),
-        stderr: String::from_utf8_lossy(&out.stderr).trim().to_owned(),
+        stderr,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread::JoinHandle;
+    use std::time::{Duration, Instant};
+
+    fn env_of(cmd: &Command, name: &str) -> Option<String> {
+        cmd.get_envs()
+            .find(|(key, _)| *key == name)
+            .and_then(|(_, value)| value)
+            .map(|value| value.to_string_lossy().into_owned())
+    }
+
+    /// A scratch folder under the temp dir, removed when the test ends.
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!("corpus-git-{}-{name}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).expect("scratch folder");
+            Self(dir)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// A server that answers every request with 401 and a Basic challenge, the way GitHub answers an anonymous read of
+    /// a private (or missing) repository. Returns its URL, a flag that stops it, and its thread.
+    fn unauthorized_server() -> (String, Arc<AtomicBool>, JoinHandle<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
+        let url = format!("http://{}/private/repo.git", listener.local_addr().expect("address"));
+        listener.set_nonblocking(true).expect("non-blocking");
+        let stop = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&stop);
+        let thread = std::thread::spawn(move || {
+            let deadline = Instant::now() + Duration::from_secs(30);
+            while !flag.load(Ordering::Relaxed) && Instant::now() < deadline {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        let _ = stream.set_nonblocking(false);
+                        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                        let mut seen = Vec::new();
+                        let mut chunk = [0u8; 1024];
+                        while !seen.windows(4).any(|w| w == b"\r\n\r\n") {
+                            match stream.read(&mut chunk) {
+                                Ok(0) | Err(_) => break,
+                                Ok(n) => seen.extend_from_slice(&chunk[..n]),
+                            }
+                        }
+                        let _ = stream.write_all(
+                            b"HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"GitHub\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                        );
+                    }
+                    Err(_) => std::thread::sleep(Duration::from_millis(20)),
+                }
+            }
+        });
+        (url, stop, thread)
+    }
+
+    #[test]
+    fn every_git_command_starts_with_no_credential_helper_and_a_failing_askpass() {
+        let cmd = git();
+        assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["-c", "credential.helper="]);
+        assert_eq!(env_of(&cmd, "GIT_TERMINAL_PROMPT").as_deref(), Some("0"));
+        let askpass = env_of(&cmd, "GIT_ASKPASS").expect("GIT_ASKPASS is set");
+        assert!(!askpass.is_empty(), "an empty askpass is ignored by git");
+        #[cfg(unix)]
+        assert!(
+            !Command::new(&askpass)
+                .arg("Username for 'https://github.com': ")
+                .status()
+                .expect("run the askpass")
+                .success(),
+            "the askpass must fail, not answer"
+        );
+        let in_dir = git_dir(Path::new("some/clone"));
+        assert_eq!(
+            in_dir.get_args().collect::<Vec<_>>(),
+            ["-c", "credential.helper=", "--git-dir", "some/clone"]
+        );
+        assert_eq!(env_of(&in_dir, "GIT_ASKPASS"), env_of(&cmd, "GIT_ASKPASS"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_users_credential_helper_is_never_asked_and_the_login_is_refused() {
+        let scratch = Scratch::new("helper");
+        let marker = scratch.0.join("helper-was-called");
+        let config = scratch.0.join("gitconfig");
+        std::fs::write(
+            &config,
+            format!(
+                // Quoted whole: an unquoted `;` starts a comment in a gitconfig value.
+                "[credential]\n\thelper = \"!f() {{ echo called >> '{}'; }}; f\"\n",
+                marker.display()
+            ),
+        )
+        .expect("write the user's gitconfig");
+        let (url, stop, server) = unauthorized_server();
+        let mut cmd = git();
+        cmd.env("GIT_CONFIG_GLOBAL", &config)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("HOME", &scratch.0)
+            .args(["ls-remote", &url]);
+        let out = cmd.output().expect("run git");
+        stop.store(true, Ordering::Relaxed);
+        server.join().expect("server thread");
+        assert!(
+            !marker.exists(),
+            "git asked the user's credential helper for a login: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(!out.status.success());
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("terminal prompts disabled"), "{stderr}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_clone_that_needs_a_login_says_the_engine_reads_public_repos_only() {
+        let scratch = Scratch::new("clone");
+        let (url, stop, server) = unauthorized_server();
+        let result = clone_bare(&url, "main", &scratch.0.join("clone"));
+        stop.store(true, Ordering::Relaxed);
+        server.join().expect("server thread");
+        match result {
+            Err(err @ GitError::Failed { .. }) => {
+                let shown = err.to_string();
+                assert!(shown.contains("no credentials"), "{shown}");
+                assert!(shown.contains("public"), "{shown}");
+            }
+            other => panic!("expected a git failure, got {other:?}"),
+        }
+        assert!(!scratch.0.join("clone").exists());
+    }
+
+    #[test]
+    fn only_a_missing_login_gets_the_public_only_note() {
+        for stderr in [
+            "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+            "fatal: could not read Password for 'https://github.com': terminal prompts disabled",
+            "fatal: Authentication failed for 'https://github.com/a/b.git/'",
+            "remote: Repository not found.\nfatal: repository 'https://github.com/a/b/' not found",
+        ] {
+            assert!(asks_for_login(stderr), "{stderr}");
+        }
+        for stderr in [
+            "fatal: unable to access 'https://github.com/a/b/': Could not resolve host: github.com",
+            "fatal: early EOF",
+            "fatal: Remote branch nope not found in upstream origin",
+            "",
+        ] {
+            assert!(!asks_for_login(stderr), "{stderr}");
+        }
+    }
 }

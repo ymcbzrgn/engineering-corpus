@@ -502,35 +502,40 @@ def test_chunks_writes_the_shared_files_and_chunks_without_a_registry(tmp_path: 
 @pytest.mark.parametrize(
     ("argv", "expected"),
     [
-        ([], {"http": False, "host": "127.0.0.1", "port": 8765, "agent_files": "include", "allowed_hosts": ()}),
+        ([], {"http": False, "host": "127.0.0.1", "port": 8765, "agent_files": "warn", "allowed_hosts": ()}),
         (
             ["--http", "--port", "9001"],
-            {"http": True, "host": "127.0.0.1", "port": 9001, "agent_files": "include", "allowed_hosts": ()},
+            {"http": True, "host": "127.0.0.1", "port": 9001, "agent_files": "warn", "allowed_hosts": ()},
         ),
         (
             ["--http", "--host", "0.0.0.0", "--allow-remote-bind"],  # noqa: S104
-            {"http": True, "host": "0.0.0.0", "port": 8765, "agent_files": "include", "allowed_hosts": ()},  # noqa: S104
+            {"http": True, "host": "0.0.0.0", "port": 8765, "agent_files": "warn", "allowed_hosts": ()},  # noqa: S104
         ),
         (
             ["--http", "--host", "::1"],
-            {"http": True, "host": "::1", "port": 8765, "agent_files": "include", "allowed_hosts": ()},
+            {"http": True, "host": "::1", "port": 8765, "agent_files": "warn", "allowed_hosts": ()},
         ),
         (
             ["--http", "--host", "localhost"],
-            {"http": True, "host": "localhost", "port": 8765, "agent_files": "include", "allowed_hosts": ()},
+            {"http": True, "host": "localhost", "port": 8765, "agent_files": "warn", "allowed_hosts": ()},
         ),
         (
             ["--http", "--host", "127.0.0.2"],
-            {"http": True, "host": "127.0.0.2", "port": 8765, "agent_files": "include", "allowed_hosts": ()},
+            {"http": True, "host": "127.0.0.2", "port": 8765, "agent_files": "warn", "allowed_hosts": ()},
         ),
         # Over stdio there is no address to bind, so a host given there is not refused.
         (
             ["--host", "0.0.0.0"],  # noqa: S104
-            {"http": False, "host": "0.0.0.0", "port": 8765, "agent_files": "include", "allowed_hosts": ()},  # noqa: S104
+            {"http": False, "host": "0.0.0.0", "port": 8765, "agent_files": "warn", "allowed_hosts": ()},  # noqa: S104
+        ),
+        # Files written to steer agents are served with a warning unless the user chooses otherwise.
+        (
+            ["--agent-files", "include"],
+            {"http": False, "host": "127.0.0.1", "port": 8765, "agent_files": "include", "allowed_hosts": ()},
         ),
         (
-            ["--agent-files", "warn"],
-            {"http": False, "host": "127.0.0.1", "port": 8765, "agent_files": "warn", "allowed_hosts": ()},
+            ["--agent-files", "exclude"],
+            {"http": False, "host": "127.0.0.1", "port": 8765, "agent_files": "exclude", "allowed_hosts": ()},
         ),
     ],
 )
@@ -542,7 +547,40 @@ def test_serve_passes_the_transport_options(
     calls: list[tuple[Path, dict[str, object]]] = []
     monkeypatch.setattr(server, "serve", lambda data_dir, **options: calls.append((data_dir, options)))
     assert cli.main(["serve", *argv, "--data-dir", str(tmp_path)]) == 0
-    assert calls == [(tmp_path, expected)]
+    assert calls == [
+        (tmp_path, {**expected, "token_file": None, "tools": None, "max_queued_seconds": None, "deep": True})
+    ]
+
+
+def test_a_token_file_lifts_the_refusal_of_a_non_loopback_host(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from engineering_corpus import server
+
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(server, "serve", lambda data_dir, **options: calls.append(options))
+    base = ["serve", "--http", "--host", "0.0.0.0", "--data-dir", str(tmp_path)]  # noqa: S104
+    assert cli.main(base) == 2
+    assert "or give --token-file" in capsys.readouterr().err
+    assert calls == []
+    assert cli.main([*base, "--token-file", str(tmp_path / "token")]) == 0
+    assert [options["host"] for options in calls] == ["0.0.0.0"]  # noqa: S104
+
+
+def test_the_cli_default_for_agent_files_is_the_servers_default() -> None:
+    from engineering_corpus import server
+
+    assert cli._parser().parse_args(["serve"]).agent_files == server.DEFAULT_AGENT_FILES == "warn"
+
+
+def test_serve_passes_the_token_file_it_is_given(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from engineering_corpus import server
+
+    calls: list[tuple[Path, dict[str, object]]] = []
+    monkeypatch.setattr(server, "serve", lambda data_dir, **options: calls.append((data_dir, options)))
+    token = tmp_path / "token"
+    assert cli.main(["serve", "--http", "--token-file", str(token), "--data-dir", str(tmp_path)]) == 0
+    assert [options["token_file"] for _, options in calls] == [token]
 
 
 def test_serve_passes_each_allowed_host_lower_cased_and_in_order(
@@ -901,6 +939,50 @@ def test_index_stops_asking_github_once_it_is_rate_limited(
     assert "trust labels skipped for the remaining repos" in err
     with open_registry(data_dir / "registry.sqlite") as conn:
         assert [repo.labels_checked_at for repo in list_repos(conn)] == [None, None]
+
+
+def test_index_skips_a_repo_github_says_is_private_and_never_clones_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    github: FakeGitHubLabels,
+) -> None:
+    # A token that can read a private repo is the only way GitHub says so; the engine then drops it, as intake drops a
+    # repo the file marks private: nothing is cloned or embedded, and no registry row or index is left behind.
+    monkeypatch.setenv("GITHUB_TOKEN", "t0ken")
+    monkeypatch.setattr(github, "answer", (RepoLabels(archived=False, pushed_at=None, private=True), None))
+    data_dir = tmp_path / "data"
+    assert cli.main(["index", str(_config(tmp_path)), "--data-dir", str(data_dir)]) == 0
+    engine = FakeEngine.last
+    assert engine is not None
+    assert github.calls == [("pallets", "itsdangerous", "t0ken")]
+    assert engine.indexed == []
+    assert engine.removed == ["github.com/pallets/itsdangerous"]
+    out, err = capsys.readouterr()
+    assert "skipped github.com/pallets/itsdangerous: GitHub reports it as private" in err
+    assert "indexing github.com/pallets/itsdangerous" not in err
+    assert "t0ken" not in out + err
+    with open_registry(data_dir / "registry.sqlite") as conn:
+        assert list_repos(conn) == []
+
+
+def test_index_asks_github_before_it_clones(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    events: list[str] = []
+    asked = cli.fetch_repo_labels
+    clone = FakeEngine.index_repo
+
+    def ask(owner: str, name: str, token: str | None = None) -> tuple[RepoLabels | None, str | None]:
+        events.append("labels")
+        return asked(owner, name, token)
+
+    def index_repo(self: FakeEngine, *args: object, **kwargs: object) -> SimpleNamespace:
+        events.append("clone")
+        return clone(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(cli, "fetch_repo_labels", ask)
+    monkeypatch.setattr(FakeEngine, "index_repo", index_repo)
+    assert cli.main(["index", str(_config(tmp_path)), "--data-dir", str(tmp_path / "data")]) == 0
+    assert events == ["labels", "clone"]
 
 
 def test_inside_the_docker_image_the_connect_line_runs_the_image(monkeypatch: pytest.MonkeyPatch) -> None:

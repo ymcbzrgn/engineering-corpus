@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "engineering-corpus": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "engineering-corpus==0.1.0",
+        "serve"
+      ]
+    }
+  }
+}

@@ -22,8 +22,10 @@ that value (zero or two matches is an error), and a number picks a list index.
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -593,6 +595,61 @@ def _brief_summary(root: Path) -> tuple[Any, str]:
     return document, _date(root, f"{folder}/aggregate-result.json", aggregate)
 
 
+TURKISH_REPORTS = "data/bench/reports"
+# The two arms of the Turkish headline: the nine queries as written, and the same nine translated into English.
+TURKISH_ARMS = (("as_written", "tr"), ("translated", "en"))
+
+
+def _turkish_run(root: Path, origin: str) -> tuple[dict[str, Any], str]:
+    """The one entry of ours in a `corpus bench` report of the Turkish queries, and the day the report was made."""
+    _, report = _read(root, origin)
+    entries = [tool for tool in report.get("tools", ()) if tool.get("tool") == "engineering-corpus"]
+    if len(entries) != 1:
+        raise CredibilityError(f"{origin}: expected one entry for engineering-corpus, found {len(entries)}")
+    entry = entries[0]
+    missing = {"queries", "answered", "errors", "metrics", "unjudged_at_10"} - set(entry)
+    if missing:
+        raise CredibilityError(f"{origin}: the entry of engineering-corpus has no {', '.join(sorted(missing))}")
+    if entry["errors"]:
+        raise CredibilityError(f"{origin}: {entry['errors']} errors; a run with errors is not a measurement")
+    if entry["answered"] != entry["queries"]:
+        raise CredibilityError(f"{origin}: {entry['answered']} answered of {entry['queries']} queries")
+    return entry, _date(root, origin, report)
+
+
+def _turkish_summary(root: Path) -> tuple[Any, str]:
+    """The nine Turkish queries of track A asked as written and as their English translations, as a small file of
+    figures. Each arm has two reports of the same stored answers: the judged run (scored with the labels' grades) and
+    the replay of the answers without grades (`corpus bench` with no `--judged`), which counts only the proof files.
+    The replay's ungraded share and its tokens per relevant hit say nothing (every file but a proof file is ungraded
+    there), so they are not read; the judged run's ungraded share is. The day is the later of the two judged runs."""
+    document: dict[str, Any] = {}
+    queries: set[int] = set()
+    days: list[str] = []
+    for arm, tag in TURKISH_ARMS:
+        judged_origin = f"{TURKISH_REPORTS}/o33c-{tag}.json"
+        proof_origin = f"{TURKISH_REPORTS}/o33c-{tag}-proof.json"
+        judged, day = _turkish_run(root, judged_origin)
+        proof, _ = _turkish_run(root, proof_origin)
+        if judged["unjudged_at_10"] > proof["unjudged_at_10"] + 1e-9:
+            raise CredibilityError(
+                f"{judged_origin} and {proof_origin} look swapped: the replay without grades must have the larger "
+                "ungraded share"
+            )
+        queries |= {judged["queries"], proof["queries"]}
+        days.append(day)
+        document[arm] = {
+            "proof": {metric: proof["metrics"][metric] for metric in BOUND_METRICS},
+            "judged": {
+                **{metric: judged["metrics"][metric] for metric in BOUND_METRICS},
+                "unjudged_at_10": judged["unjudged_at_10"],
+            },
+        }
+    if len(queries) != 1:
+        raise CredibilityError("the four reports of the Turkish queries do not have the same number of queries")
+    return {"queries": queries.pop(), **document}, max(days)
+
+
 _RUN_EDGE = re.compile(
     r"^(?P<at>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) (?P<edge>start|end) \d+-(?P<label>[^\s:]+)(?P<rest>.*)$"
 )
@@ -609,6 +666,42 @@ def _held_out_summary(root: Path) -> tuple[Any, str]:
     from engineering_corpus.bench.held_out import summary
 
     return summary(root)
+
+
+def _held_out_judges_summary(root: Path) -> tuple[Any, str]:
+    """The first held-out set's three judges: how they agree and the headline under each one's labels, recomputed from
+    the tracked label files (`bench/held_out_judges.py`), and the day the second and third judges graded."""
+    from engineering_corpus.bench.held_out_judges import summary
+
+    return summary(root)
+
+
+def _model_ranking_summary(root: Path) -> tuple[Any, str]:
+    """The smaller and the larger models' scores beside the engine's model's, from the bake-off's judged reports."""
+    from engineering_corpus.bench.model_choice import ranking_summary
+
+    return ranking_summary(root)
+
+
+def _model_gemma_summary(root: Path) -> tuple[Any, str]:
+    """EmbeddingGemma 2's scores beside the engine's model's, from the score table of the run on the judged labels."""
+    from engineering_corpus.bench.model_choice import gemma_summary
+
+    return gemma_summary(root)
+
+
+def _model_nightjar_summary(root: Path) -> tuple[Any, str]:
+    """NightJar-CodeSearch's scores beside the engine's model's, from the bake-off notes' table."""
+    from engineering_corpus.bench.model_choice import nightjar_summary
+
+    return nightjar_summary(root)
+
+
+def _model_rates_summary(root: Path) -> tuple[Any, str]:
+    """The CPU embedding rates of the two granite models, from the bake-off notes' table."""
+    from engineering_corpus.bench.model_choice import rates_summary
+
+    return rates_summary(root)
 
 
 def _held_out2_summary(root: Path) -> tuple[Any, str]:
@@ -812,6 +905,7 @@ SOURCES = (
     Source("track-a-threats.json", "data/bench/final/threats-figures.json"),
     Source("first-run.json", "data/h35-logs/h35.progress", build=_first_run_summary),
     Source("held-out-score.json", "eval/benchmark/held-out", build=_held_out_summary),
+    Source("held-out-judges.json", "eval/benchmark/held-out", build=_held_out_judges_summary),
     Source("track-b.json", "data/bench/report-final-b/benchmark-track-b.json"),
     Source("track-b-score.json", "data/bench/reports/o32-trackb-figures.json"),
     Source("track-a-worlds.json", "data/bench/final/worlds-a.json"),
@@ -824,6 +918,11 @@ SOURCES = (
     Source("agent-pilot.json", "data/agent-arms/pilot-1-out/result.json", build=_pilot_summary),
     Source("brief-run.json", "data/agent-arms/brief-run/aggregate-result.json", build=_brief_summary),
     Source("agent-level.json", AGENT_LEVEL_ORIGIN, build=_agent_level_figures),
+    Source("model-choice-ranking.json", "data/bakeoff/runs-judged", build=_model_ranking_summary),
+    Source("model-choice-gemma.json", "data/bakeoff/logs/eg2-score-judged.log", build=_model_gemma_summary),
+    Source("model-choice-nightjar.json", "eval/benchmark/model-choice-notes.md", build=_model_nightjar_summary),
+    Source("model-choice-cpu-rates.json", "eval/benchmark/model-choice-notes.md", build=_model_rates_summary),
+    Source("turkish-as-written.json", f"{TURKISH_REPORTS}/o33c-tr.json", build=_turkish_summary),
 )
 
 
@@ -1026,6 +1125,129 @@ def check_site(
     return problems
 
 
+def _replace_staged_batch(outputs: Mapping[Path, bytes]) -> None:
+    """Stage new and original bytes; restore published files on an ordinary exception."""
+    staged: dict[Path, Path] = {}
+    backups: dict[Path, Path | None] = {}
+    created: list[Path] = []
+    published: list[Path] = []
+    retain = False
+
+    def stage(path: Path, data: bytes, label: str) -> Path:
+        fd, name = tempfile.mkstemp(prefix=f".credibility-{label}-", dir=path.parent)
+        temp = Path(name)
+        created.append(temp)
+        with os.fdopen(fd, "wb") as handle:
+            os.fchmod(handle.fileno(), (path.stat().st_mode & 0o777) if path.exists() else 0o644)
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        return temp
+
+    try:
+        for path, data in outputs.items():
+            backups[path] = stage(path, path.read_bytes(), "old") if path.exists() else None
+            staged[path] = stage(path, data, "new")
+        for path, temp in staged.items():
+            os.replace(temp, path)
+            published.append(path)
+    except Exception as error:
+        failures = []
+        for path in reversed(published):
+            try:
+                backup = backups[path]
+                if backup is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    os.replace(backup, path)
+            except OSError as rollback_error:
+                failures.append((path, backups[path], str(rollback_error)))
+        if failures:
+            retain = True
+            detail = "; ".join(
+                f"{path}: restore from {backup if backup else 'absence'} ({reason})"
+                for path, backup, reason in failures
+            )
+            raise CredibilityError(f"output failed ({error}); rollback incomplete; {detail}") from error
+        raise
+    finally:
+        if not retain:
+            for path in created:
+                path.unlink(missing_ok=True)
+
+
+def refresh_held_out_judges_only(root: Path, kit: Path, dest: str) -> dict[str, Any]:
+    """Refresh only Set 1 judge data, preserving all other source bytes and published headlines."""
+    folder = root / dest
+    _, manifest = _read(root, f"{dest}/manifest.json")
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("sources"), dict):
+        raise CredibilityError("invalid source manifest")
+    entries = manifest["sources"]
+    name = "held-out-judges.json"
+    if name not in entries:
+        raise CredibilityError("held-out judge source is missing from the manifest")
+    for source_name, entry in entries.items():
+        if Path(source_name).name != source_name or not isinstance(entry, dict):
+            raise CredibilityError("invalid source manifest entry")
+        data = (folder / source_name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != entry.get("sha256"):
+            raise CredibilityError(f"{source_name}: source does not match its manifest")
+    kit_file = root / kit
+    old_kit_bytes, old_kit = _read(root, kit.as_posix())
+    _, old_site = _read(root, kit.with_name(SITE_NAME).as_posix())
+    if old_site != site_export(old_kit, hashlib.sha256(old_kit_bytes).hexdigest(), kit_path=kit.as_posix()):
+        raise CredibilityError("existing site data does not match its kit")
+    old_headlines = old_kit.get("headlines", [])
+    if sum(h.get("id") == "held-out-judges" for h in old_headlines) != 1:
+        raise CredibilityError("expected exactly one held-out-judges headline")
+    # The manifest's file hashes were verified above; a matching site/kit pair can still refer to older sources.
+    preserved_source_names: set[str] = set()
+    for old in old_headlines:
+        if old.get("id") == "held-out-judges":
+            continue
+        for metric in old.get("metrics", []):
+            source = metric.get("source", {})
+            path = source.get("path", "")
+            source_name = Path(path).name
+            if path != f"{dest}/{source_name}" or source_name not in entries:
+                raise CredibilityError(f"preserved metric has unverified source {path!r}")
+            if source.get("sha256") != entries[source_name]["sha256"]:
+                raise CredibilityError(f"{path}: preserved kit source digest differs from verified manifest")
+            preserved_source_names.add(source_name)
+    document, day = _held_out_judges_summary(root)
+    source_bytes = (json.dumps(document, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    new_entry = {**entries[name], "date": day, "sha256": hashlib.sha256(source_bytes).hexdigest()}
+    if name in preserved_source_names and new_entry["sha256"] != entries[name]["sha256"]:
+        raise CredibilityError("preserved headline also uses the source being refreshed")
+    dates = {f"{dest}/{key}": entry["date"] for key, entry in entries.items()}
+    dates[f"{dest}/{name}"] = day
+    target = next(s for s in _launch_specs() if s.id == "held-out-judges")
+    with tempfile.TemporaryDirectory(prefix="credibility-judges-") as work:
+        staging = Path(work)
+        source = staging / dest / name
+        source.parent.mkdir(parents=True)
+        source.write_bytes(source_bytes)
+        headline = build((target,), staging, dates)["headlines"][0]
+    new_kit = {**old_kit, "headlines": [headline if h["id"] == target.id else h for h in old_headlines]}
+    kit_bytes = (json.dumps(new_kit, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    new_site = site_export(new_kit, hashlib.sha256(kit_bytes).hexdigest(), kit_path=kit.as_posix())
+    for section in ("headlines", "numbers"):
+        old_other = {k: v for k, v in old_site[section].items() if k != target.id and not k.startswith(target.id + "/")}
+        new_other = {k: v for k, v in new_site[section].items() if k != target.id and not k.startswith(target.id + "/")}
+        if old_other != new_other:
+            raise CredibilityError(f"scoped refresh would change unrelated site {section}")
+    manifest["sources"] = {**entries, name: new_entry}
+    outputs = {
+        folder / name: source_bytes,
+        folder / "manifest.json": (json.dumps(manifest, indent=2) + "\n").encode("utf-8"),
+        kit_file: kit_bytes,
+        kit_file.with_suffix(".md"): render_markdown(new_kit).encode("utf-8"),
+        kit_file.with_name(SITE_NAME): (json.dumps(new_site, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+    }
+    _replace_staged_batch(outputs)
+    return new_kit
+
+
 def publish(
     root: Path,
     specs: Sequence[HeadlineSpec] | Callable[[Path], Sequence[HeadlineSpec]],
@@ -1153,7 +1375,13 @@ EXPLORE_CUT = _tracked("explore-cut.json")
 PILOT = PILOT_SCORE = PILOT_STOPPED = _tracked("agent-pilot.json")
 BRIEF = _tracked("brief-run.json")
 HELD_OUT_SCORE = _tracked("held-out-score.json")
+HELD_OUT_JUDGES = _tracked("held-out-judges.json")
 AGENT_LEVEL = _tracked("agent-level.json")
+MODEL_RANKING = _tracked("model-choice-ranking.json")
+MODEL_GEMMA = _tracked("model-choice-gemma.json")
+MODEL_NIGHTJAR = _tracked("model-choice-nightjar.json")
+MODEL_RATES = _tracked("model-choice-cpu-rates.json")
+TURKISH = _tracked("turkish-as-written.json")
 HELD_OUT2_SCORE = _tracked(HELD_OUT2_SOURCE.name)
 
 
@@ -1556,6 +1784,33 @@ def _launch_specs() -> tuple[HeadlineSpec, ...]:
             track_a_kinds,
         ),
         HeadlineSpec(
+            "turkish-as-written",
+            "Turkish queries as written against the same nine translated into English",
+            "final",
+            "The nine Turkish queries of track A, asked to our server as written and, in a second run, as their "
+            "English translations, over the same index and with the same labels; nothing else differs between "
+            "the two runs. The first six numbers lead because no judge is involved in them: they count only "
+            "proof files, the files each query was written to find. The judged numbers count the files a judge "
+            "graded 2 or 3 as relevant. The judges graded the files that the translated answers and the other "
+            "tools' answers returned, and no judge has graded the as-written answers, so a large share of the first "
+            "ten files of those answers is ungraded and counts as not relevant (the unjudged@10 rows). The judged "
+            "gap is therefore an upper estimate, and the proof-file gap is the one to read. With nine queries and "
+            "ten proof files this is a sample, not a rate, and no interval is shown. The engine is English only by "
+            "design: the instructions it gives an agent say to translate a query before searching.",
+            (
+                *(
+                    MetricSpec(f"{label}, {what}: {metric}", TURKISH, f"/{arm}/{kind}/{metric}", "fraction")
+                    for what, kind in (("proof files only", "proof"), ("judged labels", "judged"))
+                    for arm, label in (("as_written", "as written"), ("translated", "translated"))
+                    for metric in BOUND_METRICS
+                ),
+                MetricSpec("as written: unjudged@10", TURKISH, "/as_written/judged/unjudged_at_10", "percent"),
+                MetricSpec("translated: unjudged@10", TURKISH, "/translated/judged/unjudged_at_10", "percent"),
+                MetricSpec("queries asked", TURKISH, "/queries", "count"),
+            ),
+            caveat_note="eval/benchmark/turkish-as-written-build.json",
+        ),
+        HeadlineSpec(
             "track-a-latency",
             "Track A: how long a request takes",
             "final",
@@ -1603,7 +1858,11 @@ def _launch_specs() -> tuple[HeadlineSpec, ...]:
             "misses have fed ranking work since, so this set is spent for tuning and a later set is the check on "
             "that work. The labels are the hand-written proofs plus one grade from 0 to 3 "
             "by a Sonnet judge on each file that ours, GitHub code search and searchcode returned in their "
-            "first ten; a file graded 2 or 3 is relevant. Sourcegraph was not measured on this set. GitHub code "
+            "first ten; a file graded 2 or 3 is relevant. On 2026-11-26, after these numbers were published, Haiku "
+            "graded all of those files again and Opus graded 214 of them: this headline keeps Sonnet's labels, and the "
+            "held-out-judges headline "
+            "gives how the three judges agree and the same scores under the other labels. Sourcegraph was not "
+            "measured on this set. GitHub code "
             "search and searchcode look at the upstream HEAD while the labels are at the pinned commit, so a "
             "file they return that did not exist at the pin counts as not relevant (the main rule) or as "
             "relevant (the post-pin upper bound, shown for those two tools only: their score if every such file "
@@ -1615,11 +1874,37 @@ def _launch_specs() -> tuple[HeadlineSpec, ...]:
             "relevant file only another tool returned lowers the others', because it joins the relevant set "
             "they are scored against. The robustness figures score the three tools in each of eight "
             "combinations of which tools' unjudged top-20 files are relevant (all of a tool's, or none) and say "
-            "in how many ours is first. The judge is one model, not a person, and the three sources of "
-            "questions are small samples, not rates.",
+            "in how many ours is first. The judges are Claude models, not people (no person graded a file), and "
+            "the three sources of questions are small samples, not rates.",
             tables=(TableSpec(HELD_OUT_SCORE),),
             recorded_on="2026-11-12",
             graded_on="2026-11-13",
+        ),
+        HeadlineSpec(
+            "held-out-judges",
+            "Held-out: how three judges agree, and the headline under each judge's labels",
+            "final",
+            "The first held-out set has 916 query-file pairs. Sonnet and Haiku graded all of them, and Opus graded "
+            "214. The grades were assigned by Claude models, not by people. Sonnet graded the pairs on 2026-11-13, "
+            "and its grades are the labels the held-out headline uses. Haiku and Opus graded their pairs on "
+            "2026-11-26, after the held-out numbers were published. Opus graded the 122 pairs "
+            "that Haiku and Sonnet put on different sides of the relevance line (a grade of 2 or 3 is relevant) and a "
+            "fixed tenth of all pairs, 103, picked by a hash of the query and the file so that disagreement did not "
+            "choose them (11 pairs are in both), so the shares and kappas that involve Opus are computed on that "
+            "tenth. Agreement is the share of pairs on the same side of the relevance line and Cohen's kappa on that "
+            "line; the share with the same grade from 0 to 3 and the quadratic-weighted kappa are shown too. "
+            "Intervals are 95% bootstrap intervals over the pairs (2,000 draws, seed 7). The tenth is small (14 to "
+            "26 relevant pairs by judge), so the intervals are wide: Opus puts 7 of its 103 pairs on a different side "
+            "of the line from Sonnet and 12 from Haiku. Haiku calls more pairs relevant than Sonnet does (339 against "
+            "239 of 916). "
+            "Where Haiku and Sonnet differ (122 pairs, chosen because they differ), Opus sided with Sonnet in 95 and "
+            "with Haiku in 27. The median of the three is each pair's middle grade where Opus graded it and Sonnet's "
+            "grade elsewhere; it makes 16 pairs relevant and 11 not relevant, net +5 of 239. The held-out headline is "
+            "scored again under Haiku's labels and under the median with the same scorer, and shown beside the "
+            "published numbers, which stay Sonnet's. Under all three, ours leads GitHub code search by at least 0.48 "
+            "on Recall@20 and on nDCG@10, and the order of the three tools is the same. The three judges are one "
+            "family of models: their agreement does not show a bias they share, and no person graded a pair.",
+            tables=(TableSpec(HELD_OUT_JUDGES),),
         ),
         HeadlineSpec(
             "track-b",
@@ -1741,6 +2026,144 @@ def _launch_specs() -> tuple[HeadlineSpec, ...]:
             ),
             model="claude-opus-5-5",
         ),
+        *_model_choice_specs(),
+    )
+
+
+ENGINE_MODEL = "granite-embedding-english-r2"
+SMALL_MODEL = "granite-embedding-small-english-r2"
+ENGINE_MODEL_NAMED = f"{ENGINE_MODEL} (the engine's model)"
+_FUSION = "each model's ranking fused with a BM25 keyword ranking by a convex combination, as the engine does"
+
+
+def _model_choice_specs() -> tuple[HeadlineSpec, ...]:
+    """Why the engine embeds with granite-embedding-english-r2: the smaller and larger models, EmbeddingGemma 2 and
+    NightJar-CodeSearch against it, and the CPU speed that favours the smaller one. Every comparison stays inside one
+    label state, because the bake-off's tables were scored on different labels."""
+
+    def rows(path: str, who: str, key: str, names: Mapping[str, str], unit: str = "fraction") -> tuple[MetricSpec, ...]:
+        return tuple(MetricSpec(f"{who}: {label}", path, f"/{key}/{field}", unit) for field, label in names.items())
+
+    scores = {"ndcg@10": "nDCG@10", "ndcg@5": "nDCG@5", "recall@20": "Recall@20"}
+    ranking = (
+        *rows(MODEL_RANKING, ENGINE_MODEL_NAMED, "arms/granite-r2", scores),
+        *rows(MODEL_RANKING, SMALL_MODEL, "arms/granite-small-r2", scores),
+        *rows(MODEL_RANKING, "Qwen3-Embedding-0.6B", "arms/qwen3-0.6b", {"ndcg@10": "nDCG@10"}),
+        *rows(MODEL_RANKING, "papr-embed-code-1-0.6b", "arms/papr-code-1-0.6b", {"ndcg@10": "nDCG@10"}),
+        MetricSpec("queries scored", MODEL_RANKING, "/queries", "count"),
+        MetricSpec("chunks fetched per query", MODEL_RANKING, "/chunks_per_query", "count"),
+    )
+    gemma_scores = {"ndcg@10": "nDCG@10", "recall@20": "Recall@20", "turkish ndcg@10": "Turkish queries nDCG@10"}
+    gemma = (
+        *rows(MODEL_GEMMA, ENGINE_MODEL, "arms/granite-r2", gemma_scores),
+        *rows(MODEL_GEMMA, "EmbeddingGemma 2", "arms/embeddinggemma-2", gemma_scores),
+    )
+    merged = {"ndcg@10": "nDCG@10", "recall@20": "Recall@20"}
+    graded = {"judged_share_top5": "share of its top five files a judge graded"}
+    night = "NightJar-CodeSearch"
+    nightjar = (
+        *rows(MODEL_NIGHTJAR, ENGINE_MODEL, "merged/granite-r2", merged),
+        *rows(MODEL_NIGHTJAR, ENGINE_MODEL, "merged/granite-r2", graded, "percent0"),
+        *rows(MODEL_NIGHTJAR, night, "merged/nightjar-codesearch", merged),
+        *rows(MODEL_NIGHTJAR, night, "merged/nightjar-codesearch", graded, "percent0"),
+        MetricSpec(
+            f"{ENGINE_MODEL}: nDCG@10 on the hand-read proofs alone",
+            MODEL_NIGHTJAR,
+            "/proofs_only/granite-r2/ndcg@10",
+            "fraction",
+        ),
+        MetricSpec(
+            f"{night}: nDCG@10 on the hand-read proofs alone",
+            MODEL_NIGHTJAR,
+            "/proofs_only/nightjar-codesearch/ndcg@10",
+            "fraction",
+        ),
+        MetricSpec(
+            f"{night}: embedding speed on MPS (chunks/s)", MODEL_NIGHTJAR, "/nightjar_wins/mps_chunks_per_s", "decimal1"
+        ),
+        MetricSpec(f"{night}: abstention AUC", MODEL_NIGHTJAR, "/nightjar_wins/abstention_auc", "decimal2"),
+        MetricSpec(
+            f"{ENGINE_MODEL}: abstention AUC", MODEL_NIGHTJAR, "/nightjar_wins/granite_r2_abstention_auc", "decimal2"
+        ),
+        MetricSpec("chunks fetched per query", MODEL_NIGHTJAR, "/chunks_fetched", "count"),
+    )
+    rates = (
+        MetricSpec(f"{SMALL_MODEL}: chunks per second", MODEL_RATES, "/arms/granite-small-r2/chunks_per_s", "decimal2"),
+        MetricSpec(f"{ENGINE_MODEL}: chunks per second", MODEL_RATES, "/arms/granite-r2/chunks_per_s", "decimal2"),
+        MetricSpec("chunks in the sample", MODEL_RATES, "/sample_chunks", "count"),
+        MetricSpec("batch size", MODEL_RATES, "/batch", "count"),
+    )
+    return (
+        HeadlineSpec(
+            "model-choice-ranking",
+            "Embedding model choice: the engine's model against a smaller one and two larger ones",
+            "final",
+            f"The engine embeds with {ENGINE_MODEL}. Here it stands against {SMALL_MODEL}, the smaller model of the "
+            f"same family, and against two larger models, with {_FUSION}. They are scored on the bake-off's own "
+            "queries and labels (the hand-written proofs plus the judges' grades, a file counting as relevant at "
+            "median grade 2 or more) as they stood when the grades were merged: the queries scored and the chunks "
+            "fetched per query are shown below. These are not the benchmark's 124 queries and final labels, where the"
+            " engine scores differently, so no number here compares with the benchmark's tables: compare the four "
+            "models with each other only. nDCG@10 and nDCG@5 read the order of the files and Recall@20 whether a "
+            "relevant file is in the first twenty. The smaller model's Recall@20 is slightly higher than the engine's"
+            " model's: it finds as many relevant files and ranks them lower. Files no judge graded count as not "
+            "relevant; the engine's model's top five files were all graded and the smaller model's nearly all, so the"
+            " smaller model's true score is not lower than shown. "
+            "Measured once, and the judges are language models, not people.",
+            ranking,
+        ),
+        HeadlineSpec(
+            "model-choice-gemma",
+            "Embedding model choice: EmbeddingGemma 2 against the engine's model",
+            "final",
+            f"EmbeddingGemma 2 (google/embeddinggemma-2) against {ENGINE_MODEL}, with {_FUSION}, on the bake-off's "
+            "gate queries and its judged labels of 2026-11-02. These labels are not the ones of the table above, and "
+            "they are not the benchmark's final labels: compare the two models here with each other only. "
+            "EmbeddingGemma 2 scored lower on nDCG@10 and on Recall@20, and it is far ahead on the Turkish queries: "
+            "that is its one lead. The engine is built for English queries and Turkish ones are translated before "
+            "they reach it. Read from the score table the run printed, whose figures are rounded to three decimals; "
+            "measured once.",
+            gemma,
+        ),
+        HeadlineSpec(
+            "model-choice-nightjar",
+            "Embedding model choice: NightJar-CodeSearch against the engine's model",
+            "interim",
+            f"NightJar-CodeSearch (Shuu12121/NightJar-CodeSearch-Embedding) against {ENGINE_MODEL}, with {_FUSION}, on "
+            "the bake-off's gate queries with the chunks fetched per query shown below (the first table of this model "
+            "choice fetched fewer, so the engine's model's Recall@20 differs a little between them). Two label "
+            "states are shown and never mixed: the merged labels (the judges' grades with the proofs) and the "
+            "hand-read proofs alone, which are the same for every model. The merged labels undercount NightJar, "
+            "because a smaller share of its top five files was graded than of the engine's model's; it also scores "
+            "lower on the proofs alone, so the result does not hang on that. NightJar is faster to embed (on MPS, "
+            "Apple's GPU path, which the CPU speeds of this model choice do not compare with) and abstains better "
+            "(the area under the curve of its top hit's score on the queries with no answer); neither outweighs "
+            "the lower ranking. These figures are recorded in the bake-off's notes (the two tables are copied into "
+            "eval/benchmark/model-choice-notes.md) and no score report for them was kept, so the status is interim.",
+            nightjar,
+        ),
+        HeadlineSpec(
+            "model-choice-cpu-rates",
+            "Embedding model choice: CPU embedding speed of the two granite models",
+            "interim",
+            "Measured once, on one Apple Mac with the CPU only and nothing else running, with PyTorch in fp32 on a "
+            "sample of chunks of up to 2,048 tokens, at the batch size shown. The engine itself embeds through ONNX "
+            "Runtime, not PyTorch, and on this Mac ONNX Runtime was slower than PyTorch in the bake-off's other "
+            "measurements, so no number here says how long the engine's first index takes (the first-run headline "
+            "does) and the ratio is the two models' speed under one runtime, not a promise of a shorter first index. "
+            "The run's own log was not kept: the figures are the ones the bake-off's notes recorded the same day (the "
+            "table is copied into eval/benchmark/model-choice-notes.md), so the status is interim until the run is "
+            "repeated.",
+            rates,
+            derived=(
+                DerivedSpec(
+                    "the smaller model's speed against the engine's model's",
+                    "ratio",
+                    f"{ENGINE_MODEL}: chunks per second",
+                    f"{SMALL_MODEL}: chunks per second",
+                ),
+            ),
+        ),
     )
 
 
@@ -1756,10 +2179,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--check", action="store_true", help="verify the published files from the tracked sources only")
     parser.add_argument(
+        "--refresh-held-out-judges-only",
+        action="store_true",
+        help="refresh only Set 1 judge data; preserve other headlines",
+    )
+    parser.add_argument(
         "--against-origins", action="store_true", help="with --check: also compare the copies with the reports"
     )
     args = parser.parse_args(argv)
+    if args.refresh_held_out_judges_only and (args.check or args.against_origins or args.readme != Path(README)):
+        parser.error("scoped refresh cannot be combined with checks or a custom README")
     try:
+        if args.refresh_held_out_judges_only:
+            document = refresh_held_out_judges_only(args.root, args.out, SOURCE_DIR)
+            print(f"{args.out}: refreshed held-out-judges only; other headlines preserved")
+            return 0
         if args.check:
             problems = check_published(
                 args.root,

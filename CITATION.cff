@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use Engineering Corpus in your work, please cite it with these metadata."
+type: software
+title: "Engineering Corpus"
+abstract: >-
+  Research agents that study how open-source projects solved your problem and cite every source: an MCP server and
+  a CLI, MIT, running on your machine. An answer returns the exact lines at a pinned commit, the licence of every
+  file and a receipt for each source.
+authors:
+  - family-names: Bezirgan
+    given-names: Yamaç
+version: 0.1.0
+date-released: "2026-11-25"
+license: MIT
+repository-code: "https://github.com/ymcbzrgn/engineering-corpus"
+url: "https://engineeringcorpus.com"
+keywords:
+  - mcp
+  - model-context-protocol
+  - mcp-server
+  - ai-agents
+  - coding-agents
+  - claude-code
+  - codex
+  - cursor
+  - code-search
+  - semantic-search
+  - prior-art
+  - open-source
+  - license
+  - spdx
+  - rag

@@ -305,10 +305,12 @@ def test_the_default_kit_has_the_headlines_the_launch_asks_for_with_valid_status
         "track-a-bound",
         "track-a-forms",
         "track-a-kinds",
+        "turkish-as-written",
         "track-a-latency",
         "track-a-threats",
         "first-run-time",
         "held-out",
+        "held-out-judges",
         "track-b",
         "agent-level",
         "tokens-per-relevant-hit",
@@ -316,6 +318,10 @@ def test_the_default_kit_has_the_headlines_the_launch_asks_for_with_valid_status
         "explore-coverage-purity",
         "agent-pilot-cost",
         "brief-run-cost",
+        "model-choice-ranking",
+        "model-choice-gemma",
+        "model-choice-nightjar",
+        "model-choice-cpu-rates",
     ]
     assert specs["held-out"].status == "final" and specs["agent-level"].status == "final"
     assert specs["track-b"].status == "final" and specs["track-a-tuned"].status == "final"

@@ -13,6 +13,61 @@ never served. `tests/test_public_repo.py` keeps these lines in step with the eng
 
 Index format: 1
 
+### Added
+
+- `corpus_status` and `/healthz` report `repos_planned`, the number of repos the operator means the library to hold once it is built.
+  An operator who fills a library over days writes `{"planned": 1049}` to `library.json` in the data folder, and an agent whose
+  search finds nothing can compare it with `repos_indexed`. The file is read as a stranger's: anything but an integer from 0 to
+  100,000 is ignored, with one line on stderr. Without the file the field is null.
+- `corpus serve --no-deep` serves no deep search: `deep=true` is refused with "this server has no deep search; ask without deep",
+  and the reranker (about 1.4 GB, and about ten more seconds of every core for one search) is never loaded. A search without
+  `deep` is unchanged. For a server shared by many callers.
+- `corpus serve --http` loads the embedding model and calibrates the no-match line before it opens its port, so the first caller
+  does not wait for them and a probe on the port finds the server ready. Nothing is loaded while nothing is indexed, a warm-up that
+  fails is logged and the server starts anyway, and a stdio server starts as before.
+- `corpus serve --http --max-queued-seconds S` keeps the service time of the tool calls in flight under S seconds. Searches run one
+  at a time, so a burst queues, and a caller that gave up still has its search run to the end; a call that would pass the budget is
+  now refused at once with a 503 and `Retry-After: 1`, before any work is done. Each tool weighs what a call of it takes, counted in
+  searches (a read about a sixth of one). A call that finds nothing else running always runs, two searches always fit, and
+  listing the tools, `ping` and the handshake are never refused. Deep searches use the ordinary search weight, which undercounts
+  their cost; use `--no-deep` with this cap. `/healthz` reports the calls in flight as `in_flight`.
+- `corpus serve --http` answers `GET /livez` with `ok` and `GET /healthz` with `{"status": "ok", "version": ..., "repos_indexed": N, "repos_planned": T, "in_flight": n}`,
+  the two paths a container probe or a front end reads. `/livez` needs no token even when the server has a token file, reaches
+  nothing, and answers a foreign Host or Origin with an empty body (421 or 403: it names no host and no flag); `/healthz` needs the token, reads the registry without opening it for writing and never searches. When it cannot read
+  the registry it answers 503 with `Retry-After: 1`.
+- `corpus serve --tools core` serves only `corpus_search`, `corpus_read`, `corpus_grep` and `corpus_context`: their definitions
+  cost about 3,200 tokens in a conversation (o200k), against about 9,200 for all twelve. Add tools by name, such as
+  `--tools core,corpus_compare`. A server that serves fewer tools says so in its instructions and offers no agent prompts, since the
+  pack's agents call tools it may not have. The default is still all twelve.
+- `corpus serve --http --token-file PATH`: every request except `GET /livez` must carry `Authorization: Bearer <token>`, and a request without it is
+  answered 401 with an empty body before anything else, the Host and Origin texts included. The token is read from a file, never from
+  the command line, where `ps` would show it: the current token on line 1 and, during a rotation, the previous one on line 2, so a
+  new token needs no restart and no gap (the file is read again when it changes). A non-loopback `--host` with a token file needs
+  no `--allow-remote-bind`. Send the token over TLS: a proxy or tunnel in front must terminate it.
+- The `plugin/` folder also carries the plugin in the Agent Plugins 1.0.0 format, for hosts that read it: `plugin/plugin.json`
+  (the manifest) and `plugin/mcp.json` (the MCP server, pinned like `plugin/.mcp.json`). `python -m engineering_corpus.pack`
+  writes both and `--check` keeps them in step with the Claude and Codex manifests. Claude Code ignores them.
+- `CITATION.cff`: the citation metadata GitHub shows behind "Cite this repository", with the project's version and release date.
+- `server.json` gives the MCP Registry the project's logo as the server's icon.
+
+### Changed
+
+- `corpus serve --agent-files` now defaults to `warn`: files written to steer AI agents (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`, ...) are
+  served, each with a warning that says so. It was `include`, which served them as they are; `--agent-files include` keeps that and
+  `exclude` still hides them. The corpus still holds them, since skill and prompt collections are part of what it is for.
+- Cloning is anonymous. `git` now runs with an empty `credential.helper`, a failing `GIT_ASKPASS` and terminal prompts off, so a private repo you can read fails to clone instead of being read with your own login, and the error says the engine reads public repos only.
+- `corpus index` asks GitHub about each repo before it clones it. A repo GitHub reports as private or internal is skipped and removed from the index. GitHub says so only to a token that can read the repo, so this needs `GH_TOKEN` or `GITHUB_TOKEN`; without one, GitHub answers 404 for a private repo and the anonymous clone fails.
+- A source file over 300,000 bytes (the engine keeps one up to 2,000,000) is skipped as `too_large` when it has more than 100,000
+  lines. A long Markdown or reStructuredText file keeps its ceiling of 40,000 lines. No file in the 74 clones the project checked
+  has more than 46,251 lines, so the new ceiling stops only data tables and generated files of short lines.
+- A file whose path `corpus_read` would refuse, one with a `..` or `.` folder or a path over 4,096 bytes, is skipped as
+  `unsafe_path` instead of being indexed and then unreadable. `--list-skipped` accepts the new reason.
+
+### Fixed
+
+- A repo that holds a file whose name is longer than 255 bytes failed to index with `File name too long (os error 63)`. The secret
+  scan now reads such a file under a neutral name, and the repo indexes.
+
 ## [0.1.0] - 2026-11-25
 
 Index format: 1

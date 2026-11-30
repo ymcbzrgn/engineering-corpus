@@ -22,7 +22,7 @@ Cites read 2026-11-13. Each is a path and the line of the code it describes, fou
 
 ## How a file gets its class
 - the order: override, tag, nearest license file, declared, nothing: `crates/corpus-core/src/index.rs:303`, `crates/corpus-core/src/licence.rs:157`, `crates/corpus-core/src/licence.rs:516`, `crates/corpus-core/src/licence.rs:19`, `crates/corpus-core/src/licence.rs:254`
-- override: nearest wins; unmatched override warns: `crates/corpus-core/src/licence.rs:155`, `crates/corpus-core/src/index.rs:460`, `python/engineering_corpus/cli.py:527`
+- override: nearest wins; unmatched override warns: `crates/corpus-core/src/licence.rs:155`, `crates/corpus-core/src/index.rs:460`, `python/engineering_corpus/cli.py:536`
 - a license file that cannot be placed makes its folder location only; only the root falls back: `crates/corpus-core/src/licence.rs:252`, `crates/corpus-core/src/licence.rs:277`, `crates/corpus-core/src/index.rs:316`
 - reading a license file: an expression line, the match covering most, score 0.8: `crates/corpus-core/src/licence.rs:91`, `crates/corpus-core/src/licence.rs:14`, `crates/corpus-core/src/licence.rs:113`
 - restricting words give R; permitting sentences are removed; Commons Clause for copyleft: `crates/corpus-core/src/licence.rs:34`, `crates/corpus-core/src/licence.rs:58`, `crates/corpus-core/src/licence.rs:143`

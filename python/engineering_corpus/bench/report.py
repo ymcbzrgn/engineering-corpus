@@ -111,8 +111,9 @@ def _notes(rows: Sequence[Mapping[str, object]], skipped: Sequence[str], track: 
     notes: list[str] = []
     if any(float(str(row["unjudged_at_10"])) > 0 for row in rows):
         notes.append(
-            "Files a tool returned that are not judged yet count as not relevant, so every tool's numbers are lower "
-            "bounds until its pool is judged (Unjudged@10 is the share of its top ten with no grade)."
+            "Files a tool returned that are not judged yet count as not relevant, so grading them could move any "
+            "tool's score either way: a relevant file a tool returned raises its own score, and one that only "
+            "another tool returned lowers the others' (Unjudged@10 is the share of its top ten with no grade)."
         )
     for row in rows:
         if row["partial"]:
@@ -124,7 +125,8 @@ def _notes(rows: Sequence[Mapping[str, object]], skipped: Sequence[str], track: 
         notes.append("Not in the table because their answers are not recorded in full: " + ", ".join(skipped) + ".")
     notes.append(
         f"Only the first {POOL_DEPTH} files of each answer were judged: a file ranked {POOL_DEPTH + 1} to 20 "
-        "that no earlier round graded counts as not relevant, so Recall@20 is a lower bound for every tool."
+        f"that no earlier round graded counts as not relevant, so grading ranks {POOL_DEPTH + 1} to 20 could move "
+        "any tool's Recall@20 either way."
     )
     if track == "A":
         notes.append(

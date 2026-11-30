@@ -941,11 +941,26 @@ async def test_hits_say_what_kind_of_file_they_come_from() -> None:
     out = await _call(hits, k=5)
     data = out["result"]
     assert isinstance(data, dict)
-    assert [(h["kind"], h["warning"]) for h in data["hits"]] == [
-        ("implementation", None),
-        ("test", None),
-        ("agent-instructions", None),
+    assert [(h["kind"], h["warning"] is not None) for h in data["hits"]] == [
+        ("implementation", False),
+        ("test", False),
+        ("agent-instructions", True),  # the default policy is `warn`
     ]
+
+
+async def test_the_default_policy_for_agent_files_is_warn_and_include_turns_the_warning_off() -> None:
+    hits = [FakeHit(path=AGENT_FILE)]
+    repos = [FakeRepo(r) for r in INDEXED]
+    warnings = {}
+    for label, options in (("default", {}), ("warn", {"agent_files": "warn"}), ("include", {"agent_files": "include"})):
+        server = build_server(lambda q, k, r: hits, lambda: repos, _no_read, _no_grep, **options)
+        async with Client(server, raise_exceptions=True) as client:
+            found = (await client.call_tool("corpus_search", {"query": "x"})).structured_content
+        assert found is not None
+        warnings[label] = found["hits"][0]["warning"]
+    assert warnings["default"] == warnings["warn"]
+    assert "steer AI agents" in warnings["warn"]
+    assert warnings["include"] is None
 
 
 @pytest.mark.parametrize("mode", ["warn", "exclude"])
@@ -2127,7 +2142,7 @@ def test_the_engine_server_is_built_apart_from_serving_it(tmp_path: Path, monkey
     # By default corpus_explore groups through the core, not through the stub that build_server falls back to.
     assert callable(seen["explore_options"])
     assert seen["explore_options"] is not server_module._no_options
-    assert seen["agent_files"] == "include"
+    assert seen["agent_files"] == "warn"
 
     def record(profiles: list[Any], names: list[str], lineages: list[str]) -> tuple[list[Any], list[Any]]:
         return [], []

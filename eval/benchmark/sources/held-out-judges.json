@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "generated": "2026-11-26",
+  "figures": [
+    {
+      "key": "haiku-and-sonnet-pairs",
+      "expression": "Haiku and Sonnet: pairs",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 916.0
+    },
+    {
+      "key": "opus-reviewed-pairs",
+      "expression": "Opus: reviewed pairs",
+      "group": "Judge coverage",
+      "unit": "count",
+      "value": 214.0
+    },
+    {
+      "key": "haiku-and-sonnet-same-side-of-the-relevance-line",
+      "expression": "Haiku and Sonnet: same side of the relevance line",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "percent",
+      "value": 0.8668122270742358
+    },
+    {
+      "key": "haiku-and-sonnet-same-side-of-the-line-interval-low-end",
+      "expression": "Haiku and Sonnet: same side of the line, interval low end",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "percent",
+      "value": 0.8438864628820961
+    },
+    {
+      "key": "haiku-and-sonnet-same-side-of-the-line-interval-high-end",
+      "expression": "Haiku and Sonnet: same side of the line, interval high end",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "percent",
+      "value": 0.888646288209607
+    },
+    {
+      "key": "haiku-and-sonnet-cohen-s-kappa-on-the-line",
+      "expression": "Haiku and Sonnet: Cohen's kappa on the line",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "fraction",
+      "value": 0.6958351251748746
+    },
+    {
+      "key": "haiku-and-sonnet-kappa-on-the-line-interval-low-end",
+      "expression": "Haiku and Sonnet: kappa on the line, interval low end",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "fraction",
+      "value": 0.6461203613015563
+    },
+    {
+      "key": "haiku-and-sonnet-kappa-on-the-line-interval-high-end",
+      "expression": "Haiku and Sonnet: kappa on the line, interval high end",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "fraction",
+      "value": 0.743170323973168
+    },
+    {
+      "key": "haiku-and-sonnet-same-grade-0-to-3",
+      "expression": "Haiku and Sonnet: same grade, 0 to 3",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "percent",
+      "value": 0.6670305676855895
+    },
+    {
+      "key": "haiku-and-sonnet-quadratic-weighted-kappa",
+      "expression": "Haiku and Sonnet: quadratic-weighted kappa",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "fraction",
+      "value": 0.7430166399817018
+    },
+    {
+      "key": "haiku-and-sonnet-both-call-the-file-not-relevant",
+      "expression": "Haiku and Sonnet: both call the file not relevant",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 566.0
+    },
+    {
+      "key": "haiku-and-sonnet-sonnet-calls-it-relevant-haiku-does-not",
+      "expression": "Haiku and Sonnet: Sonnet calls it relevant, Haiku does not",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 11.0
+    },
+    {
+      "key": "haiku-and-sonnet-haiku-calls-it-relevant-sonnet-does-not",
+      "expression": "Haiku and Sonnet: Haiku calls it relevant, Sonnet does not",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 111.0
+    },
+    {
+      "key": "haiku-and-sonnet-both-call-the-file-relevant",
+      "expression": "Haiku and Sonnet: both call the file relevant",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 228.0
+    },
+    {
+      "key": "haiku-files-called-relevant",
+      "expression": "Haiku: files called relevant",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 339.0
+    },
+    {
+      "key": "sonnet-files-called-relevant",
+      "expression": "Sonnet: files called relevant",
+      "group": "Haiku against Sonnet, all 916 pairs (relevant is a grade of 2 or 3)",
+      "unit": "count",
+      "value": 239.0
+    },
+    {
+      "key": "haiku-and-sonnet-docs-index-queries-pairs",
+      "expression": "Haiku and Sonnet, docs-index queries: pairs",
+      "group": "Haiku against Sonnet, by the source of the question",
+      "unit": "count",
+      "value": 83.0
+    },
+    {
+      "key": "haiku-and-sonnet-docs-index-queries-kappa-on-the-line",
+      "expression": "Haiku and Sonnet, docs-index queries: kappa on the line",
+      "group": "Haiku against Sonnet, by the source of the question",
+      "unit": "fraction",
+      "value": 0.6482057078270697
+    },
+    {
+      "key": "haiku-and-sonnet-issue-queries-pairs",
+      "expression": "Haiku and Sonnet, issue queries: pairs",
+      "group": "Haiku against Sonnet, by the source of the question",
+      "unit": "count",
+      "value": 421.0
+    },
+    {
+      "key": "haiku-and-sonnet-issue-queries-kappa-on-the-line",
+      "expression": "Haiku and Sonnet, issue queries: kappa on the line",
+      "group": "Haiku against Sonnet, by the source of the question",
+      "unit": "fraction",
+      "value": 0.697574183566337
+    },
+    {
+      "key": "haiku-and-sonnet-layout-queries-pairs",
+      "expression": "Haiku and Sonnet, layout queries: pairs",
+      "group": "Haiku against Sonnet, by the source of the question",
+      "unit": "count",
+      "value": 412.0
+    },
+    {
+      "key": "haiku-and-sonnet-layout-queries-kappa-on-the-line",
+      "expression": "Haiku and Sonnet, layout queries: kappa on the line",
+      "group": "Haiku against Sonnet, by the source of the question",
+      "unit": "fraction",
+      "value": 0.6985740129828668
+    },
+    {
+      "key": "opus-fixed-tenth-pairs",
+      "expression": "Opus: fixed tenth, pairs",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "count",
+      "value": 103.0
+    },
+    {
+      "key": "opus-and-sonnet-same-side-of-the-relevance-line",
+      "expression": "Opus and Sonnet: same side of the relevance line",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.9320388349514563
+    },
+    {
+      "key": "opus-and-sonnet-same-side-of-the-line-interval-low-end",
+      "expression": "Opus and Sonnet: same side of the line, interval low end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.8737864077669902
+    },
+    {
+      "key": "opus-and-sonnet-same-side-of-the-line-interval-high-end",
+      "expression": "Opus and Sonnet: same side of the line, interval high end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.9805825242718447
+    },
+    {
+      "key": "opus-and-sonnet-cohen-s-kappa-on-the-line",
+      "expression": "Opus and Sonnet: Cohen's kappa on the line",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.7485176142309036
+    },
+    {
+      "key": "opus-and-sonnet-kappa-on-the-line-interval-low-end",
+      "expression": "Opus and Sonnet: kappa on the line, interval low end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.5358459647685376
+    },
+    {
+      "key": "opus-and-sonnet-kappa-on-the-line-interval-high-end",
+      "expression": "Opus and Sonnet: kappa on the line, interval high end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.9119407238529496
+    },
+    {
+      "key": "opus-and-sonnet-same-grade-0-to-3",
+      "expression": "Opus and Sonnet: same grade, 0 to 3",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.7475728155339806
+    },
+    {
+      "key": "opus-and-sonnet-quadratic-weighted-kappa",
+      "expression": "Opus and Sonnet: quadratic-weighted kappa",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.6958200817810086
+    },
+    {
+      "key": "opus-and-haiku-same-side-of-the-relevance-line",
+      "expression": "Opus and Haiku: same side of the relevance line",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.883495145631068
+    },
+    {
+      "key": "opus-and-haiku-same-side-of-the-line-interval-low-end",
+      "expression": "Opus and Haiku: same side of the line, interval low end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.8155339805825242
+    },
+    {
+      "key": "opus-and-haiku-same-side-of-the-line-interval-high-end",
+      "expression": "Opus and Haiku: same side of the line, interval high end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.941747572815534
+    },
+    {
+      "key": "opus-and-haiku-cohen-s-kappa-on-the-line",
+      "expression": "Opus and Haiku: Cohen's kappa on the line",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.63561320754717
+    },
+    {
+      "key": "opus-and-haiku-kappa-on-the-line-interval-low-end",
+      "expression": "Opus and Haiku: kappa on the line, interval low end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.4294844482317851
+    },
+    {
+      "key": "opus-and-haiku-kappa-on-the-line-interval-high-end",
+      "expression": "Opus and Haiku: kappa on the line, interval high end",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.8074766355140188
+    },
+    {
+      "key": "opus-and-haiku-same-grade-0-to-3",
+      "expression": "Opus and Haiku: same grade, 0 to 3",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "percent",
+      "value": 0.8058252427184466
+    },
+    {
+      "key": "opus-and-haiku-quadratic-weighted-kappa",
+      "expression": "Opus and Haiku: quadratic-weighted kappa",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "fraction",
+      "value": 0.7319832560244371
+    },
+    {
+      "key": "haiku-fixed-tenth-files-called-relevant",
+      "expression": "Haiku: fixed tenth, files called relevant",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "count",
+      "value": 26.0
+    },
+    {
+      "key": "opus-fixed-tenth-files-called-relevant",
+      "expression": "Opus: fixed tenth, files called relevant",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "count",
+      "value": 14.0
+    },
+    {
+      "key": "sonnet-fixed-tenth-files-called-relevant",
+      "expression": "Sonnet: fixed tenth, files called relevant",
+      "group": "Opus against each judge, on the fixed tenth of the pairs (103 pairs, chosen by pair id)",
+      "unit": "count",
+      "value": 19.0
+    },
+    {
+      "key": "haiku-and-sonnet-differ-on-the-line-pairs",
+      "expression": "Haiku and Sonnet differ on the line: pairs",
+      "group": "Where Haiku and Sonnet put a file on different sides of the line (122 pairs, graded by Opus)",
+      "unit": "count",
+      "value": 122.0
+    },
+    {
+      "key": "opus-sided-with-sonnet-where-haiku-and-sonnet-differ",
+      "expression": "Opus sided with Sonnet where Haiku and Sonnet differ",
+      "group": "Where Haiku and Sonnet put a file on different sides of the line (122 pairs, graded by Opus)",
+      "unit": "count",
+      "value": 95.0
+    },
+    {
+      "key": "opus-sided-with-haiku-where-haiku-and-sonnet-differ",
+      "expression": "Opus sided with Haiku where Haiku and Sonnet differ",
+      "group": "Where Haiku and Sonnet put a file on different sides of the line (122 pairs, graded by Opus)",
+      "unit": "count",
+      "value": 27.0
+    },
+    {
+      "key": "median-of-three-files-called-relevant",
+      "expression": "Median of three: files called relevant",
+      "group": "The median of the three judges' grades",
+      "unit": "count",
+      "value": 244.0
+    },
+    {
+      "key": "median-of-three-files-that-become-relevant",
+      "expression": "Median of three: files that become relevant",
+      "group": "The median of the three judges' grades",
+      "unit": "count",
+      "value": 16.0
+    },
+    {
+      "key": "median-of-three-files-that-stop-being-relevant",
+      "expression": "Median of three: files that stop being relevant",
+      "group": "The median of the three judges' grades",
+      "unit": "count",
+      "value": 11.0
+    },
+    {
+      "key": "ours-under-sonnet-labels-recall-20",
+      "expression": "ours under sonnet labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.89325910780085
+    },
+    {
+      "key": "ours-under-sonnet-labels-ndcg-10",
+      "expression": "ours under sonnet labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.7995422021184904
+    },
+    {
+      "key": "github-keywords-under-sonnet-labels-recall-20",
+      "expression": "github keywords under sonnet labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.40234445177730116
+    },
+    {
+      "key": "github-keywords-under-sonnet-labels-ndcg-10",
+      "expression": "github keywords under sonnet labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.3049862315727357
+    },
+    {
+      "key": "searchcode-keywords-under-sonnet-labels-recall-20",
+      "expression": "searchcode keywords under sonnet labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.3686228698706013
+    },
+    {
+      "key": "searchcode-keywords-under-sonnet-labels-ndcg-10",
+      "expression": "searchcode keywords under sonnet labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.2817226206018027
+    },
+    {
+      "key": "ours-minus-github-keywords-under-sonnet-labels-recall-20",
+      "expression": "ours minus github keywords under sonnet labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.4909146560235489
+    },
+    {
+      "key": "ours-minus-github-keywords-under-sonnet-labels-ndcg-10",
+      "expression": "ours minus github keywords under sonnet labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.4945559705457547
+    },
+    {
+      "key": "ours-minus-searchcode-keywords-under-sonnet-labels-recall-20",
+      "expression": "ours minus searchcode keywords under sonnet labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.5246362379302487
+    },
+    {
+      "key": "ours-minus-searchcode-keywords-under-sonnet-labels-ndcg-10",
+      "expression": "ours minus searchcode keywords under sonnet labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.5178195815166877
+    },
+    {
+      "key": "ours-under-haiku-labels-recall-20",
+      "expression": "ours under haiku labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.8805077106801245
+    },
+    {
+      "key": "ours-under-haiku-labels-ndcg-10",
+      "expression": "ours under haiku labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.815410579315579
+    },
+    {
+      "key": "github-keywords-under-haiku-labels-recall-20",
+      "expression": "github keywords under haiku labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.3981597904011698
+    },
+    {
+      "key": "github-keywords-under-haiku-labels-ndcg-10",
+      "expression": "github keywords under haiku labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.3311916760044506
+    },
+    {
+      "key": "searchcode-keywords-under-haiku-labels-recall-20",
+      "expression": "searchcode keywords under haiku labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.36903106472071984
+    },
+    {
+      "key": "searchcode-keywords-under-haiku-labels-ndcg-10",
+      "expression": "searchcode keywords under haiku labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.2950596028472863
+    },
+    {
+      "key": "ours-minus-github-keywords-under-haiku-labels-recall-20",
+      "expression": "ours minus github keywords under haiku labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.4823479202789547
+    },
+    {
+      "key": "ours-minus-github-keywords-under-haiku-labels-ndcg-10",
+      "expression": "ours minus github keywords under haiku labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.48421890331112843
+    },
+    {
+      "key": "ours-minus-searchcode-keywords-under-haiku-labels-recall-20",
+      "expression": "ours minus searchcode keywords under haiku labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.5114766459594047
+    },
+    {
+      "key": "ours-minus-searchcode-keywords-under-haiku-labels-ndcg-10",
+      "expression": "ours minus searchcode keywords under haiku labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.5203509764682928
+    },
+    {
+      "key": "ours-under-median-of-three-labels-recall-20",
+      "expression": "ours under median of three labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.8889784544956958
+    },
+    {
+      "key": "ours-under-median-of-three-labels-ndcg-10",
+      "expression": "ours under median of three labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.7916207386453928
+    },
+    {
+      "key": "github-keywords-under-median-of-three-labels-recall-20",
+      "expression": "github keywords under median of three labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.40836692043588596
+    },
+    {
+      "key": "github-keywords-under-median-of-three-labels-ndcg-10",
+      "expression": "github keywords under median of three labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.307389521989281
+    },
+    {
+      "key": "searchcode-keywords-under-median-of-three-labels-recall-20",
+      "expression": "searchcode keywords under median of three labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.3713757028412201
+    },
+    {
+      "key": "searchcode-keywords-under-median-of-three-labels-ndcg-10",
+      "expression": "searchcode keywords under median of three labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.27561645935046625
+    },
+    {
+      "key": "ours-minus-github-keywords-under-median-of-three-labels-recall-20",
+      "expression": "ours minus github keywords under median of three labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.48061153405980983
+    },
+    {
+      "key": "ours-minus-github-keywords-under-median-of-three-labels-ndcg-10",
+      "expression": "ours minus github keywords under median of three labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.48423121665611185
+    },
+    {
+      "key": "ours-minus-searchcode-keywords-under-median-of-three-labels-recall-20",
+      "expression": "ours minus searchcode keywords under median of three labels: recall@20",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.5176027516544757
+    },
+    {
+      "key": "ours-minus-searchcode-keywords-under-median-of-three-labels-ndcg-10",
+      "expression": "ours minus searchcode keywords under median of three labels: ndcg@10",
+      "group": "Held-out headline under each judge's labels",
+      "unit": "fraction",
+      "value": 0.5160042792949266
+    }
+  ],
+  "derived": []
+}

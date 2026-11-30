@@ -55,8 +55,10 @@ is Python, in one place, `server.py`.
 1. Intake (`intake.py`). The slice config is parsed and checked. A repo marked `private`, or whose owner matches
    `exclude_owners`, is dropped. An unknown key, a bad commit SHA or a bad branch name stops the run before any work. The
    accepted repos are written to the registry. Intake knows the repo's declared license; it classes it with the same Rust
-   function the indexer uses.
-2. Clone (`git.rs`). The engine runs the git command line without a shell and with prompts off. It makes a shallow bare
+   function the indexer uses. Before it clones a repo, `corpus index` asks GitHub about it; a repo GitHub reports as private
+   is skipped and removed from the index. GitHub says so only to a token that can read the repo (`GH_TOKEN` or `GITHUB_TOKEN`).
+2. Clone (`git.rs`). The engine runs the git command line without a shell, with prompts off and with no credentials (an empty credential
+   helper and a failing askpass), so a private repo fails to clone and the error says so. It makes a shallow bare
    clone of one branch into `repos/` under a `.partial` name and renames it when complete, so a killed clone never leaves a
    broken repo. An existing clone is updated with a shallow fetch. A pinned `commit` is fetched and the branch is pointed at
    it. Every value that reaches git is validated first, and the URL comes after `--`.
@@ -187,7 +189,14 @@ from, and lists the rest as leads. The core returns evidence and no prose: the c
 tested with fakes and no model. `engine_server` wires them to an `Engine`. The server registers twelve read-only tools, a
 prompt for each agent of the pack, and the instructions text. `http_app` serves it over Streamable HTTP and mounts a second
 server at `/chatgpt/mcp` with the `search` and `fetch` tools ChatGPT expects. The HTTP app checks the Host and Origin headers
-on every bind, limits the request body, and has no authentication: only the loopback address protects it.
+on every bind, limits the request body, and has no authentication unless it is started with `--token-file`
+(`auth.py`: every request except `GET /livez` then needs `Authorization: Bearer <token>`); without it only the loopback address protects it.
+It also answers `GET /livez`, a constant `ok` that needs no token and reaches nothing, and `GET /healthz`, the version and the
+number of indexed repos, read from the registry without opening it for writing (it needs the token when there is one): the two
+paths a container probe or a front end reads. `/healthz` and `corpus_status` also report `repos_planned`, read from `library.json`
+in the data folder when the operator who fills the library writes one. With `--max-queued-seconds S` (`admission.py`) it refuses a tool call at once, with a 503
+and `Retry-After: 1`, when the calls in flight and its own weight would take more than S seconds of service time. When something is indexed it also
+warms the engine, one small search and the no-match line, before it opens its port, so the first caller does not wait for the model.
 
 The serving policy lives here and nowhere else:
 
@@ -226,7 +235,7 @@ for everything else, and a format refusal carries the command that fixes it.
 
 | Rule | Where |
 |---|---|
-| A repo marked private never enters the corpus, and the engine does not check visibility on GitHub: list public repos only. | Intake drops a repo the slice file marks `private`; `registry.py` refuses it with a column check. |
+| A repo marked private never enters the corpus, and the engine clones with no credentials: a private repo fails to clone, and with a token `corpus index` skips a repo GitHub reports as private. | Intake drops a repo the slice file marks `private`; `registry.py` refuses it with a column check; `git.rs` runs git with no credential helper; `corpus index` reads GitHub's answer before the clone. |
 | Code text only for P, B, W and C files: public on GitHub does not mean free to redistribute. | `licence.py` `allows_snippet`, used at every site in `server.py` that returns text. |
 | A secret is masked before anything is chunked, embedded, stored or served, so no chunk, vector, export or answer holds it. | `index.rs` runs the scan before chunking; `secrets.rs` masks. |
 | `corpus_read` and `corpus_grep` serve only text the scan saw, because text nobody scanned could hold a secret. | `index.rs` `read_scanned` and `grep_scanned`, the `files` table. |
@@ -238,7 +247,7 @@ for everything else, and a format refusal carries the command that fixes it.
 | Hostile input stays cheap. | The bounds in `server.py`; the body limit and header checks in `http_app`; the size limit on a grep pattern; the 120-byte limit on a license expression. |
 
 The engine reaches the network in three places: git (clone and fetch, at index time), the GitHub REST API (stars and trust
-labels, at index time, paced and without following redirects off `api.github.com`) and Hugging Face (the model download, once). `corpus bench` with another tool's `--tool` also sends the benchmark's queries to that tool's service, and the comparison script `bench/tool_comparison.py`, run by hand, sends its pre-registered questions to GitMCP's public server.
+labels, at index time, paced and without following redirects off `api.github.com`) and Hugging Face (the model download, once). `corpus bench` with another tool's `--tool` also sends the benchmark's queries to that tool's service, and `--tool github` (of `corpus bench` and of the track B recorder) sends the user's `GH_TOKEN` or `GITHUB_TOKEN` to `api.githubcopilot.com`. The comparison script `bench/tool_comparison.py`, run by hand, sends its pre-registered questions to GitMCP's public server and no token. A start through `uvx` also makes uv ask `pypi.org` when uv's cache is stale: that is uv's request, not the engine's.
 
 ## Tests and gates
 

@@ -1,0 +1,281 @@
+{
+ "haiku_vs_sonnet": {
+  "by_source": {
+   "docs-index": {
+    "kappa_line": 0.6482057078270697,
+    "pairs": 83,
+    "raw_line": 0.8192771084337349
+   },
+   "issue": {
+    "kappa_line": 0.697574183566337,
+    "pairs": 421,
+    "raw_line": 0.8764845605700713
+   },
+   "layout": {
+    "kappa_line": 0.6985740129828668,
+    "pairs": 412,
+    "raw_line": 0.866504854368932
+   }
+  },
+  "grade_table": [
+   [
+    135,
+    3,
+    0,
+    0
+   ],
+   [
+    135,
+    293,
+    11,
+    0
+   ],
+   [
+    1,
+    108,
+    167,
+    20
+   ],
+   [
+    0,
+    2,
+    25,
+    16
+   ]
+  ],
+  "interval": {
+   "kappa_line": [
+    0.6461203613015563,
+    0.743170323973168
+   ],
+   "raw_line": [
+    0.8438864628820961,
+    0.888646288209607
+   ]
+  },
+  "kappa_line": 0.6958351251748746,
+  "line_table": [
+   [
+    566,
+    11
+   ],
+   [
+    111,
+    228
+   ]
+  ],
+  "pairs": 916,
+  "qwk": 0.7430166399817018,
+  "raw": 0.6670305676855895,
+  "raw_line": 0.8668122270742358
+ },
+ "headline": {
+  "haiku": {
+   "engineering-corpus": {
+    "ndcg@10": 0.815410579315579,
+    "recall@20": 0.8805077106801245
+   },
+   "github": {
+    "ndcg@10": 0.3311916760044506,
+    "recall@20": 0.3981597904011698
+   },
+   "searchcode": {
+    "ndcg@10": 0.2950596028472863,
+    "recall@20": 0.36903106472071984
+   }
+  },
+  "median": {
+   "engineering-corpus": {
+    "ndcg@10": 0.7916207386453928,
+    "recall@20": 0.8889784544956958
+   },
+   "github": {
+    "ndcg@10": 0.307389521989281,
+    "recall@20": 0.40836692043588596
+   },
+   "searchcode": {
+    "ndcg@10": 0.27561645935046625,
+    "recall@20": 0.3713757028412201
+   }
+  },
+  "sonnet": {
+   "engineering-corpus": {
+    "ndcg@10": 0.7995422021184904,
+    "recall@20": 0.89325910780085
+   },
+   "github": {
+    "ndcg@10": 0.3049862315727357,
+    "recall@20": 0.40234445177730116
+   },
+   "searchcode": {
+    "ndcg@10": 0.2817226206018027,
+    "recall@20": 0.3686228698706013
+   }
+  }
+ },
+ "judges": {
+  "haiku": 916,
+  "opus": 214,
+  "sonnet": 916
+ },
+ "median": {
+  "became_relevant": 16,
+  "stopped_being_relevant": 11
+ },
+ "opus_cross_line": {
+  "pairs": 122,
+  "sided_with_haiku": 27,
+  "sided_with_sonnet": 95
+ },
+ "opus_fixed_tenth": {
+  "pairs": 103,
+  "relevant": {
+   "haiku": 26,
+   "opus": 14,
+   "sonnet": 19
+  },
+  "vs_haiku": {
+   "grade_table": [
+    [
+     14,
+     2,
+     1,
+     0
+    ],
+    [
+     2,
+     59,
+     11,
+     0
+    ],
+    [
+     0,
+     0,
+     10,
+     4
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "interval": {
+    "kappa_line": [
+     0.4294844482317851,
+     0.8074766355140188
+    ],
+    "raw_line": [
+     0.8155339805825242,
+     0.941747572815534
+    ]
+   },
+   "kappa_line": 0.63561320754717,
+   "line_table": [
+    [
+     77,
+     12
+    ],
+    [
+     0,
+     14
+    ]
+   ],
+   "pairs": 103,
+   "qwk": 0.7319832560244371,
+   "raw": 0.8058252427184466,
+   "raw_line": 0.883495145631068
+  },
+  "vs_sonnet": {
+   "grade_table": [
+    [
+     15,
+     2,
+     0,
+     0
+    ],
+    [
+     15,
+     51,
+     6,
+     0
+    ],
+    [
+     0,
+     1,
+     11,
+     2
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "interval": {
+    "kappa_line": [
+     0.5358459647685376,
+     0.9119407238529496
+    ],
+    "raw_line": [
+     0.8737864077669902,
+     0.9805825242718447
+    ]
+   },
+   "kappa_line": 0.7485176142309036,
+   "line_table": [
+    [
+     83,
+     6
+    ],
+    [
+     1,
+     13
+    ]
+   ],
+   "pairs": 103,
+   "qwk": 0.6958200817810086,
+   "raw": 0.7475728155339806,
+   "raw_line": 0.9320388349514563
+  }
+ },
+ "provenance": {
+  "graded": "2026-11-26",
+  "judges": {
+   "haiku": {
+    "cache_creation_input_tokens": 2704003,
+    "cache_read_input_tokens": 2409898,
+    "input_tokens": 450,
+    "minutes": 30.9,
+    "model": "claude-haiku-5-5",
+    "output_tokens": 301438,
+    "pairs": 916,
+    "runs": 112,
+    "runs_ok": 111,
+    "thinking_tokens": 274553
+   },
+   "opus": {
+    "cache_creation_input_tokens": 589867,
+    "cache_read_input_tokens": 555780,
+    "input_tokens": 100,
+    "minutes": 8.9,
+    "model": "claude-opus-5-5",
+    "output_tokens": 32784,
+    "pairs": 214,
+    "runs": 25,
+    "runs_ok": 25,
+    "thinking_tokens": 26965
+   }
+  },
+  "note": "The models, the day and the runs and tokens of the second-judge round come from the round's own ledgers (one line per run, the command line tool's usage fields), which are not tracked: not recomputable from the label files, kept as written. The agreement figures and the scores in this file are recomputed from the label files. Tokens are those of the runs, including the instructions each run loads; cache reads are counted apart."
+ },
+ "relevant": {
+  "haiku": 339,
+  "median": 244,
+  "sonnet": 239
+ },
+ "schema": 1,
+ "set": 1
+}

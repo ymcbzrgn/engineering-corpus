@@ -1,0 +1,4 @@
+{
+  "schema": 1,
+  "note": "Ours ran from the engine's source folder of 2026-11-26, not the released wheel, against the index that has stood since 2026-11-18, CPU only, on an Apple M2 laptop (8 cores, 16 GB). The same nine queries gave the same top 20 files in a run of 2026-11-18."
+}

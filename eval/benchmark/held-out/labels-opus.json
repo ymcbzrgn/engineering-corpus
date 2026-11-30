@@ -1,0 +1,330 @@
+{
+ "ag-doctor": {
+  "github.com/panniantong/agent-reach/docs/README_en.md": 2,
+  "github.com/panniantong/agent-reach/docs/troubleshooting.md": 2,
+  "github.com/panniantong/agent-reach/tests/test_manage.py": 1
+ },
+ "ag-github-links": {
+  "github.com/panniantong/agent-reach/CHANGELOG.md": 1,
+  "github.com/panniantong/agent-reach/agent_reach/runtime/update_notice.py": 1,
+  "github.com/panniantong/agent-reach/agent_reach/skill/SKILL_en.md": 1,
+  "github.com/panniantong/agent-reach/docs/README_en.md": 1,
+  "github.com/panniantong/agent-reach/llms.txt": 1
+ },
+ "ag-transcribe-deps": {
+  "github.com/panniantong/agent-reach/tests/test_manage.py": 0,
+  "github.com/panniantong/agent-reach/tests/test_unified_entry.py": 1
+ },
+ "al-legal-local": {
+  "github.com/shubhamsaboo/awesome-llm-apps/rag_tutorials/agentic_typed_rag_pydanticai/rag.py": 1,
+  "github.com/shubhamsaboo/awesome-llm-apps/rag_tutorials/autonomous_rag/autorag.py": 1,
+  "github.com/shubhamsaboo/awesome-llm-apps/rag_tutorials/gemini_agentic_rag/agentic_rag_gemini.py": 1,
+  "github.com/shubhamsaboo/awesome-llm-apps/rag_tutorials/hybrid_search_rag/main.py": 1,
+  "github.com/shubhamsaboo/awesome-llm-apps/rag_tutorials/rag_agent_cohere/rag_agent_cohere.py": 1,
+  "github.com/shubhamsaboo/awesome-llm-apps/rag_tutorials/rag_chain/app.py": 2,
+  "github.com/shubhamsaboo/awesome-llm-apps/voice_ai_agents/voice_rag_openaisdk/rag_voice.py": 1
+ },
+ "ar-doc-variables": {
+  "github.com/coleam00/archon/packages/docs-web/src/content/docs/book/first-workflow.md": 1,
+  "github.com/coleam00/archon/packages/docs-web/src/content/docs/book/quick-reference.md": 2,
+  "github.com/coleam00/archon/packages/workflows/src/include-expander.ts": 1,
+  "github.com/coleam00/archon/packages/workflows/src/loader.ts": 1
+ },
+ "ar-loop-until": {
+  "github.com/coleam00/archon/.archon/workflows/defaults/legacy/archon-test-loop-dag.yaml": 2,
+  "github.com/coleam00/archon/.archon/workflows/defaults/legacy/archon-workflow-builder.yaml": 1,
+  "github.com/coleam00/archon/packages/docs-web/src/content/docs/book/dag-workflows.md": 1,
+  "github.com/coleam00/archon/packages/workflows/src/validator.test.ts": 1
+ },
+ "ar-slack-socket": {
+  "github.com/coleam00/archon/packages/adapters/src/chat/slack/workflow-bridge.ts": 1,
+  "github.com/coleam00/archon/packages/providers/src/claude/provider.ts": 0
+ },
+ "ar-worktree": {
+  "github.com/coleam00/archon/.archon/direction.md": 1,
+  "github.com/coleam00/archon/.archon/workflow-language-constitution.md": 1,
+  "github.com/coleam00/archon/.claude/PRPs/issues/issue-488.md": 1,
+  "github.com/coleam00/archon/packages/workflows/src/schemas/workflow.ts": 1
+ },
+ "cm-proxy-address": {
+  "github.com/juliusbrussee/caveman/docs/technical/security-and-privacy.md": 2
+ },
+ "cm-session-mode": {
+  "github.com/juliusbrussee/caveman/CLAUDE.md": 1,
+  "github.com/juliusbrussee/caveman/INSTALL.md": 2,
+  "github.com/juliusbrussee/caveman/installer/install.js": 1,
+  "github.com/juliusbrussee/caveman/packages/cli/src/native-hook-fast.ts": 1,
+  "github.com/juliusbrussee/caveman/skills/caveman-help/SKILL.md": 1,
+  "github.com/juliusbrussee/caveman/skills/caveman/README.md": 1
+ },
+ "cm-statusline": {
+  "github.com/juliusbrussee/caveman/INSTALL.md": 1,
+  "github.com/juliusbrussee/caveman/docs/technical/install-and-update.md": 1,
+  "github.com/juliusbrussee/caveman/src/hooks/README.md": 1,
+  "github.com/juliusbrussee/caveman/tests/installer/e2e.freshinstall.test.mjs": 1
+ },
+ "df-compaction": {
+  "github.com/bytedance/deer-flow/backend/app/channels/manager.py": 0,
+  "github.com/bytedance/deer-flow/backend/packages/harness/deerflow/agents/middlewares/summarization_middleware.py": 2,
+  "github.com/bytedance/deer-flow/backend/packages/harness/deerflow/runtime/runs/worker.py": 0,
+  "github.com/bytedance/deer-flow/backend/packages/harness/deerflow/subagents/context_snapshot.py": 1,
+  "github.com/bytedance/deer-flow/backend/tests/test_summarization_summary_text.py": 2,
+  "github.com/bytedance/deer-flow/docs/task-continuity.md": 1,
+  "github.com/bytedance/deer-flow/frontend/src/components/workspace/messages/message-group.tsx": 0
+ },
+ "df-doc-config": {
+  "github.com/bytedance/deer-flow/docker/provisioner/app.py": 1,
+  "github.com/bytedance/deer-flow/frontend/src/content/en/harness/customization.mdx": 2,
+  "github.com/bytedance/deer-flow/scripts/doctor.py": 1
+ },
+ "df-doctor-keys": {
+  "github.com/bytedance/deer-flow/.agent/skills/smoke-test/references/troubleshooting.md": 1,
+  "github.com/bytedance/deer-flow/backend/tests/test_managed_provider_presets.py": 1,
+  "github.com/bytedance/deer-flow/docker/lark-cli-broker/README.md": 0,
+  "github.com/bytedance/deer-flow/frontend/src/core/i18n/locales/en-US.ts": 1
+ },
+ "df-memory-api": {
+  "github.com/bytedance/deer-flow/backend/CONTRIBUTING.md": 1,
+  "github.com/bytedance/deer-flow/backend/packages/harness/deerflow/agents/memory/backends/deermem/deer_mem.py": 1,
+  "github.com/bytedance/deer-flow/docs/plans/OPENVIKING_HTTP_MEMORY_INTEGRATION.md": 1
+ },
+ "df-sandbox-audit": {
+  "github.com/bytedance/deer-flow/backend/packages/harness/deerflow/config/sandbox_config.py": 1,
+  "github.com/bytedance/deer-flow/frontend/src/content/zh/harness/sandbox.mdx": 1
+ },
+ "dg-campaign-retry": {
+  "github.com/dograh-hq/dograh/api/services/campaign/campaign_orchestrator.py": 1,
+  "github.com/dograh-hq/dograh/api/services/telephony/status_processor.py": 1,
+  "github.com/dograh-hq/dograh/docs/core-concepts/campaigns.mdx": 2,
+  "github.com/dograh-hq/dograh/ui/src/app/campaigns/[campaignId]/edit/page.tsx": 1
+ },
+ "dg-circuit-breaker": {
+  "github.com/dograh-hq/dograh/api/services/campaign/campaign_orchestrator.py": 1,
+  "github.com/dograh-hq/dograh/api/services/telephony/registry.py": 1,
+  "github.com/dograh-hq/dograh/ui/src/app/campaigns/[campaignId]/edit/page.tsx": 1
+ },
+ "dg-mask-key": {
+  "github.com/dograh-hq/dograh/api/tests/telephony/test_external_pbx_configuration.py": 1
+ },
+ "dg-rate-limit": {
+  "github.com/dograh-hq/dograh/api/routes/organization_usage.py": 1,
+  "github.com/dograh-hq/dograh/api/services/call_concurrency/__init__.py": 2,
+  "github.com/dograh-hq/dograh/api/services/campaign/campaign_call_dispatcher.py": 2,
+  "github.com/dograh-hq/dograh/api/services/workflow/embed_chat_limiter.py": 1,
+  "github.com/dograh-hq/dograh/api/tests/test_embed_chat_limiter.py": 1,
+  "github.com/dograh-hq/dograh/docs/core-concepts/campaigns.mdx": 2
+ },
+ "dg-traffic-split": {
+  "github.com/dograh-hq/dograh/api/routes/campaign.py": 1,
+  "github.com/dograh-hq/dograh/api/services/campaign/campaign_call_dispatcher.py": 1,
+  "github.com/dograh-hq/dograh/ui/src/app/campaigns/page.tsx": 1
+ },
+ "mp-background-music": {
+  "github.com/harry0703/moneyprinterturbo/app/services/sonilo.py": 1,
+  "github.com/harry0703/moneyprinterturbo/app/services/task.py": 1,
+  "github.com/harry0703/moneyprinterturbo/test/services/test_cli.py": 1,
+  "github.com/harry0703/moneyprinterturbo/test/services/test_task.py": 1
+ },
+ "mp-whisper-subtitles": {
+  "github.com/harry0703/moneyprinterturbo/app/services/video.py": 1,
+  "github.com/harry0703/moneyprinterturbo/docs/chatgpt-provider.md": 0,
+  "github.com/harry0703/moneyprinterturbo/test/services/test_voice_emoji.py": 1
+ },
+ "pi-branch-summary": {
+  "github.com/earendil-works/pi/packages/coding-agent/examples/extensions/custom-compaction.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/examples/extensions/summarize.ts": 1
+ },
+ "pi-copilot-login": {
+  "github.com/earendil-works/pi/packages/ai/src/auth/oauth/kimi-coding.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/src/modes/interactive/components/login-dialog.ts": 1
+ },
+ "pi-doc-compaction": {
+  "github.com/earendil-works/pi/packages/durable/src/harness/compaction.ts": 2,
+  "github.com/earendil-works/pi/packages/durable/test/harness-compaction.test.ts": 2
+ },
+ "pi-doc-env": {
+  "github.com/earendil-works/pi/packages/coding-agent/docs/cli.md": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/docs/configuration.md": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/examples/extensions/interactive-shell.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/src/bun/restore-sandbox-env.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/src/core/bug-report.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/src/core/resolve-config-value.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/src/modes/interactive/interactive-mode.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/test/model-registry.test.ts": 1
+ },
+ "pi-exec-killed": {
+  "github.com/earendil-works/pi/packages/codemode/test/worker-lifetime.test.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/docs/containerization.md": 0,
+  "github.com/earendil-works/pi/packages/coding-agent/test/exec.test.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/test/resource-loader.test.ts": 1
+ },
+ "pi-retry-dropped": {
+  "github.com/earendil-works/pi/packages/chord/README.md": 0,
+  "github.com/earendil-works/pi/packages/mcp/src/transports/streamable-http.ts": 1
+ },
+ "pi-skill-load": {
+  "github.com/earendil-works/pi/packages/coding-agent/src/core/resource-loader.ts": 1,
+  "github.com/earendil-works/pi/packages/coding-agent/test/resource-loader.test.ts": 1,
+  "github.com/earendil-works/pi/scripts/issues/categories/prompt.md": 1
+ },
+ "pi-truncate-tail": {
+  "github.com/earendil-works/pi/packages/coding-agent/src/core/tools/bash.ts": 2,
+  "github.com/earendil-works/pi/packages/durable/src/codemode/output.ts": 1,
+  "github.com/earendil-works/pi/packages/durable/src/env/index.ts": 1
+ },
+ "ro-acp-session": {
+  "github.com/phodal/routa/e2e/acp-runtime.spec.ts": 1,
+  "github.com/phodal/routa/e2e/acp-warmup.spec.ts": 1,
+  "github.com/phodal/routa/src/core/acp/acp-process-manager.ts": 1,
+  "github.com/phodal/routa/src/core/acp/opencode-sdk-adapter.ts": 1,
+  "github.com/phodal/routa/src/core/acp/routa-acp-agent.ts": 1,
+  "github.com/phodal/routa/src/core/acp/runner-http-server.ts": 1,
+  "github.com/phodal/routa/src/core/acp/session-prompt.ts": 1
+ },
+ "ro-kanban-cli": {
+  "github.com/phodal/routa/api-contract.yaml": 1,
+  "github.com/phodal/routa/src/app/workspace/[workspaceId]/kanban-create-modal.tsx": 1,
+  "github.com/phodal/routa/src/app/workspace/[workspaceId]/kanban/kanban-settings-modal.tsx": 1,
+  "github.com/phodal/routa/src/core/mcp/routa-mcp-tool-manager.ts": 1
+ },
+ "sc-cookie-string": {
+  "github.com/d4vinci/scrapling/docs/fetching/static.md": 1
+ },
+ "sc-doc-mcp": {
+  "github.com/d4vinci/scrapling/agent-skill/Scrapling-Skill/references/mcp-server.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/de/ai/mcp-server.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/fr/ai/mcp-server.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/ja/ai/mcp-server.md": 2,
+  "github.com/d4vinci/scrapling/docs/locales/pt-BR/ai/mcp-server.md": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/zh.html.jinja": 1
+ },
+ "sc-follow-credentials": {
+  "github.com/d4vinci/scrapling/agent-skill/Scrapling-Skill/references/spiders/requests-responses.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/ja/spiders/sessions.md": 1
+ },
+ "sc-init-script": {
+  "github.com/d4vinci/scrapling/agent-skill/Scrapling-Skill/references/spiders/advanced.md": 0,
+  "github.com/d4vinci/scrapling/docs/api-reference/mcp-server.md": 1,
+  "github.com/d4vinci/scrapling/docs/fetching/stealthy.md": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/fr.html.jinja": 0,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/ko.html.jinja": 1,
+  "github.com/d4vinci/scrapling/scrapling/core/ai/server.py": 1
+ },
+ "sc-locale": {
+  "github.com/d4vinci/scrapling/docs/locales/zh/fetching/stealthy.md": 2,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/ar.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/de.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/es.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/fr.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/ja.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/ko.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/pt-BR.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/zh.html.jinja": 1
+ },
+ "sc-proxy-rotate": {
+  "github.com/d4vinci/scrapling/docs/index.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/de/cli/extract-commands.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/es/spiders/proxy-blocking.md": 2,
+  "github.com/d4vinci/scrapling/docs/locales/ja/cli/extract-commands.md": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/es.html.jinja": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/ja.html.jinja": 0,
+  "github.com/d4vinci/scrapling/scrapling/cli.py": 1
+ },
+ "sc-relative-link": {
+  "github.com/d4vinci/scrapling/agent-skill/Scrapling-Skill/references/parsing/selection.md": 1,
+  "github.com/d4vinci/scrapling/agent-skill/Scrapling-Skill/references/spiders/requests-responses.md": 1,
+  "github.com/d4vinci/scrapling/docs/locales/ko/parsing/selection.md": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/de.html.jinja": 1,
+  "github.com/d4vinci/scrapling/tests/spiders/test_links.py": 2
+ },
+ "sc-retry-after": {
+  "github.com/d4vinci/scrapling/docs/index.md": 1,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/es.html.jinja": 0,
+  "github.com/d4vinci/scrapling/docs/overrides/api/python/material/translations/ko.html.jinja": 0
+ },
+ "sk-archive-format": {
+  "github.com/github/spec-kit/.github/workflows/add-community-extension.md": 1,
+  "github.com/github/spec-kit/src/specify_cli/bundles/sources.py": 1,
+  "github.com/github/spec-kit/tests/specify_cli/extensions/test_command_add_path_traversal.py": 1
+ },
+ "sk-doc-presets": {
+  "github.com/github/spec-kit/.github/ISSUE_TEMPLATE/preset_submission.yml": 2,
+  "github.com/github/spec-kit/docs/community/bundles.md": 1,
+  "github.com/github/spec-kit/docs/community/extensions.md": 1,
+  "github.com/github/spec-kit/docs/reference/presets.md": 2,
+  "github.com/github/spec-kit/presets/ARCHITECTURE.md": 2,
+  "github.com/github/spec-kit/presets/README.md": 2,
+  "github.com/github/spec-kit/tests/test_community_preset_validation.py": 1,
+  "github.com/github/spec-kit/tests/test_github_workflows.py": 1,
+  "github.com/github/spec-kit/tests/test_workflow_step_submission.py": 1
+ },
+ "sk-install-ignore": {
+  "github.com/github/spec-kit/tests/specify_cli/integrations/test_installed_adapters.py": 0
+ },
+ "sk-ps1-new-feature": {
+  "github.com/github/spec-kit/extensions/git/scripts/bash/create-new-feature-branch.sh": 1
+ },
+ "sk-register-integration": {
+  "github.com/github/spec-kit/src/specify_cli/artifacts/_commands.py": 1,
+  "github.com/github/spec-kit/src/specify_cli/command_init.py": 1,
+  "github.com/github/spec-kit/src/specify_cli/integrations/installer.py": 1
+ },
+ "sk-remove-extension-skills": {
+  "github.com/github/spec-kit/docs/reference/extensions.md": 2,
+  "github.com/github/spec-kit/tests/specify_cli/integrations/test_installed_adapters.py": 2,
+  "github.com/github/spec-kit/tests/specify_cli/presets/test_manager_commands.py": 1,
+  "github.com/github/spec-kit/tests/specify_cli/presets/test_manager_skills.py": 1
+ },
+ "ta-bull-case": {
+  "github.com/tauricresearch/tradingagents/cli/display.py": 1,
+  "github.com/tauricresearch/tradingagents/tradingagents/agents/analysts/market_analyst.py": 1,
+  "github.com/tauricresearch/tradingagents/tradingagents/agents/schemas.py": 1
+ },
+ "ta-date-window": {
+  "github.com/tauricresearch/tradingagents/CHANGELOG.md": 1,
+  "github.com/tauricresearch/tradingagents/tests/test_alpha_vantage_hardening.py": 1
+ },
+ "ta-extract-rating": {
+  "github.com/tauricresearch/tradingagents/tests/test_memory_log.py": 1,
+  "github.com/tauricresearch/tradingagents/tradingagents/backtest.py": 1
+ },
+ "ta-global-news": {
+  "github.com/tauricresearch/tradingagents/tradingagents/agents/analysts/news_analyst.py": 1,
+  "github.com/tauricresearch/tradingagents/tradingagents/dataflows/date_window.py": 0
+ },
+ "ta-vendor-fallback": {
+  "github.com/tauricresearch/tradingagents/tradingagents/dataflows/vendors/yahoo/common.py": 1
+ },
+ "ua-dockerfile": {
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand/compute-batches.mjs": 1
+ },
+ "ua-fingerprint": {
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/core/src/__tests__/change-classifier.test.ts": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/core/src/change-classifier.ts": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand-diff/SKILL.md": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand/prepare-incremental.mjs": 1
+ },
+ "ua-ignore-filter": {
+  "github.com/egonex-ai/understand-anything/docs/superpowers/plans/2026-04-10-understandignore-impl.md": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/agents/project-scanner.md": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/core/src/ignore-generator.ts": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand/scan-project.mjs": 1
+ },
+ "ua-node-search": {
+  "github.com/egonex-ai/understand-anything/README.md": 1,
+  "github.com/egonex-ai/understand-anything/docs/superpowers/plans/2026-03-14-phase1-implementation.md": 1,
+  "github.com/egonex-ai/understand-anything/docs/superpowers/plans/2026-03-14-phase2-implementation.md": 1,
+  "github.com/egonex-ai/understand-anything/docs/superpowers/plans/2026-03-14-phase4-implementation.md": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/dashboard/public/knowledge-graph.json": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/dashboard/src/App.tsx": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand-diff/SKILL.md": 1
+ },
+ "ua-staleness": {
+  "github.com/egonex-ai/understand-anything/docs/superpowers/plans/2026-04-09-understand-knowledge.md": 0,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/dashboard/public/knowledge-graph.json": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/dashboard/src/__tests__/freshness.test.ts": 1,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/dashboard/src/components/StalenessBanner.tsx": 2,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/packages/dashboard/src/freshness.ts": 2,
+  "github.com/egonex-ai/understand-anything/understand-anything-plugin/skills/understand-diff/SKILL.md": 1
+ }
+}

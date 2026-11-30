@@ -76,6 +76,9 @@ class RepoLabels:
     # For a fork, the canonical id of the root of its fork network (`source` in GitHub's answer, not `parent`, so a fork
     # of a fork shares the root's key); None for any other repo, or when GitHub did not send it.
     fork_source: str | None = None
+    # Whether it is not public: private, or internal to an enterprise. GitHub says so only to a token that can read the
+    # repo; without one it answers 404. False when GitHub's answer did not say.
+    private: bool = False
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -275,4 +278,9 @@ def _labels(body: bytes) -> tuple[RepoLabels | None, str | None]:
         source = f"github.com/{full_name.lower()}" if isinstance(full_name, str) else None
         if source is None or not is_canonical_id(source):
             return None, MALFORMED
-    return RepoLabels(archived=archived, pushed_at=pushed_at, fork=fork, fork_source=source), None
+    private, visibility = data.get("private"), data.get("visibility")
+    if private is not None and not isinstance(private, bool):
+        return None, MALFORMED
+    # An internal repo is private to its enterprise.
+    not_public = private is True or visibility not in (None, "public")
+    return RepoLabels(archived=archived, pushed_at=pushed_at, fork=fork, fork_source=source, private=not_public), None

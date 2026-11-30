@@ -16,7 +16,7 @@ agent-level result third. A number that is not measured yet says what it waits f
 
 As of 2026-11-13.
 
-Caveat: 58 queries written from the projects' issues, documentation indexes and file layouts. The answers were recorded on 2026-11-12 and graded on 2026-11-13, before any change made from these queries; their misses have fed ranking work since, so this set is spent for tuning and a later set is the check on that work. The labels are the hand-written proofs plus one grade from 0 to 3 by a Sonnet judge on each file that ours, GitHub code search and searchcode returned in their first ten; a file graded 2 or 3 is relevant. Sourcegraph was not measured on this set. GitHub code search and searchcode look at the upstream HEAD while the labels are at the pinned commit, so a file they return that did not exist at the pin counts as not relevant (the main rule) or as relevant (the post-pin upper bound, shown for those two tools only: their score if every such file were relevant). One query's proof is gone at HEAD, so every score is also given on the 57 queries whose proofs are all there. Files no judge has graded count as not relevant. The judges graded each tool's first ten files, so unjudged@10 shows how many files in the ten that nDCG@10 and MRR read are ungraded, and unjudged@20 how many in the twenty that Recall@20 reads. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. The robustness figures score the three tools in each of eight combinations of which tools' unjudged top-20 files are relevant (all of a tool's, or none) and say in how many ours is first. The judge is one model, not a person, and the three sources of questions are small samples, not rates.
+Caveat: 58 queries written from the projects' issues, documentation indexes and file layouts. The answers were recorded on 2026-11-12 and graded on 2026-11-13, before any change made from these queries; their misses have fed ranking work since, so this set is spent for tuning and a later set is the check on that work. The labels are the hand-written proofs plus one grade from 0 to 3 by a Sonnet judge on each file that ours, GitHub code search and searchcode returned in their first ten; a file graded 2 or 3 is relevant. On 2026-11-26, after these numbers were published, Haiku graded all of those files again and Opus graded 214 of them: this headline keeps Sonnet's labels, and the held-out-judges headline gives how the three judges agree and the same scores under the other labels. Sourcegraph was not measured on this set. GitHub code search and searchcode look at the upstream HEAD while the labels are at the pinned commit, so a file they return that did not exist at the pin counts as not relevant (the main rule) or as relevant (the post-pin upper bound, shown for those two tools only: their score if every such file were relevant). One query's proof is gone at HEAD, so every score is also given on the 57 queries whose proofs are all there. Files no judge has graded count as not relevant. The judges graded each tool's first ten files, so unjudged@10 shows how many files in the ten that nDCG@10 and MRR read are ungraded, and unjudged@20 how many in the twenty that Recall@20 reads. Grading them could move any tool's score either way: a relevant file a tool returned raises its own score, and a relevant file only another tool returned lowers the others', because it joins the relevant set they are scored against. The robustness figures score the three tools in each of eight combinations of which tools' unjudged top-20 files are relevant (all of a tool's, or none) and say in how many ours is first. The judges are Claude models, not people (no person graded a file), and the three sources of questions are small samples, not rates.
 
 | number | value | source |
 |---|---|---|
@@ -177,6 +177,42 @@ It prints `frozen inputs match` and exits 0, or lists what moved and exits 1. A 
 regenerates the manifest (`python -m engineering_corpus.bench.frozen write`) and says that numbers published against the
 old manifest are stale. A test (`tests/test_bench_frozen.py`) runs the same check, so a silent change to a query file,
 a pin or a request builder fails the suite.
+
+## The held-out sets, frozen separately
+
+The two held-out sets (58 queries, answers recorded 2026-11-12 and graded 2026-11-13; 40 queries, answers recorded
+2026-11-19) are published as tracked files, and each set's folder holds its own `manifest.json`, apart from the gate's: the
+gate's digest is named by every published report, so adding a part to it would make all of them stale.
+
+| Part | What it fixes |
+|---|---|
+| Queries and sources | `eval/heldout_queries.toml` and `eval/heldout2_queries.toml`, read as the benchmark reads them, and `eval/heldout_sources.json` and `eval/heldout2_sources.json`, which name where each query came from (an issue, a documentation page or the file layout) and, for the second set, how each proof was made (a rule or a judgement). |
+| Pins | The 13 repositories and their commits: the header of the first set's query file, the frame of the second set (`eval/heldout2/frame.json`). |
+| Answers | Each tool's files in rank order, per query (`eval/benchmark/held-out/answers.json`, `held-out2/answers.json`): paths only, so moving one rank counts as a change. |
+| Grades | The judge's grades and the files the public tools returned that did not exist at the pin (`labels.json`, `post-pin.json`), and the days and the judges (`meta.json`). The first set is graded. The second is recorded and not graded yet, so its manifest says `recorded` and holds no grades; once they exist, it is frozen again as `final`. |
+| Second judges | For the first set: Haiku's grades on all 916 pairs and Opus's on 214 (`labels-haiku.json`, `labels-opus.json`, paths and grades only), and `judges.json`, every agreement figure and the headline scored under each judge's labels. The figures are recomputed from the three label files; the file's `provenance` block (the models, the day, the runs and tokens) is kept as written, since no label file can give it. The second set has none of these yet, and its manifest has no such parts. |
+
+The rule is the gate's: parsed content, not bytes. The command below prints one line per set, or lists what moved and
+exits 1; the same check runs as a test (`tests/test_bench_held_out_frozen.py`), so a silent change to a query, a pin, an
+answer or a grade fails the suite. `python -m engineering_corpus.bench.held_out` recomputes the first set's scores from
+these files alone.
+
+```
+python -m engineering_corpus.bench.held_out_frozen check
+```
+
+`python -m engineering_corpus.bench.held_out_judges` prints how the three judges of the first set agree, and its `check`
+recomputes `judges.json` from the label files and exits 1 when the tracked file differs:
+
+```
+python -m engineering_corpus.bench.held_out_judges check
+```
+
+**Source and license.** The queries, grades, answers and manifests are this project's own work and carry the repository's
+license (MIT, `LICENSE`). They hold short queries in our own words, file paths, numbers from 0 to 3, commit hashes and
+addresses, and no text of any repository: an answer is a path, a grade is a number, a source line names the issue or
+page a query was written from. The files those paths name belong to their projects and stay under their own licenses;
+this folder contains none of them.
 
 ## Three ways to rerun, and what each should match
 

@@ -172,6 +172,17 @@ def test_the_walk_step_states_every_size_and_line_limit_the_walk_sets() -> None:
     assert "pub const MAX_DOC_FILE_BYTES: u64 = MAX_SOURCE_FILE_BYTES;" in walk
 
 
+def test_the_pages_say_the_engine_clones_with_no_credentials_and_do_not_claim_it_ignores_visibility() -> None:
+    # `git()` in the core starts every git command with an empty credential helper and a failing askpass, and `corpus
+    # index` skips a repo GitHub reports as private: a page that says the engine does not check visibility, or says
+    # nothing about credentials, is wrong.
+    assert "credential.helper=" in _text("crates/corpus-core/src/git.rs")
+    for page in ("README.md", "ARCHITECTURE.md"):
+        prose = _prose(page)
+        assert "does not check visibility" not in prose, page
+        assert "no credentials" in prose, page
+
+
 def test_the_architecture_page_gives_the_reranker_memory_the_core_states() -> None:
     # rerank.rs:5 measured the shipped one-pair-at-a-time mode at 1.4 GB (3.3 GB in batches of 16).
     stated = re.search(r"(\d\.\d) GB", _text("crates/corpus-core/src/rerank.rs").splitlines()[4])

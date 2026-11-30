@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "notes": {
+    "file": "eval/benchmark/model-choice-notes.md",
+    "lines": "12-17",
+    "lines_sha256": "9f2423d9ac32e14878ca24b4246420bcda160dbdfd59db4f0dee4c72ccedef10"
+  },
+  "labels": "merged labels (the judges' grades with the hand-written proofs), and the proofs alone",
+  "queries": 133,
+  "chunks_fetched": 100,
+  "fusion": "each model fused with BM25 by a convex combination",
+  "merged": {
+    "granite-r2": {
+      "ndcg@10": 0.808,
+      "ndcg@5": 0.793,
+      "recall@20": 0.893,
+      "turkish ndcg@10": 0.378,
+      "judged_share_top5": 0.77
+    },
+    "nightjar-codesearch": {
+      "ndcg@10": 0.737,
+      "ndcg@5": 0.725,
+      "recall@20": 0.843,
+      "turkish ndcg@10": 0.33,
+      "judged_share_top5": 0.68
+    }
+  },
+  "proofs_only": {
+    "granite-r2": {
+      "ndcg@10": 0.671,
+      "ndcg@5": 0.641,
+      "recall@20": 0.903,
+      "turkish ndcg@10": 0.235,
+      "judged_share_top5": 1.0
+    },
+    "nightjar-codesearch": {
+      "ndcg@10": 0.625,
+      "ndcg@5": 0.595,
+      "recall@20": 0.896,
+      "turkish ndcg@10": 0.146,
+      "judged_share_top5": 1.0
+    }
+  },
+  "nightjar_wins": {
+    "mps_chunks_per_s": 13.7,
+    "mps_ms_per_query": 14,
+    "abstention_auc": 0.98,
+    "granite_r2_abstention_auc": 0.95
+  }
+}

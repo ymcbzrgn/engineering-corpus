@@ -1,5 +1,7 @@
 """The repo registry: one SQLite file, written only by `corpus index` and `corpus remove`."""
 
+import json
+import logging
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -9,6 +11,8 @@ from enum import StrEnum
 from pathlib import Path
 
 from engineering_corpus.licence import LicenceClass
+
+log = logging.getLogger("engineering_corpus.registry")
 
 # Columns added after the table's first version. They come last, in this order, because registries written before
 # them gain them by ALTER TABLE, which appends.
@@ -261,22 +265,27 @@ def set_labels(
 
 
 def has_indexed_repo(path: Path) -> bool:
-    """Whether the registry at `path` holds a repo that has been indexed. Reads only: a folder with no registry is not
-    made one, and a registry whose tables are not there yet says no. One that cannot be read (a file that is not a
-    database, no permission) is an error that names it: "nothing is indexed" would be untrue, and the file is what to
-    fix.
+    """Whether the registry at `path` holds a repo that has been indexed; reads as `count_indexed_repos` does."""
+    return count_indexed_repos(path) > 0
+
+
+def count_indexed_repos(path: Path) -> int:
+    """How many repos the registry at `path` has indexed (a head commit recorded), the count `corpus_status` gives.
+    Reads only: a folder with no registry is not made one, a registry is not migrated, and one whose tables are not
+    there yet says none. One that cannot be read (a file that is not a database, no permission) is an error that names
+    it: "nothing is indexed" would be untrue, and the file is what to fix.
     """
     if not path.is_file():
-        return False
+        return 0
     try:
         conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
         try:
-            return conn.execute("SELECT 1 FROM repos WHERE head_commit IS NOT NULL LIMIT 1").fetchone() is not None
+            return int(conn.execute("SELECT COUNT(*) FROM repos WHERE head_commit IS NOT NULL").fetchone()[0])
         finally:
             conn.close()
     except sqlite3.OperationalError as exc:
         if "no such table" in str(exc):
-            return False
+            return 0
         raise _unreadable(path, exc) from exc
     except sqlite3.Error as exc:
         raise _unreadable(path, exc) from exc
@@ -287,3 +296,30 @@ def _unreadable(path: Path, exc: sqlite3.Error) -> RuntimeError:
         f"the registry at {path} cannot be read: {exc}. Check that the file is readable and was written by "
         "`corpus index`, or index into a fresh folder with `corpus index CONFIG --data-dir FOLDER`"
     )
+
+
+MAX_PLANNED = 100_000
+_MAX_LIBRARY_BYTES = 1024
+
+
+def read_planned(data_dir: Path) -> int | None:
+    """How many repos the operator means the library in `data_dir` to hold once it is built: `planned` in its
+    `library.json`, written by whatever fills the library. None when there is no file. The file is read as a stranger's:
+    a file that is not a small UTF-8 JSON object with an integer `planned` from 0 to `MAX_PLANNED` is ignored, with one
+    warning that says the rule and does not repeat the file."""
+    try:
+        with (data_dir / "library.json").open("rb") as handle:
+            raw = handle.read(_MAX_LIBRARY_BYTES + 1)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raw = b""
+    try:
+        content = json.loads(raw.decode("utf-8")) if len(raw) <= _MAX_LIBRARY_BYTES else None
+    except (ValueError, RecursionError):
+        content = None
+    planned = content.get("planned") if isinstance(content, dict) else None
+    if type(planned) is int and 0 <= planned <= MAX_PLANNED:
+        return planned
+    log.warning("library.json ignored: it must be a JSON object with an integer `planned` from 0 to 100,000")
+    return None

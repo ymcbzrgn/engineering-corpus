@@ -1,6 +1,6 @@
 # Heading-aware Markdown chunking: measured on 2026-11-18, not shipped
 
-On 18 November 2026 a change to how Markdown files are cut into chunks was measured on the tuned set and kept out of v0.1. This file records what was measured. The method page explains the gate: <https://engineeringcorpus.com/docs/benchmark-method#how-a-ranking-change-is-gated>.
+On 18 November 2026 a change to the text embedded for each Markdown chunk was measured on the tuned set and kept out of v0.1. This file records what was measured. The method page explains the gate: <https://engineeringcorpus.com/docs/benchmark-method#how-a-ranking-change-is-gated>.
 
 ## The change
 
@@ -11,7 +11,7 @@ Each Markdown chunk carried the headings above its first line (for example `Guid
 - The query set is the tuned set: the 124 queries of track A over 12 pinned repos (`eval/bakeoff_gate.toml` and `eval/bakeoff_turkish_en.toml`), which some of our ranking settings were chosen on.
 - The baseline is the engine before the change, with its index. The changed engine got its own index of the same 12 repos; 12,524 chunks against 12,520, with 791 chunks embedded again.
 - Both were scored with `corpus bench` on the same labels. All 124 queries were answered, with no errors.
-- The rule was written down before the changed engine was recorded: any fall of Recall@20 or nDCG@10 in the mean, or in any of the four strata, by more than 1e-9, rejects the change. A change was kept only if nothing fell and it also found at least 2 more of the 143 relevant Markdown files in the first 20 results, or raised the mean nDCG@10 over the 78 queries that have a Markdown relevant file by at least 0.005.
+- The rule was written down before the changed engine was recorded: any fall of Recall@20 or nDCG@10 in the mean, or in any of the four strata, by more than 1e-9, rejects the change. A change was kept only if nothing fell and it either found at least 2 more of the 143 relevant Markdown files in the first 20 results or raised the mean nDCG@10 over the 78 queries that have a Markdown relevant file by at least 0.005.
 
 ## Result
 

@@ -178,6 +178,67 @@ def test_render_covers_every_layer() -> None:
     assert servers["engineering-corpus"] == {"command": "uvx", "args": [f"engineering-corpus=={__version__}", "serve"]}
 
 
+AGENT_PLUGINS = "https://agent-plugins.org/schemas/1.0.0"
+# The closed set of top-level fields of an Agent Plugins 1.0.0 manifest and the name rule of its schema
+# (https://agent-plugins.org/schemas/1.0.0/plugin.schema.json and /specification, read 2026-11-25).
+PORTABLE_FIELDS = {
+    "$schema",
+    "name",
+    "version",
+    "description",
+    "author",
+    "homepage",
+    "repository",
+    "license",
+    "keywords",
+}
+PORTABLE_NAME = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
+
+
+def test_the_plugin_folder_has_the_two_files_the_agent_plugins_format_asks_for() -> None:
+    # GitHub's awesome-copilot lists an external plugin only when its root has a plugin.json that targets Agent
+    # Plugins 1.0 and, for MCP servers, a root mcp.json (its AGENTS.md and CONTRIBUTING.md, read 2026-11-25). The
+    # Claude and Codex manifests stay as they are; Copilot CLI prefers the root manifest over the Claude one.
+    files = pack.render()
+    manifest = json.loads(files["plugin/plugin.json"])
+    assert manifest["$schema"] == f"{AGENT_PLUGINS}/plugin.schema.json"
+    assert set(manifest) <= PORTABLE_FIELDS, "the schema is closed: component paths and listing fields stay out"
+    assert 1 <= len(manifest["name"]) <= 64 and PORTABLE_NAME.match(manifest["name"])
+    for key in ("version", "description", "homepage", "repository", "license"):
+        assert isinstance(manifest[key], str) and manifest[key], key
+    assert set(manifest["author"]) <= {"name", "email", "url"}
+    assert all(isinstance(word, str) for word in manifest["keywords"])
+    claude = json.loads(files["plugin/.claude-plugin/plugin.json"])
+    for key in ("name", "version", "author", "homepage", "repository", "license", "keywords"):
+        assert manifest[key] == claude[key], key
+    # Not "for Claude Code": the manifest is read by every client that loads Agent Plugins.
+    assert manifest["description"] == pack.CODEX_DESCRIPTION
+    config = json.loads(files["plugin/mcp.json"])
+    assert set(config) == {"$schema", "mcpServers"} and config["$schema"] == f"{AGENT_PLUGINS}/mcp.schema.json"
+    assert list(config["mcpServers"]) == ["engineering-corpus"]
+    server = config["mcpServers"]["engineering-corpus"]
+    # `type` is required; a bare executable name is the one token `command` may be; no secret, no remote header.
+    assert server == {"type": "stdio", "command": "uvx", "args": [f"engineering-corpus=={__version__}", "serve"]}
+    legacy = json.loads(files["plugin/.mcp.json"])["mcpServers"]["engineering-corpus"]
+    assert {key: server[key] for key in ("command", "args")} == legacy, "the two MCP files start the same server"
+    # What the Claude manifest points at still exists beside them.
+    assert claude["mcpServers"] == "./.mcp.json" and "plugin/.mcp.json" in files
+
+
+def test_every_skill_of_the_plugin_meets_the_agent_skills_rules_awesome_copilot_lints() -> None:
+    # Agent Skills specification (https://agentskills.io/specification, read 2026-11-25): name 1-64 characters of
+    # lowercase letters, digits and single hyphens that equals the folder; description 1-1024 characters.
+    for path, text in pack.render().items():
+        if not (path.startswith("plugin/skills/") and path.endswith("/SKILL.md")):
+            continue
+        folder = path.split("/")[2]
+        front = dict(line.split(": ", 1) for line in text.split("---\n")[1].splitlines())
+        assert set(front) <= {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}, path
+        name = front["name"]
+        assert name == folder and 1 <= len(name) <= 64 and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name), path
+        assert 1 <= len(json.loads(front["description"])) <= 1024, path
+
+
 def test_the_hooks_description_gives_the_triggers_the_code_uses() -> None:
     # What the plugin's details show must match hooks.py: a new code file of 10 non-blank lines, a code block of 12.
     description = json.loads(pack.render()["plugin/hooks/hooks.json"])["description"]
@@ -199,6 +260,8 @@ def test_the_marketplace_installs_only_the_plugins_own_folder() -> None:
         "hooks",
         "skills",
         ".mcp.json",
+        "mcp.json",
+        "plugin.json",
         "README.md",
     }
     # Everything the manifests point at is inside the folder.
@@ -224,6 +287,8 @@ def test_a_copy_of_the_plugin_can_pin_its_data_folder(tmp_path: Path) -> None:
     pinned = ["--data-dir", str(folder.resolve())]
     servers = json.loads((plugin / "plugin" / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
     assert servers["engineering-corpus"]["args"] == [f"engineering-corpus=={__version__}", "serve", *pinned]
+    portable = json.loads((plugin / "plugin" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    assert portable["engineering-corpus"]["args"] == [f"engineering-corpus=={__version__}", "serve", *pinned]
     hooks = json.loads((plugin / "plugin" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
     for event, name in (("PreToolUse", "write"), ("UserPromptSubmit", "prompt")):
         command = hooks[event][0]["hooks"][0]["command"]
@@ -337,8 +402,10 @@ def _launcher_words(files: dict[str, str]) -> list[str]:
     the MCP server's."""
     hooks = json.loads(files["plugin/hooks/hooks.json"])["hooks"]
     commands = [h["command"] for event in hooks.values() for e in event for h in e["hooks"]]
-    server = json.loads(files["plugin/.mcp.json"])["mcpServers"]["engineering-corpus"]
-    return [shlex.split(command)[1] for command in commands] + [server["args"][0]]
+    servers = [
+        json.loads(files[name])["mcpServers"]["engineering-corpus"] for name in ("plugin/.mcp.json", "plugin/mcp.json")
+    ]
+    return [shlex.split(command)[1] for command in commands] + [server["args"][0] for server in servers]
 
 
 def test_every_launcher_in_the_plugin_runs_the_exact_version_of_the_package(monkeypatch: pytest.MonkeyPatch) -> None:

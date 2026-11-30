@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "labels": "proof + qrels.json (median grade >= 2)",
+  "chunks_per_query": 50,
+  "queries": 133,
+  "fusion": "each model fused with BM25 by a convex combination",
+  "arms": {
+    "granite-r2": {
+      "ndcg@10": 0.8083452867827422,
+      "ndcg@5": 0.7934861610300364,
+      "recall@20": 0.8875781278036916,
+      "report": "data/bakeoff/runs-judged/granite-r2+bm25-cc.json",
+      "report_sha256": "f28143513ca06993922fcffb7e25fdc82fc8871ea63509669c69117bb6aa7181"
+    },
+    "granite-small-r2": {
+      "ndcg@10": 0.7808317710644828,
+      "ndcg@5": 0.7599770157979019,
+      "recall@20": 0.8910539126704539,
+      "report": "data/bakeoff/runs-judged/granite-small-r2+bm25-cc.json",
+      "report_sha256": "f1e9dc1b3310b2a5401f28e07725d2dd16deeda1919ad231355c2d9c23a2d90c"
+    },
+    "qwen3-0.6b": {
+      "ndcg@10": 0.7710663041074748,
+      "ndcg@5": 0.7463840672670367,
+      "recall@20": 0.8690845704003598,
+      "report": "data/bakeoff/runs-judged/qwen3-0.6b+bm25-cc.json",
+      "report_sha256": "9435bc6fe762c0cf1403a5a8e5ca8a2b05ff52a0b5d2a24c93f95e0756df8e7c"
+    },
+    "papr-code-1-0.6b": {
+      "ndcg@10": 0.7813374412885228,
+      "ndcg@5": 0.7596753217545514,
+      "recall@20": 0.874837130288258,
+      "report": "data/bakeoff/runs-judged/papr-code-1-0.6b+bm25-cc.json",
+      "report_sha256": "7612931d2dc7f4183d928df68888d6485e887d79d50d11a0e76d59343ac5f4b4"
+    }
+  }
+}

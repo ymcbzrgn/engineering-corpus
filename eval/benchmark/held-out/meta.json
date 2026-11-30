@@ -4,7 +4,7 @@
  ],
  "graded": "2026-11-13",
  "graded_files": 916,
- "judge": "one Sonnet model, one grade 0 to 3 per file; a file graded 2 or 3 is relevant",
+ "judge": "Sonnet graded all 916 files on 2026-11-13 and its grades are the published labels; Haiku graded all 916 and Opus graded 214 of them on 2026-11-26 (labels-haiku.json, labels-opus.json, judges.json); one grade 0 to 3 per file and judge; a file graded 2 or 3 is relevant; all three judges are Claude models and no person graded a file",
  "queries": 58,
  "recorded": [
   "2026-11-12",

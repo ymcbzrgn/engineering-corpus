@@ -12,11 +12,23 @@ from pathlib import Path
 import pytest
 
 from engineering_corpus import cli
-from engineering_corpus.bench import drift, frozen, public, report, rerun, track_b, validity
+from engineering_corpus.bench import (
+    drift,
+    frozen,
+    held_out_frozen,
+    held_out_judges,
+    public,
+    report,
+    rerun,
+    track_b,
+    validity,
+)
 
 README = Path(__file__).resolve().parents[1] / "eval" / "benchmark" / "README.md"
 MODULES: dict[str, Callable[[Sequence[str]], int]] = {
     "frozen": frozen.main,
+    "held_out_frozen": held_out_frozen.main,
+    "held_out_judges": held_out_judges.main,
     "rerun": rerun.main,
     "track_b": track_b.main,
     "report": report.main,
@@ -64,7 +76,7 @@ def check_one(words: list[str], capsys: pytest.CaptureFixture[str]) -> str:
         name = module.group(1)
         assert name in MODULES, f"the README runs a module that is not checked here: {name}"
         main, argv, rest = MODULES[name], [], words[3:]
-    if name in {"rerun", "frozen"}:
+    if name in {"rerun", "frozen", "held_out_frozen", "held_out_judges"}:
         assert rest, f"{name}: the README shows it with no subcommand"
         subcommand = rest[0]
         argv, name, rest = [subcommand], f"{name} {subcommand}", rest[1:]
@@ -97,6 +109,8 @@ def test_every_command_in_the_readme_is_one_the_code_accepts(capsys: pytest.Capt
         "report",
         "drift",
         "frozen check",
+        "held_out_frozen check",
+        "held_out_judges check",
     }
 
 

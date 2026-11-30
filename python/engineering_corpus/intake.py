@@ -1,7 +1,7 @@
 """Repo intake: load and validate the slice config, then drop what must never enter the corpus.
 
-- Only public `https://github.com/<owner>/<repo>` URLs are accepted.
-- Private repos are dropped (the registry schema guards this a second time).
+- Only `https://github.com/<owner>/<repo>` URLs are accepted; the clone sends no credentials (a private repo fails).
+- A repo the file marks `private` is dropped, and the registry schema guards it; `corpus index` drops more.
 - Owners that start with a configured prefix (case-insensitive) are dropped.
 - Intake makes no network calls, so it never touches organisation APIs.
 """

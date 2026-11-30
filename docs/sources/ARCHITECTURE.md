@@ -15,15 +15,16 @@ Cites read 2026-11-13. Each is a path and the line of the code it describes, fou
 
 ## Indexing, step by step
 - 1 intake: parse, validate, drop repos the slice file marks private and excluded owners, class the declared license with the core's function: `python/engineering_corpus/intake.py:279`, `python/engineering_corpus/intake.py:192`, `python/engineering_corpus/intake.py:307`, `python/engineering_corpus/intake.py:312`, `python/engineering_corpus/intake.py:41`
-- 2 clone: no shell, prompts off, shallow bare clone under .partial, update, pin, validators, URL after --: `crates/corpus-core/src/git.rs:1-4`, `crates/corpus-core/src/git.rs:61`, `crates/corpus-core/src/git.rs:79`, `crates/corpus-core/src/git.rs:101`, `crates/corpus-core/src/git.rs:116`, `crates/corpus-core/src/git.rs:185`, `crates/corpus-core/src/git.rs:195`
+- 1 a repo GitHub reports as private is skipped before the clone and removed from the index; it needs a token that can read the repo: `python/engineering_corpus/cli.py:477`, `python/engineering_corpus/cli.py:483`, `python/engineering_corpus/github.py:81`
+- 2 clone: no shell, no credentials, prompts off, shallow bare clone under .partial, update, pin, validators, URL after --: `crates/corpus-core/src/git.rs:1-4`, `crates/corpus-core/src/git.rs:226`, `crates/corpus-core/src/git.rs:61`, `crates/corpus-core/src/git.rs:79`, `crates/corpus-core/src/git.rs:101`, `crates/corpus-core/src/git.rs:116`, `crates/corpus-core/src/git.rs:185`, `crates/corpus-core/src/git.rs:195`
 - 3 walk: gitoxide over the commit's tree, skip reasons, the two size caps and the test-folder rule, excluded directories and suffixes: `crates/corpus-core/src/walk.rs:14`, `crates/corpus-core/src/walk.rs:20`, `crates/corpus-core/src/walk.rs:353`, `crates/corpus-core/src/walk.rs:371`, `crates/corpus-core/src/walk.rs:25`, `crates/corpus-core/src/walk.rs:30`, `crates/corpus-core/src/walk.rs:387`, `crates/corpus-core/src/walk.rs:440`, `crates/corpus-core/src/walk.rs:478`, `crates/corpus-core/src/walk.rs:41`, `crates/corpus-core/src/walk.rs:79`, `crates/corpus-core/src/walk.rs:189-211`, `crates/corpus-core/src/walk.rs:278`
 - 4 licenses: the tree's license files are read once by blob id, including skipped folders, before each file's verdict: `crates/corpus-core/src/index.rs:232`, `crates/corpus-core/src/index.rs:248`, `crates/corpus-core/src/index.rs:303`
 - 5 secret scan before chunking: files and the skipped files read could serve, temp folder, no network, repo config cannot act, markers: `crates/corpus-core/src/index.rs:249`, `crates/corpus-core/src/secrets.rs:1-9`, `crates/corpus-core/src/secrets.rs:78`, `crates/corpus-core/src/secrets.rs:89`, `crates/corpus-core/src/secrets.rs:203`, `crates/corpus-core/src/secrets.rs:80`, `crates/corpus-core/src/secrets.rs:273`, `python/engineering_corpus/cli.py:44`
 - 6 chunk: 60-line windows every 50, split by token budget, lossless: `crates/corpus-core/src/chunk.rs:7`, `crates/corpus-core/src/chunk.rs:9`, `crates/corpus-core/src/chunk.rs:32`, `crates/corpus-core/src/chunk.rs:1-2`
 - 7 embed: header owner/name, path, language; granite r2 ONNX on the CPU; ONNX Runtime loaded at run time; vectors reused by key: `crates/corpus-core/src/index.rs:957`, `crates/corpus-core/src/chunk.rs:115`, `crates/corpus-core/src/embed.rs:3-7`, `crates/corpus-core/src/embed.rs:325`, `crates/corpus-core/src/embed.rs:177`, `crates/corpus-core/src/index.rs:365`, `crates/corpus-core/src/index.rs:947`
 - 8 store: one chunks table per index, replaced per repo, with symbols, dependencies, not-parsed receipts and files tables: `crates/corpus-core/src/store.rs:21`, `crates/corpus-core/src/store.rs:23`, `crates/corpus-core/src/store.rs:30`, `crates/corpus-core/src/store.rs:264`, `crates/corpus-core/src/store.rs:297`
-- 9 registry: repos table, scan state, trust labels, one request per repo, budget spent skips the rest, failed lookup keeps the last value: `python/engineering_corpus/registry.py:29`, `python/engineering_corpus/cli.py:475`, `python/engineering_corpus/cli.py:506`, `python/engineering_corpus/github.py:141`
-- a failed repo does not stop the run: `python/engineering_corpus/cli.py:492`
+- 9 registry: repos table, scan state, trust labels, one request per repo, budget spent skips the rest, failed lookup keeps the last value: `python/engineering_corpus/registry.py:29`, `python/engineering_corpus/cli.py:475`, `python/engineering_corpus/cli.py:515`, `python/engineering_corpus/github.py:144`
+- a failed repo does not stop the run: `python/engineering_corpus/cli.py:505`
 
 ## What else indexing computes
 - symbols: 16 languages, tags queries, references inferred: `crates/corpus-core/src/symbols.rs:65`, `crates/corpus-core/src/symbols.rs:5`
@@ -50,7 +51,7 @@ Cites read 2026-11-13. Each is a path and the line of the code it describes, fou
 ## The Python layer
 - the ten commands: `python/engineering_corpus/cli.py:147`, `python/engineering_corpus/cli.py:253`
 - a repo marked private cannot enter the registry (a column check on the registry's own `private` flag): `python/engineering_corpus/registry.py:39`
-- redirects only inside api.github.com: `python/engineering_corpus/github.py:9`, `python/engineering_corpus/github.py:81`
+- redirects only inside api.github.com: `python/engineering_corpus/github.py:9`, `python/engineering_corpus/github.py:84`
 - licence.py: the six classes and the allowlist: `python/engineering_corpus/licence.py:9`, `python/engineering_corpus/licence.py:18`
 - roles.py: file kinds and agent-instruction files: `python/engineering_corpus/roles.py:22`, `python/engineering_corpus/roles.py:73`
 - invisible.py is kept apart so the hooks avoid the MCP stack: `python/engineering_corpus/invisible.py:1`
@@ -75,7 +76,7 @@ Cites read 2026-11-13. Each is a path and the line of the code it describes, fou
 
 ## Tests and gates
 - CI steps: format, clippy, Rust tests, Python tests, eval gate, secrets: `.github/workflows/ci.yml:51`, `.github/workflows/ci.yml:53`, `.github/workflows/ci.yml:56`, `.github/workflows/ci.yml:60`, `.github/workflows/ci.yml:75`, `.github/workflows/ci.yml:87`
-- the gate compares recall@20 and ndcg@10 with a tolerance: `python/engineering_corpus/cli.py:794`, `python/engineering_corpus/cli.py:829`
+- the gate compares recall@20 and ndcg@10 with a tolerance: `python/engineering_corpus/cli.py:803`, `python/engineering_corpus/cli.py:838`
 - pre-commit: gitleaks, rustfmt, ruff: `.pre-commit-config.yaml:6`, `.pre-commit-config.yaml:9`, `.pre-commit-config.yaml:18`
 - opt-in tests: `crates/corpus-core/tests/model.rs:21`, `crates/corpus-core/tests/licence_golden.rs:110`, `crates/corpus-core/tests/network.rs:15`
 - the licence gate: cargo-deny over the Rust graph, pip-licenses over the Linux runtime packages, the CI job: `deny.toml:10`, `pyproject.toml:105`, `.github/workflows/ci.yml:94`

@@ -4,6 +4,7 @@ import argparse
 import difflib
 import ipaddress
 import json
+import math
 import os
 import re
 import shlex
@@ -260,13 +261,15 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument(
         "--host",
         default="127.0.0.1",
-        help="HTTP address (default 127.0.0.1; any other needs --allow-remote-bind and a proxy with auth in front)",
+        help="HTTP address (default 127.0.0.1; any other needs --token-file, or --allow-remote-bind and a proxy "
+        "with auth in front)",
     )
     serve.add_argument(
         "--allow-remote-bind",
         action="store_true",
-        help="listen on a non-loopback --host although the HTTP server has no authentication: only behind a proxy "
-        "that adds it, or in a container whose port is published on localhost only (-p 127.0.0.1:8765:8765)",
+        help="listen on a non-loopback --host although the HTTP server has no authentication of its own (see "
+        "--token-file): only behind a proxy that adds it, or in a container whose port is published on localhost only "
+        "(-p 127.0.0.1:8765:8765)",
     )
     serve.add_argument("--port", type=_port, default=8765, help="HTTP port (default 8765)")
     serve.add_argument(
@@ -279,11 +282,47 @@ def _parser() -> argparse.ArgumentParser:
         "(repeatable; NAME alone allows any port; any other Host gets 421, any other Origin 403)",
     )
     serve.add_argument(
+        "--tools",
+        type=_tools,
+        default=None,
+        metavar="WHAT",
+        help="the tools to serve: all (the default), core (corpus_search, corpus_read, corpus_grep, "
+        "corpus_context), or a "
+        "comma-separated list of core and tool names, such as core,corpus_compare. Every tool costs context in every "
+        "conversation; a server that serves fewer offers no agent prompts",
+    )
+    serve.add_argument(
+        "--token-file",
+        type=Path,
+        metavar="PATH",
+        help="a file holding the bearer token every HTTP request except `GET /livez` must carry as "
+        "`Authorization: Bearer <token>`: the current token on line 1 and, during a rotation, the previous one on "
+        "line 2 (32 to 256 printable ASCII characters each; make one with `openssl rand -base64 32 > PATH`, then "
+        "`chmod 600 PATH`). A file, not a value: a token on the command line shows in `ps`. The file is read again "
+        "when it changes",
+    )
+    serve.add_argument(
+        "--max-queued-seconds",
+        type=_seconds,
+        default=None,
+        metavar="S",
+        help="refuse a tool call at once (503, Retry-After: 1) when the calls in flight and its own weight would take "
+        "more than S seconds of service time; a call that finds nothing else running always runs, and two searches "
+        "always fit (default: no limit). Deep searches use the ordinary search weight, which undercounts their cost; "
+        "use --no-deep with this cap",
+    )
+    serve.add_argument(
+        "--no-deep",
+        action="store_true",
+        help="serve no deep search: `deep=true` is refused with a message, and the reranker (about 1.4 GB, about ten "
+        "more seconds of every core for one search) is never loaded",
+    )
+    serve.add_argument(
         "--agent-files",
         choices=["include", "warn", "exclude"],
-        default="include",
-        help="files written to steer AI agents (AGENTS.md, CLAUDE.md, ...): include serves them, warn serves them "
-        "with a warning, exclude hides them (default include)",
+        default="warn",  # server.DEFAULT_AGENT_FILES: this module does not import the server until it serves
+        help="files written to steer AI agents (AGENTS.md, CLAUDE.md, ...): warn serves them with a warning, include "
+        "serves them as they are, exclude hides them (default warn)",
     )
     return parser
 
@@ -296,6 +335,52 @@ def _is_loopback(host: str) -> bool:
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+# The tools `corpus serve` can serve; a test keeps these equal to the server's own lists (this module does not
+# import the server until it serves).
+TOOL_NAMES = (
+    "corpus_search",
+    "corpus_compare",
+    "corpus_explore",
+    "corpus_read",
+    "corpus_grep",
+    "corpus_symbols",
+    "corpus_references",
+    "corpus_context",
+    "corpus_package",
+    "corpus_usage",
+    "corpus_repos",
+    "corpus_status",
+)
+CORE_TOOLS = ("corpus_search", "corpus_read", "corpus_grep", "corpus_context")
+
+
+def _tools(value: str) -> tuple[str, ...] | None:
+    """`--tools`: `all`, or a comma-separated list of `core` and tool names, each once, in order; None is all."""
+    if value == "all":
+        return None
+    chosen: list[str] = []
+    for part in value.split(","):
+        names = CORE_TOOLS if part == "core" else (part,) if part in TOOL_NAMES else None
+        if names is None:
+            raise argparse.ArgumentTypeError(
+                f"{part!r} is not a tool or a profile: use all, or a list of core and these tools: "
+                f"{', '.join(TOOL_NAMES)}"
+            )
+        chosen.extend(name for name in names if name not in chosen)
+    return tuple(chosen)
+
+
+def _seconds(value: str) -> float:
+    """`--max-queued-seconds`: a positive, finite number of seconds."""
+    try:
+        seconds = float(value)
+    except ValueError:
+        seconds = math.nan
+    if not (math.isfinite(seconds) and seconds > 0):
+        raise argparse.ArgumentTypeError(f"{value!r} is not a positive number of seconds")
+    return seconds
 
 
 def _allowed_host(value: str) -> str:
@@ -475,6 +560,19 @@ def _index(
     token = _github_token()
     labels_blocked = False
     for number, repo in enumerate(report.accepted, start=1):
+        # Before the clone: a repo GitHub says is private never reaches the disk. Without a token GitHub answers 404
+        # for a private repo, and the clone, which runs with no credentials, fails the same way.
+        labels, why = None, None
+        if not labels_blocked:
+            _host, owner, name = repo.canonical_id.split("/")
+            labels, why = fetch_repo_labels(owner, name, token)
+        if labels is not None and labels.private:
+            print(
+                f"skipped {repo.canonical_id}: GitHub reports it as private; the engine indexes public repos only",
+                file=sys.stderr,
+            )
+            failed += _forget([repo.canonical_id], registry, engine)
+            continue
         # Embedding a large repo takes minutes on the CPU, so say which one is running.
         print(f"indexing {repo.canonical_id} ({number}/{len(report.accepted)})...", file=sys.stderr, flush=True)
         try:
@@ -494,10 +592,6 @@ def _index(
             failed += 1
             print(f"failed {repo.canonical_id}: {exc}", file=sys.stderr)
             continue
-        labels, why = None, None
-        if not labels_blocked:
-            _host, owner, name = repo.canonical_id.split("/")
-            labels, why = fetch_repo_labels(owner, name, token)
         now = datetime.now(UTC).isoformat(timespec="seconds")
         # A short transaction per repo, so the registry is never locked during a long embedding run.
         with open_registry(registry) as conn:
@@ -891,14 +985,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _eval(args.queries, args.out, args.data_dir, args.baseline, args.tolerance, args.deep)
         from engineering_corpus.server import serve
 
-        if args.http and not args.allow_remote_bind and not _is_loopback(args.host):
+        if args.http and not args.allow_remote_bind and args.token_file is None and not _is_loopback(args.host):
             raise IntakeError(
                 f"--host {args.host!r} is not a loopback address, and the HTTP server has no authentication, so it "
-                "would answer anyone who can reach it. Use 127.0.0.1, or pass --allow-remote-bind when a proxy with "
-                "authentication is in front, or the port is published on localhost only"
+                "would answer anyone who can reach it. Use 127.0.0.1, or give --token-file, or pass "
+                "--allow-remote-bind when a proxy with authentication is in front, or the port is published on "
+                "localhost only"
             )
         if args.allowed_host and not args.http:
             raise IntakeError("--allowed-host applies to the HTTP server: add --http")
+        if args.token_file is not None and not args.http:
+            raise IntakeError("--token-file applies to the HTTP server: add --http")
+        if args.max_queued_seconds is not None and not args.http:
+            raise IntakeError("--max-queued-seconds applies to the HTTP server: add --http")
         serve(
             args.data_dir,
             http=args.http,
@@ -906,6 +1005,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             port=args.port,
             agent_files=args.agent_files,
             allowed_hosts=tuple(args.allowed_host),
+            token_file=args.token_file,
+            tools=args.tools,
+            max_queued_seconds=args.max_queued_seconds,
+            deep=not args.no_deep,
         )
         return 0
     except (IntakeError, EvalError) as exc:

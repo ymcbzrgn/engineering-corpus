@@ -26,6 +26,11 @@
       "date": "2026-11-13",
       "sha256": "038fff1c90ec0ddc4adcb7cb915d4d2332ad377b6283f6d2a4e7a41bd41ee6b1"
     },
+    "held-out-judges.json": {
+      "origin": "eval/benchmark/held-out",
+      "date": "2026-11-26",
+      "sha256": "bf028a9887f7279cd9bcf7294a5a0463c70dd98fe57df57bd8151dc6d8ecabb6"
+    },
     "track-b.json": {
       "origin": "data/bench/report-final-b/benchmark-track-b.json",
       "date": "2026-11-13",
@@ -85,6 +90,31 @@
       "origin": "data/bench/agent-level/agent-level.json",
       "date": "2026-11-13",
       "sha256": "a660e00a6087eab8f36145da323c369ef26e43b3c3f14cd5b7e8ab181641cfca"
+    },
+    "model-choice-ranking.json": {
+      "origin": "data/bakeoff/runs-judged",
+      "date": "2026-10-29",
+      "sha256": "ae8e3e2d3b2c09aac6443762c96fa6bc0be2d1cf6216dddad5547ed19d43b971"
+    },
+    "model-choice-gemma.json": {
+      "origin": "data/bakeoff/logs/eg2-score-judged.log",
+      "date": "2026-11-02",
+      "sha256": "e737306f90bdcc81a1191ac900ff6e41419c000784d83e6a1b03f95102dabe3f"
+    },
+    "model-choice-nightjar.json": {
+      "origin": "eval/benchmark/model-choice-notes.md",
+      "date": "2026-11-01",
+      "sha256": "4b53493275687e861c87b0ebfe29f4a10c0d0c79e53a8efdbe33380244a76676"
+    },
+    "model-choice-cpu-rates.json": {
+      "origin": "eval/benchmark/model-choice-notes.md",
+      "date": "2026-10-30",
+      "sha256": "36996970699666e4cfb81cbda95758c4c39ebd93b288151fce0f667fff0c7e5b"
+    },
+    "turkish-as-written.json": {
+      "origin": "data/bench/reports/o33c-tr.json",
+      "date": "2026-11-26",
+      "sha256": "a65efdd2bb5a2abe16c2ad704f2103a0d6e7b97f71e0d9aa060f1dd7905f24da"
     },
     "held-out2-score.json": {
       "origin": "eval/benchmark/held-out2",

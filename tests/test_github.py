@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from engineering_corpus.github import API_VERSION, RepoLabels, fetch_repo_labels
+from engineering_corpus.github import API_VERSION, MALFORMED, RepoLabels, fetch_repo_labels
 
 REPO_URL = "https://api.github.com/repos/pallets/itsdangerous"
 # Stands in for a personal access token.
@@ -65,6 +65,39 @@ def test_a_fork_whose_root_was_not_sent_is_still_a_fork() -> None:
     github = FakeGitHub({REPO_URL: ok({**BODY, "fork": True})})
     labels, _ = fetch_repo_labels("pallets", "itsdangerous", fetch=github)
     assert labels == RepoLabels(archived=False, pushed_at="2026-10-28T09:00:00Z", fork=True, fork_source=None)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"private": True},
+        # An enterprise's internal repo is private to the enterprise.
+        {"private": False, "visibility": "internal"},
+        {"visibility": "private"},
+    ],
+)
+def test_a_repo_that_is_not_public_is_labelled_private(extra: dict[str, object]) -> None:
+    # Only a token that can read the repo ever gets this answer; without one GitHub says 404.
+    labels, why = fetch_repo_labels("pallets", "itsdangerous", fetch=FakeGitHub({REPO_URL: ok({**BODY, **extra})}))
+    assert why is None
+    assert labels is not None
+    assert labels.private is True
+
+
+def test_a_public_repo_is_not_labelled_private() -> None:
+    answers = {REPO_URL: ok({**BODY, "private": False, "visibility": "public"})}
+    labels, _ = fetch_repo_labels("pallets", "itsdangerous", fetch=FakeGitHub(answers))
+    assert labels is not None
+    assert labels.private is False
+    # An answer that does not say leaves it public, as the answers of the older fixtures do.
+    labels, _ = fetch_repo_labels("pallets", "itsdangerous", fetch=FakeGitHub({REPO_URL: ok(BODY)}))
+    assert labels is not None
+    assert labels.private is False
+
+
+def test_a_private_flag_that_is_not_a_boolean_is_a_malformed_answer() -> None:
+    github = FakeGitHub({REPO_URL: ok({**BODY, "private": "no"})})
+    assert fetch_repo_labels("pallets", "itsdangerous", fetch=github) == (None, MALFORMED)
 
 
 def test_an_answer_without_the_fork_flag_leaves_it_unknown() -> None:

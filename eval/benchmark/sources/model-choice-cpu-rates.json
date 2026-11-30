@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "notes": {
+    "file": "eval/benchmark/model-choice-notes.md",
+    "lines": "21-26",
+    "lines_sha256": "72bf85678fc10bd87e938321454f8835cc6a2dd44d5cb33d15349ac5fa6ec7a7"
+  },
+  "measured": "2026-10-30",
+  "runtime": "PyTorch fp32",
+  "batch": 8,
+  "sample_chunks": 256,
+  "max_tokens": 2048,
+  "arms": {
+    "granite-small-r2": {
+      "dims": 384,
+      "chunks_per_s": 6.67
+    },
+    "granite-r2": {
+      "dims": 768,
+      "chunks_per_s": 2.59
+    }
+  }
+}
