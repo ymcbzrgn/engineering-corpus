@@ -199,6 +199,62 @@ def _parser() -> argparse.ArgumentParser:
     chunks.add_argument("config", type=Path, nargs="?", default=Path("slice.toml"), help="default: ./slice.toml")
     chunks.add_argument("--out", type=Path, required=True, help="directory for files.jsonl and chunks.jsonl")
     chunks.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
+    exp = commands.add_parser(
+        "export-shards",
+        parents=[common],
+        help="export chunks not yet in the index into JSONL shards for remote GPU embedding",
+    )
+    exp.add_argument("config", type=Path, nargs="?", default=Path("slice.toml"), help="default: ./slice.toml")
+    exp.add_argument("--out", type=Path, required=True, help="directory for shard-NNNN.jsonl and manifest.json")
+    exp.add_argument("--shard-size", type=int, default=100_000, help="chunks per shard file (default: 100000)")
+    exp.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
+    emb = commands.add_parser(
+        "embed-shards",
+        parents=[common],
+        help="embed exported JSONL shards into ECVEC01 binary vector shards (GPU or CPU)",
+    )
+    emb.add_argument("shards_dir", type=Path, help="directory containing shard-NNNN.jsonl files")
+    emb.add_argument("--out", type=Path, required=True, help="directory for shard-NNNN.ecvec files")
+    emb.add_argument(
+        "--smoke-chunks",
+        type=int,
+        default=None,
+        help="measure throughput on the first N unique chunks before embedding all shards "
+        "(default: 10000 with --max-hours)",
+    )
+    emb.add_argument(
+        "--max-hours",
+        type=float,
+        default=None,
+        help="abort with exit code 2 if the smoke speed gate projects more than this many hours",
+    )
+    emb.add_argument(
+        "--total-chunks",
+        type=int,
+        default=None,
+        help="override total chunk count used to project hours during the smoke speed gate",
+    )
+    mrg = commands.add_parser(
+        "merge-shards",
+        parents=[common],
+        help="merge precomputed ECVEC01 vector shards into the index by embed_key with periodic version pruning",
+    )
+    mrg.add_argument("config", type=Path, nargs="?", default=Path("slice.toml"), help="default: ./slice.toml")
+    mrg.add_argument("--vectors-dir", type=Path, required=True, help="directory containing shard-NNNN.ecvec files")
+    mrg.add_argument("--prune", action="store_true", help="first remove registered repos not accepted by config")
+    mrg.add_argument(
+        "--prune-every",
+        type=int,
+        default=25,
+        help="prune old LanceDB table versions after every N repos (default: 25; 0 disables mid-run pruning)",
+    )
+    mrg.add_argument(
+        "--prune-age-seconds",
+        type=int,
+        default=0,
+        help="age threshold for pruning old LanceDB versions during merge (default: 0 for offline merge)",
+    )
+    mrg.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
     stars = commands.add_parser("stars", help="write a slice config from a GitHub user's public stars, for `index`")
     stars.add_argument("login", help="the GitHub user whose stars to list")
     stars.add_argument("--out", type=Path, default=Path("stars.toml"), help="default: ./stars.toml")
@@ -981,6 +1037,40 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _search(args.query, args.k, args.repos, args.data_dir)
         if args.command == "chunks":
             return _chunks(args.config, args.out, args.data_dir, scan_secrets=not args.allow_unscanned)
+        if args.command == "export-shards":
+            from engineering_corpus.shards import export_shards
+
+            return export_shards(
+                args.config,
+                args.out,
+                args.data_dir,
+                shard_size=args.shard_size,
+                scan_secrets=not args.allow_unscanned,
+            )
+        if args.command == "embed-shards":
+            from engineering_corpus.shards import embed_shards
+
+            return embed_shards(
+                args.shards_dir,
+                args.out,
+                args.data_dir,
+                smoke_chunks=args.smoke_chunks,
+                max_hours=args.max_hours,
+                total_chunks=args.total_chunks,
+            )
+        if args.command == "merge-shards":
+            from engineering_corpus.shards import merge_shards
+
+            return merge_shards(
+                args.config,
+                args.vectors_dir,
+                args.data_dir,
+                scan_secrets=not args.allow_unscanned,
+                prune=args.prune,
+                prune_every=args.prune_every,
+                prune_age_seconds=args.prune_age_seconds,
+                github_token=_github_token(),
+            )
         if args.command == "eval":
             return _eval(args.queries, args.out, args.data_dir, args.baseline, args.tolerance, args.deep)
         from engineering_corpus.server import serve

@@ -15,6 +15,7 @@ pub mod licence;
 pub mod read;
 pub mod rerank;
 pub mod secrets;
+pub mod shards;
 pub mod store;
 pub mod symbols;
 pub mod terms;

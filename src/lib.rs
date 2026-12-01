@@ -14,7 +14,7 @@ mod bindings {
     use corpus_core::compare::{Grouping, MIN_BACKING, RepoProfile, approaches, explore};
     use corpus_core::deps::PackageQuery;
     use corpus_core::doc_kind::DocKind;
-    use corpus_core::embed::{EMBED_DIM, Embedder, NO_MATCH_BELOW, TextEmbedder, granite_profile};
+    use corpus_core::embed::{EMBED_DIM, Embedder, GraniteTokenizer, NO_MATCH_BELOW, TextEmbedder, granite_profile};
     use corpus_core::format::{self, FormatError};
     use corpus_core::git::GitError;
     use corpus_core::grep::GrepError;
@@ -22,6 +22,7 @@ mod bindings {
     use corpus_core::read::ReadError;
     use corpus_core::rerank::Reranker;
     use corpus_core::secrets::SecretScan;
+    use corpus_core::shards;
     use corpus_core::store::{DependencyRow, NotParsedRow, Store, StoreError, SymbolRow};
     use pyo3::exceptions::{PyRuntimeError, PyValueError};
     use pyo3::prelude::*;
@@ -412,6 +413,7 @@ mod bindings {
         models_dir: PathBuf,
         store: Store,
         embedder: Mutex<Option<Embedder>>,
+        tokenizer: Mutex<Option<GraniteTokenizer>>,
         reranker: Mutex<Option<Reranker>>,
         /// The abstention line, with the chunk table's version it was calibrated on.
         no_match: Mutex<Option<(Option<u64>, f32)>>,
@@ -462,6 +464,18 @@ mod bindings {
             if guard.is_none() {
                 let model = Embedder::granite(self.models_dir.clone()).map_err(|err| err.to_string())?;
                 *guard = Some(model);
+            }
+            Ok(guard)
+        }
+
+        fn tokenizer(&self) -> Result<MutexGuard<'_, Option<GraniteTokenizer>>, String> {
+            let mut guard = self
+                .tokenizer
+                .lock()
+                .map_err(|_| "the tokenizer lock is poisoned".to_owned())?;
+            if guard.is_none() {
+                let tok = GraniteTokenizer::load(self.models_dir.clone()).map_err(|err| err.to_string())?;
+                *guard = Some(tok);
             }
             Ok(guard)
         }
@@ -536,6 +550,34 @@ mod bindings {
         }
     }
 
+    fn report_to_py(canonical_id: String, report: index::IndexReport) -> IndexReport {
+        IndexReport {
+            repo: canonical_id,
+            head_commit: report.head_commit,
+            files: report.files,
+            chunks: report.chunks,
+            over_budget: report.over_budget,
+            skipped: report
+                .skipped
+                .into_iter()
+                .map(|s| (s.path, s.reason.as_str().to_owned()))
+                .collect(),
+            secrets_masked: report.secrets_masked,
+            reused: report.reused,
+            symbols: report.symbols,
+            dependencies: report.dependencies,
+            unmatched_overrides: report.unmatched_overrides,
+            not_parsed: report
+                .not_parsed
+                .into_iter()
+                .map(|row| (row.path, row.reason))
+                .collect(),
+            head_commit_date: report.head_commit_date,
+            newest_tag: report.newest_tag.map(|tag| (tag.tag, tag.commit)),
+            upstream_error: report.upstream_error,
+        }
+    }
+
     #[pymethods]
     impl Engine {
         /// Opens the data folder. A folder whose index this engine cannot read correctly is refused with the command
@@ -567,6 +609,7 @@ mod bindings {
                 data_dir,
                 store,
                 embedder: Mutex::new(None),
+                tokenizer: Mutex::new(None),
                 reranker: Mutex::new(None),
                 no_match: Mutex::new(None),
             })
@@ -576,6 +619,88 @@ mod bindings {
         #[getter]
         fn models_dir(&self) -> PathBuf {
             self.models_dir.clone()
+        }
+
+        /// The active embedding profile string (model, revision, max tokens, pipeline version).
+        fn embed_profile(&self) -> String {
+            granite_profile()
+        }
+
+        /// Loads the embedder if needed and returns its active backend: `"cpu"` or `"cuda"`.
+        fn embedder_backend(&self, py: Python<'_>) -> PyResult<String> {
+            py.detach(|| {
+                let guard = self.embedder().map_err(PyRuntimeError::new_err)?;
+                let embedder = guard
+                    .as_ref()
+                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))?;
+                Ok(embedder.backend().as_str().to_owned())
+            })
+        }
+
+        /// Embeds `texts` in input order using the active embedder (for parity checks and throughput probes).
+        fn embed_texts(&self, py: Python<'_>, texts: Vec<String>) -> PyResult<Vec<Vec<f32>>> {
+            py.detach(|| {
+                let mut guard = self.embedder().map_err(PyRuntimeError::new_err)?;
+                let embedder = guard
+                    .as_mut()
+                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))?;
+                embedder
+                    .embed_documents(&texts)
+                    .map_err(|err| PyRuntimeError::new_err(err.to_string()))
+            })
+        }
+
+        /// Prepares one repo using only the tokenizer and returns `(embed_key, embed_text)` pairs missing from the
+        /// store, skipping chunks already embedded on this node.
+        #[pyo3(signature = (canonical_id, url, branch, commit = None, scan_secrets = true))]
+        fn export_missing_chunks(
+            &self,
+            py: Python<'_>,
+            canonical_id: String,
+            url: String,
+            branch: String,
+            commit: Option<String>,
+            scan_secrets: bool,
+        ) -> PyResult<Vec<(String, String)>> {
+            let clones = self.data_dir.join("repos");
+            py.detach(|| {
+                let guard = self.tokenizer().map_err(PyRuntimeError::new_err)?;
+                let tokenizer = guard
+                    .as_ref()
+                    .ok_or_else(|| PyRuntimeError::new_err("the tokenizer is not loaded"))?;
+                RUNTIME
+                    .block_on(index::export_missing_chunks(
+                        &canonical_id,
+                        &url,
+                        &branch,
+                        commit.as_deref(),
+                        scan(scan_secrets),
+                        &clones,
+                        tokenizer,
+                        &self.store,
+                    ))
+                    .map_err(to_py_err)
+            })
+        }
+
+        /// Embeds one `.jsonl` text shard into an `ECVEC01\0` binary vector shard atomically, returning
+        /// `(total_rows, unique_embedded, backend)`.
+        fn embed_shard(
+            &self,
+            py: Python<'_>,
+            input_path: PathBuf,
+            output_path: PathBuf,
+        ) -> PyResult<(usize, usize, String)> {
+            py.detach(|| {
+                let mut guard = self.embedder().map_err(PyRuntimeError::new_err)?;
+                let embedder = guard
+                    .as_mut()
+                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))?;
+                let backend = embedder.backend().as_str().to_owned();
+                let stats = shards::embed_shard_file(&input_path, &output_path, embedder)
+                    .map_err(|err| PyRuntimeError::new_err(err.to_string()))?;
+                Ok((stats.total_rows, stats.unique_embedded, backend))
+            })
         }
 
         /// Clones or updates one repo and replaces its rows in the index, at `commit` when it is given.
@@ -590,6 +715,39 @@ mod bindings {
             licence_class: String,
             licence_spdx: Option<String>,
             licence_source: String,
+            commit: Option<String>,
+            scan_secrets: bool,
+            licence_overrides: Vec<(String, String)>,
+        ) -> PyResult<IndexReport> {
+            self.index_repo_with_shards(
+                py,
+                canonical_id,
+                url,
+                branch,
+                licence_class,
+                licence_spdx,
+                licence_source,
+                Vec::new(),
+                commit,
+                scan_secrets,
+                licence_overrides,
+            )
+        }
+
+        /// Indexes one repo, reusing vectors from the store first, then `shard_paths` (`ECVEC01\0` files) by
+        /// `embed_key`, and calling the embedder only for any chunks still missing.
+        #[allow(clippy::too_many_arguments)]
+        #[pyo3(signature = (canonical_id, url, branch, licence_class, licence_spdx, licence_source, shard_paths, commit = None, scan_secrets = true, licence_overrides = Vec::new()))]
+        fn index_repo_with_shards(
+            &self,
+            py: Python<'_>,
+            canonical_id: String,
+            url: String,
+            branch: String,
+            licence_class: String,
+            licence_spdx: Option<String>,
+            licence_source: String,
+            shard_paths: Vec<PathBuf>,
             commit: Option<String>,
             scan_secrets: bool,
             licence_overrides: Vec<(String, String)>,
@@ -612,36 +770,18 @@ mod bindings {
                     .as_mut()
                     .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))?;
                 RUNTIME
-                    .block_on(index::index_repo(&repo, &clones, embedder, &self.store))
+                    .block_on(index::index_repo_with_shards(
+                        &repo,
+                        &clones,
+                        embedder,
+                        &self.store,
+                        &shard_paths,
+                    ))
                     .map_err(to_py_err)
             })?;
             // The first index of a folder stamps it with this engine's format and embedding.
             format::ensure_stamp(&self.data_dir, &granite_profile(), EMBED_DIM).map_err(format_err)?;
-            Ok(IndexReport {
-                repo: canonical_id,
-                head_commit: report.head_commit,
-                files: report.files,
-                chunks: report.chunks,
-                over_budget: report.over_budget,
-                skipped: report
-                    .skipped
-                    .into_iter()
-                    .map(|s| (s.path, s.reason.as_str().to_owned()))
-                    .collect(),
-                secrets_masked: report.secrets_masked,
-                reused: report.reused,
-                symbols: report.symbols,
-                dependencies: report.dependencies,
-                unmatched_overrides: report.unmatched_overrides,
-                not_parsed: report
-                    .not_parsed
-                    .into_iter()
-                    .map(|row| (row.path, row.reason))
-                    .collect(),
-                head_commit_date: report.head_commit_date,
-                newest_tag: report.newest_tag.map(|tag| (tag.tag, tag.commit)),
-                upstream_error: report.upstream_error,
-            })
+            Ok(report_to_py(canonical_id, report))
         }
 
         /// Takes one repo out of the corpus: its rows in the index and its clone. A repo already gone is not an error.

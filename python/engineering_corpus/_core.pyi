@@ -138,6 +138,15 @@ class Engine:
     ) -> None: ...
     @property
     def models_dir(self) -> Path: ...
+    def embed_profile(self) -> str: ...
+    def embedder_backend(self) -> str: ...
+    def embed_texts(self, texts: list[str]) -> list[list[float]]: ...
+    def export_missing_chunks(
+        self, canonical_id: str, url: str, branch: str, commit: str | None = None, scan_secrets: bool = True
+    ) -> list[tuple[str, str]]: ...
+    def embed_shard(
+        self, input_path: str | PathLike[str], output_path: str | PathLike[str]
+    ) -> tuple[int, int, str]: ...
     def index_repo(
         self,
         canonical_id: str,
@@ -146,6 +155,19 @@ class Engine:
         licence_class: str,
         licence_spdx: str | None,
         licence_source: str,
+        commit: str | None = None,
+        scan_secrets: bool = True,
+        licence_overrides: list[tuple[str, str]] = ...,
+    ) -> IndexReport: ...
+    def index_repo_with_shards(
+        self,
+        canonical_id: str,
+        url: str,
+        branch: str,
+        licence_class: str,
+        licence_spdx: str | None,
+        licence_source: str,
+        shard_paths: list[Path],
         commit: str | None = None,
         scan_secrets: bool = True,
         licence_overrides: list[tuple[str, str]] = ...,

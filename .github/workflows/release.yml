@@ -1,6 +1,6 @@
 # Wheels for Linux, macOS and Windows, and a clean-runner smoke test of each: the M2 exit check. Once every
 # wheel is built and every smoke test has passed, a v* tag publishes them to PyPI and a manual run to TestPyPI (M4).
-# Started by hand or by a v* tag, never by a push. The repo is private and GitHub Free gives $12 of compute a month,
+# Started by hand or by a v* tag. The repo is private and GitHub Free gives $12 of compute a month,
 # after which runs stop: a full run costs about $4 (macOS bills $0.062 a minute), "linux" about $0.4.
 name: Release
 
@@ -12,6 +12,9 @@ on:
         type: choice
         default: linux
         options: [linux, all]
+      contabo_commit:
+        description: "Full commit SHA to publish to GHCR as node-<sha>; leave empty for the TestPyPI run"
+        type: string
   push:
     tags: ["v*"]
 
@@ -33,7 +36,14 @@ jobs:
       - id: plan
         env:
           ALL: ${{ github.event_name == 'push' || inputs.platforms == 'all' }}
+          CONTABO_COMMIT: ${{ inputs.contabo_commit }}
         run: |
+          if [[ -n "$CONTABO_COMMIT" ]]; then
+            if [[ "$GITHUB_REF_TYPE" != branch || "$CONTABO_COMMIT" != "$GITHUB_SHA" || "$ALL" != false ]]; then
+              echo "::error::Contabo publishing requires a branch at the requested full commit SHA and platforms=linux."
+              exit 1
+            fi
+          fi
           linux='{"name":"linux-x86_64","runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu","protoc":"linux-x86_64","sha256":"121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278"}'
           arm='{"name":"linux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64-unknown-linux-gnu","protoc":"linux-aarch_64","sha256":"8b8f18bd2b30346efbc698dd5a73dd7c805f3ef8380f6dfc95c768f3f1852f6a"}'
           macos='{"name":"macos-arm64","runner":"macos-15","target":"aarch64-apple-darwin","protoc":"osx-aarch_64","sha256":"9cd98a532c5c5e0c4161314de0225de27e4c8a323917b6ea7b1b714d3ae23466"}'
@@ -161,7 +171,7 @@ jobs:
           uv run --no-project --python 3.11 python -I -c 'import sys, zipfile; names = [n for n in zipfile.ZipFile(sys.argv[1]).namelist() if ".dist-info/" in n]; assert any(n.endswith("/licenses/THIRD_PARTY_NOTICES.md") for n in names), names' "$wheel"
 
   # The image from the Linux x86_64 wheel, run the same way; Linux minutes are cheap, so this runs every time.
-  # Pushing it is `publish-ghcr`, for a version tag only.
+  # Publishing is handled by `publish-ghcr` after the image and wheel checks.
   docker:
     needs: wheel
     # It needs only the Linux x86_64 wheel; its download fails if that one is missing.
@@ -233,7 +243,7 @@ jobs:
 
   publish-testpypi:
     needs: [wheel, smoke]
-    if: ${{ github.event_name == 'workflow_dispatch' && needs.wheel.result == 'success' && needs.smoke.result == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.contabo_commit == '' && needs.wheel.result == 'success' && needs.smoke.result == 'success' }}
     name: publish to TestPyPI
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -345,12 +355,13 @@ jobs:
           echo "engineering-corpus==$VERSION" | uv pip compile - --emit-index-annotation --default-index https://test.pypi.org/simple/ --index https://pypi.org/simple/ --index-strategy unsafe-best-match | tee "$RUNNER_TEMP/closure.txt"
           awk '/^[A-Za-z0-9_.-]+==/ { pkg = $1 } /# from https:\/\/test\.pypi\.org\// && pkg !~ /^engineering-corpus==/ { print "::error::" pkg " came from TestPyPI"; bad = 1 } END { exit bad }' "$RUNNER_TEMP/closure.txt"
 
-  # The image goes public at the flip, so only a version tag pushes it, after every wheel, smoke test and the
-  # image build passed. Every other run builds it in `docker` above and pushes nothing. The job's own token is the only
-  # credential: no secret is stored. After the first push, make the package public in the package's settings (owner step).
+  # A version tag publishes the release and latest tags. An explicit Contabo dispatch publishes node-<sha>.
   publish-ghcr:
     needs: [wheel, smoke, docker]
-    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.wheel.result == 'success' && needs.smoke.result == 'success' && needs.docker.result == 'success' }}
+    if: >-
+      ${{ needs.wheel.result == 'success' && needs.smoke.result == 'success' && needs.docker.result == 'success'
+          && (startsWith(github.ref, 'refs/tags/v') ||
+              (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && inputs.contabo_commit == github.sha)) }}
     name: publish the image to GHCR
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -375,6 +386,17 @@ jobs:
         run: |
           set -euo pipefail
           image="ghcr.io/ymcbzrgn/engineering-corpus"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            tag="$image:node-$GITHUB_SHA"
+            docker build -f Dockerfile \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              -t "$tag" wheel
+            docker run --rm "$tag" export-shards --help
+            docker run --rm "$tag" merge-shards --help
+            docker push "$tag"
+            exit 0
+          fi
           docker build -f Dockerfile \
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
             -t "$image:${GITHUB_REF_NAME#v}" -t "$image:latest" wheel

@@ -1,6 +1,6 @@
 //! Indexing one repo (clone or update, walk, chunk, embed, store) and searching the index.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
 
 use sha2::{Digest, Sha256};
@@ -17,6 +17,7 @@ use crate::licence::{Detector, DetectorError, LicenceSource, TreeLicences, class
 use crate::read::{self, FileText, ReadError};
 use crate::rerank::TextReranker;
 use crate::secrets::{self, SecretScan, SecretScanError};
+use crate::shards::{self, ShardError};
 use crate::store::{
     ChunkRow, DependencyRow, FileRow, NotParsedRow, Store, StoreError, StoredHit, SymbolRow, validate_repo_id,
 };
@@ -82,6 +83,7 @@ pub enum IndexError {
     Read(ReadError),
     Grep(GrepError),
     Licence(DetectorError),
+    Shard(ShardError),
     /// The model returned a different number of vectors than it was given texts.
     VectorCount {
         texts: usize,
@@ -104,6 +106,7 @@ impl fmt::Display for IndexError {
             Self::Read(err) => err.fmt(f),
             Self::Grep(err) => err.fmt(f),
             Self::Licence(err) => err.fmt(f),
+            Self::Shard(err) => err.fmt(f),
             Self::VectorCount { texts, vectors } => write!(f, "the model returned {vectors} vectors for {texts} texts"),
             Self::LineOverflow => write!(f, "a line number does not fit in 32 bits"),
         }
@@ -133,6 +136,7 @@ from_error!(
     ReadError => Read,
     GrepError => Grep,
     DetectorError => Licence,
+    ShardError => Shard,
 );
 
 /// How much text of the files the walk skipped the scan reads per repo. The rest stays unserved: a repo with more
@@ -330,6 +334,31 @@ impl FileLicence {
     }
 }
 
+/// Prepares the repo and returns only the `(embed_key, embed_text)` chunks whose vectors are not yet stored in `store`.
+/// Used by `corpus export-shards` so chunks already embedded on the node are skipped before GPU embedding.
+#[allow(clippy::too_many_arguments)]
+pub async fn export_missing_chunks(
+    canonical_id: &str,
+    url: &str,
+    branch: &str,
+    commit: Option<&str>,
+    scan: SecretScan,
+    clones: &Path,
+    embedder: &impl TextEmbedder,
+    store: &Store,
+) -> Result<Vec<(String, String)>, IndexError> {
+    let prepared = prepare_repo(canonical_id, url, branch, commit, scan, clones, embedder)?;
+    let stored = store.vectors_by_key(canonical_id).await?;
+    let mut missing = Vec::new();
+    for chunk in prepared.chunks {
+        let key = embed_key(embedder.profile(), &chunk.embed_text);
+        if !stored.contains_key(&key) {
+            missing.push((key, chunk.embed_text));
+        }
+    }
+    Ok(missing)
+}
+
 /// Prepares the repo, then replaces its rows in the index with freshly embedded chunks.
 pub async fn index_repo(
     repo: &RepoToIndex<'_>,
@@ -337,6 +366,60 @@ pub async fn index_repo(
     embedder: &mut impl TextEmbedder,
     store: &Store,
 ) -> Result<IndexReport, IndexError> {
+    let empty = HashMap::new();
+    index_repo_with_cache(repo, clones, embedder, store, &empty).await
+}
+
+/// Prepares the repo, reusing vectors from `store` first, then `cached_vectors` (e.g. from GPU vector shards) by
+/// `embed_key`, and calling `embedder` only for chunks missing from both.
+pub async fn index_repo_with_cache(
+    repo: &RepoToIndex<'_>,
+    clones: &Path,
+    embedder: &mut impl TextEmbedder,
+    store: &Store,
+    cached_vectors: &HashMap<String, Vec<f32>>,
+) -> Result<IndexReport, IndexError> {
+    index_repo_with_lookup(repo, clones, embedder, store, |missing_keys| {
+        Ok(missing_keys
+            .iter()
+            .filter_map(|key| cached_vectors.get(key).map(|v| (key.clone(), v.clone())))
+            .collect())
+    })
+    .await
+}
+
+/// Prepares the repo, loading only the missing chunks' vectors from `shard_paths` (`ECVEC01\0` binary shards) before
+/// falling back to `embedder` for any remaining chunks. Keeps memory proportional to one repo's chunks.
+pub async fn index_repo_with_shards(
+    repo: &RepoToIndex<'_>,
+    clones: &Path,
+    embedder: &mut impl TextEmbedder,
+    store: &Store,
+    shard_paths: &[PathBuf],
+) -> Result<IndexReport, IndexError> {
+    let profile = embedder.profile().to_owned();
+    let dim = embedder.dim();
+    index_repo_with_lookup(repo, clones, embedder, store, |missing_keys| {
+        Ok(shards::load_vectors_from_shards(
+            shard_paths,
+            &profile,
+            dim,
+            missing_keys,
+        )?)
+    })
+    .await
+}
+
+async fn index_repo_with_lookup<F>(
+    repo: &RepoToIndex<'_>,
+    clones: &Path,
+    embedder: &mut impl TextEmbedder,
+    store: &Store,
+    load_external: F,
+) -> Result<IndexReport, IndexError>
+where
+    F: FnOnce(&[String]) -> Result<HashMap<String, Vec<f32>>, IndexError>,
+{
     let PreparedRepo {
         head_commit,
         head_commit_date,
@@ -366,6 +449,24 @@ pub async fn index_repo(
     let keys: Vec<String> = texts.iter().map(|text| embed_key(embedder.profile(), text)).collect();
     let stored = store.vectors_by_key(repo.canonical_id).await?;
     let mut vectors: Vec<Option<Vec<f32>>> = keys.iter().map(|key| stored.get(key).cloned()).collect();
+    let missing_from_store: Vec<String> = keys
+        .iter()
+        .zip(&vectors)
+        .filter(|(_, slot)| slot.is_none())
+        .map(|(key, _)| key.clone())
+        .collect();
+    if !missing_from_store.is_empty() {
+        let external = load_external(&missing_from_store)?;
+        if !external.is_empty() {
+            for (key, slot) in keys.iter().zip(&mut vectors) {
+                if slot.is_none()
+                    && let Some(vec) = external.get(key)
+                {
+                    *slot = Some(vec.clone());
+                }
+            }
+        }
+    }
     let reused = vectors.iter().filter(|v| v.is_some()).count();
     let missing: Vec<usize> = (0..texts.len()).filter(|&i| vectors[i].is_none()).collect();
     let to_embed: Vec<String> = missing.iter().map(|&i| texts[i].clone()).collect();
@@ -534,7 +635,7 @@ pub async fn grep_scanned(
 ) -> Result<GrepReport, IndexError> {
     let dir = clone_dir(clones, repo)?;
     let rows = store.file_rows(repo).await?;
-    if !rows.first().is_some_and(|row| row.commit == commit) {
+    if rows.first().is_none_or(|row| row.commit != commit) {
         return Err(GrepError::NotRecorded.into());
     }
     let scanned: grep::Scanned = rows.into_iter().map(|row| (row.path, row.masked_text)).collect();
@@ -944,7 +1045,7 @@ fn tag_files(repo: &str, commit: &str, files: &[FileBlob]) -> Result<Vec<SymbolR
 }
 
 /// The key a chunk's vector is stored and reused under: the SHA-256 of the embedding profile and the embed text.
-pub(crate) fn embed_key(profile: &str, embed_text: &str) -> String {
+pub fn embed_key(profile: &str, embed_text: &str) -> String {
     let digest = Sha256::new()
         .chain_update(profile.as_bytes())
         .chain_update([0])

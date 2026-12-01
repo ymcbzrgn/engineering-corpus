@@ -8,6 +8,12 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+# Enables ONNX Runtime's CUDA execution provider (`ort::ep::CUDA`). Because `ort` uses `load-dynamic`, this compiles
+# on CPU-only hosts without a CUDA SDK; at run time it needs `onnxruntime-gpu` + CUDA/cuDNN libraries, or falls back
+# to CPU unless `ENGINEERING_CORPUS_EMBED_DEVICE=cuda` is requested.
+cuda = ["ort/cuda"]
+
 [dependencies]
 arrow-array = "58"
 arrow-schema = "58"

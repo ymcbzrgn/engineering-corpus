@@ -28,6 +28,9 @@ name = "engineering_corpus_py"
 crate-type = ["cdylib", "rlib"]
 path = "src/lib.rs"
 
+[features]
+cuda = ["corpus-core/cuda"]
+
 [dependencies]
 corpus-core = { path = "crates/corpus-core" }
 # No `extension-module` feature: it is deprecated and breaks `cargo test`; maturin >= 1.9.4 links on its own.

@@ -1,11 +1,12 @@
-//! Text embedding on the CPU with ONNX Runtime.
+//! Text embedding with ONNX Runtime (CPU by default, optional CUDA behind the `cuda` cargo feature).
 //!
 //! The model is granite-embedding-english-r2 (Apache-2.0, 768 dimensions, CLS pooling, no prompts). IBM ships no
 //! ONNX, so the files are Teradata's export, pinned to a revision: on 256 chunks its fp32 graph gave the same vectors as
 //! IBM's PyTorch model, cosine 1.0000 at the minimum (`bakeoff/onnx_parity.py`). The graph ends in the pooled unit
-//! vector. The session is built here so it can be pinned to the CPU: ort's default device policy registers CoreML on
-//! macOS, and CoreML's buffers for changing batch shapes pushed indexing past 28 GB of memory. The CPU also gives the
-//! same vectors on macOS and Linux.
+//! vector. CPU sessions are pinned to the CPU because ort's default device policy registers CoreML on macOS, and
+//! CoreML's buffers for changing batch shapes pushed indexing past 28 GB of memory. When built with `--features cuda`,
+//! `Embedder` registers ONNX Runtime's CUDA execution provider (`ort::ep::CUDA`, MIT/Apache-2.0; ONNX Runtime CUDA EP,
+//! MIT) and falls back to the CPU if CUDA is unavailable, unless `ENGINEERING_CORPUS_EMBED_DEVICE=cuda` demands a GPU.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -31,12 +32,18 @@ pub const NO_MATCH_BELOW: f32 = 0.8298;
 const MODEL_REPO: &str = "Teradata/granite-embedding-english-r2";
 const MODEL_REVISION: &str = "cb87d70caafcbb4b13471cee19238c50d2548a7f";
 const MODEL_FILE: &str = "onnx/model-fp32.onnx";
-/// What one model call may carry: its rows times its longest row, in tokens. Time and attention memory grow with it, so
-/// it bounds a call whatever the chunks' lengths: 4 rows of 570 tokens (this corpus's typical chunk), 2 of 1,024, 16 of
-/// 150. On the 12-repo export an M2 ran fastest at 2 to 4 rows and 15% slower at 8 (2026-11-11).
+/// What one CPU model call may carry: its rows times its longest row, in tokens. Time and attention memory grow with
+/// it, so it bounds a call whatever the chunks' lengths: 4 rows of 570 tokens (this corpus's typical chunk), 2 of
+/// 1,024, 16 of 150. On the 12-repo export an M2 ran fastest at 2 to 4 rows and 15% slower at 8 (2026-11-11).
 const BATCH_TOKENS: usize = 2_400;
-/// The most rows in one call, so a run of tiny chunks does not make a huge batch.
+/// The most rows in one CPU call, so a run of tiny chunks does not make a huge batch.
 const MAX_BATCH_ROWS: usize = 32;
+/// What one CUDA model call may carry: 16 rows of 1,024 tokens, ~28 rows of 570 tokens, or 64 rows of 256 tokens.
+/// Keeps peak fp32 attention + arena memory around 5-6 GB (fits comfortably on 16-24 GB GPUs) while saturating Tensor
+/// Cores. Overridable via [`BATCH_TOKENS_ENV`].
+pub const GPU_BATCH_TOKENS: usize = 16_384;
+/// The most rows in one CUDA call. Overridable via [`MAX_BATCH_ROWS_ENV`].
+pub const GPU_MAX_BATCH_ROWS: usize = 128;
 /// Texts tokenized at once when counting lengths, so a big repo's encodings are never all in memory.
 const TOKENIZE_SLICE: usize = 256;
 /// The model's padding token. Padded positions are masked out by the attention mask.
@@ -79,6 +86,249 @@ impl From<tokenizers::Error> for EmbedError {
 
 pub(crate) fn runtime<R>(err: ort::Error<R>) -> EmbedError {
     EmbedError::Runtime(err.to_string())
+}
+
+/// Environment variable selecting the embedding device: `auto` (default: CUDA when compiled with `cuda` and a GPU is
+/// reachable, else CPU), `cpu` (always CPU), or `cuda` (require CUDA and fail fast instead of falling back).
+pub const DEVICE_ENV: &str = "ENGINEERING_CORPUS_EMBED_DEVICE";
+/// Environment variable selecting CUDA's `use_tf32` option (`1`/`true` by default, or `0`/`false` for strict IEEE fp32).
+pub const TF32_ENV: &str = "ENGINEERING_CORPUS_EMBED_TF32";
+/// Environment variable selecting the CUDA device index (non-negative integer, default `0`).
+pub const CUDA_DEVICE_ID_ENV: &str = "ENGINEERING_CORPUS_CUDA_DEVICE_ID";
+/// Environment variable overriding the per-call token budget (`BATCH_TOKENS` on CPU, `GPU_BATCH_TOKENS` on CUDA).
+pub const BATCH_TOKENS_ENV: &str = "ENGINEERING_CORPUS_EMBED_BATCH_TOKENS";
+/// Environment variable overriding the per-call row cap (`MAX_BATCH_ROWS` on CPU, `GPU_MAX_BATCH_ROWS` on CUDA).
+pub const MAX_BATCH_ROWS_ENV: &str = "ENGINEERING_CORPUS_EMBED_MAX_BATCH_ROWS";
+/// Upper bound accepted for `BATCH_TOKENS_ENV` so a typo cannot ask for gigabytes of attention buffers.
+const MAX_CONFIG_BATCH_TOKENS: usize = 262_144;
+/// Upper bound accepted for `MAX_BATCH_ROWS_ENV`.
+const MAX_CONFIG_BATCH_ROWS: usize = 2_048;
+
+/// Which execution backend the caller requested for embedding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeviceRequest {
+    /// Try CUDA when built with `--features cuda`, falling back to CPU with a notice on stderr if unavailable.
+    Auto,
+    /// Always run on CPU, even when built with `--features cuda` (used for CPU-vs-GPU parity checks).
+    Cpu,
+    /// Require CUDA; return an error rather than silently falling back to CPU on a rented GPU.
+    Cuda,
+}
+
+/// Which execution backend an [`Embedder`] session actually initialized on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EmbedBackend {
+    Cpu,
+    Cuda,
+}
+
+impl EmbedBackend {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Cpu => "cpu",
+            Self::Cuda => "cuda",
+        }
+    }
+}
+
+/// Runtime tuning for [`Embedder::granite_with_config`], usually read from environment variables via
+/// [`EmbedConfig::from_env`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EmbedConfig {
+    pub device: DeviceRequest,
+    /// Passed to ONNX Runtime CUDA EP's `use_tf32` option (enabled by default in ORT 1.18+).
+    pub use_tf32: bool,
+    /// CUDA device ordinal (`device_id` in ORT CUDA EP).
+    pub cuda_device_id: i32,
+    /// Optional token-budget override; `None` selects `GPU_BATCH_TOKENS` on CUDA and `BATCH_TOKENS` on CPU.
+    pub batch_tokens: Option<usize>,
+    /// Optional row-cap override; `None` selects `GPU_MAX_BATCH_ROWS` on CUDA and `MAX_BATCH_ROWS` on CPU.
+    pub max_batch_rows: Option<usize>,
+}
+
+impl Default for EmbedConfig {
+    fn default() -> Self {
+        Self {
+            device: DeviceRequest::Auto,
+            use_tf32: true,
+            cuda_device_id: 0,
+            batch_tokens: None,
+            max_batch_rows: None,
+        }
+    }
+}
+
+fn parse_device_request(value: Option<&str>) -> Option<DeviceRequest> {
+    let text = value.map(str::trim).filter(|text| !text.is_empty())?;
+    if text.eq_ignore_ascii_case("auto") {
+        Some(DeviceRequest::Auto)
+    } else if text.eq_ignore_ascii_case("cpu") {
+        Some(DeviceRequest::Cpu)
+    } else if text.eq_ignore_ascii_case("cuda") || text.eq_ignore_ascii_case("gpu") {
+        Some(DeviceRequest::Cuda)
+    } else {
+        None
+    }
+}
+
+fn parse_bool_flag(value: Option<&str>) -> Option<bool> {
+    let text = value.map(str::trim).filter(|text| !text.is_empty())?;
+    if text == "1" || text.eq_ignore_ascii_case("true") || text.eq_ignore_ascii_case("yes") {
+        Some(true)
+    } else if text == "0" || text.eq_ignore_ascii_case("false") || text.eq_ignore_ascii_case("no") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+fn parse_bounded_usize(value: Option<&str>, min: usize, max: usize) -> Option<usize> {
+    let text = value.map(str::trim).filter(|text| !text.is_empty())?;
+    if !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    text.parse::<usize>().ok().filter(|n| (min..=max).contains(n))
+}
+
+fn parse_device_id(value: Option<&str>) -> Option<i32> {
+    let text = value.map(str::trim).filter(|text| !text.is_empty())?;
+    if !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    text.parse::<i32>().ok().filter(|&id| (0..=64).contains(&id))
+}
+
+fn env_lossy(name: &str) -> Option<String> {
+    std::env::var_os(name).map(|raw| raw.to_string_lossy().into_owned())
+}
+
+impl EmbedConfig {
+    /// Reads embedding runtime settings from environment variables. Any invalid value is reported once on stderr and
+    /// ignored (stdout belongs to the MCP protocol).
+    pub fn from_env() -> Self {
+        let mut config = Self::default();
+        if let Some(raw) = env_lossy(DEVICE_ENV)
+            && !raw.trim().is_empty()
+        {
+            match parse_device_request(Some(&raw)) {
+                Some(device) => config.device = device,
+                None => {
+                    eprintln!("engineering-corpus: ignoring {DEVICE_ENV}={raw:?}: expected `auto`, `cpu`, or `cuda`")
+                }
+            }
+        }
+        if let Some(raw) = env_lossy(TF32_ENV)
+            && !raw.trim().is_empty()
+        {
+            match parse_bool_flag(Some(&raw)) {
+                Some(tf32) => config.use_tf32 = tf32,
+                None => {
+                    eprintln!("engineering-corpus: ignoring {TF32_ENV}={raw:?}: expected `1`/`0` or `true`/`false`")
+                }
+            }
+        }
+        if let Some(raw) = env_lossy(CUDA_DEVICE_ID_ENV)
+            && !raw.trim().is_empty()
+        {
+            match parse_device_id(Some(&raw)) {
+                Some(id) => config.cuda_device_id = id,
+                None => eprintln!("engineering-corpus: ignoring {CUDA_DEVICE_ID_ENV}={raw:?}: expected 0..=64"),
+            }
+        }
+        if let Some(raw) = env_lossy(BATCH_TOKENS_ENV)
+            && !raw.trim().is_empty()
+        {
+            match parse_bounded_usize(Some(&raw), MAX_TOKENS, MAX_CONFIG_BATCH_TOKENS) {
+                Some(tokens) => config.batch_tokens = Some(tokens),
+                None => eprintln!(
+                    "engineering-corpus: ignoring {BATCH_TOKENS_ENV}={raw:?}: expected {MAX_TOKENS}..={MAX_CONFIG_BATCH_TOKENS}"
+                ),
+            }
+        }
+        if let Some(raw) = env_lossy(MAX_BATCH_ROWS_ENV)
+            && !raw.trim().is_empty()
+        {
+            match parse_bounded_usize(Some(&raw), 1, MAX_CONFIG_BATCH_ROWS) {
+                Some(rows) => config.max_batch_rows = Some(rows),
+                None => eprintln!(
+                    "engineering-corpus: ignoring {MAX_BATCH_ROWS_ENV}={raw:?}: expected 1..={MAX_CONFIG_BATCH_ROWS}"
+                ),
+            }
+        }
+        config
+    }
+
+    fn effective_batch(&self, backend: EmbedBackend) -> (usize, usize) {
+        let (default_tokens, default_rows) = match backend {
+            EmbedBackend::Cpu => (BATCH_TOKENS, MAX_BATCH_ROWS),
+            EmbedBackend::Cuda => (GPU_BATCH_TOKENS, GPU_MAX_BATCH_ROWS),
+        };
+        (
+            self.batch_tokens.unwrap_or(default_tokens),
+            self.max_batch_rows.unwrap_or(default_rows),
+        )
+    }
+}
+
+/// An ONNX session for `file`, using the CUDA execution provider (`ort::ep::CUDA`, MIT/Apache-2.0; ONNX Runtime CUDA
+/// EP, MIT). Uses `SameAsRequested` arena growth because [`plan_batches_with_budget`] sends the longest batch first,
+/// bounding peak GPU allocation on batch #1 without power-of-two oversizing.
+#[cfg(feature = "cuda")]
+fn cuda_session(file: impl AsRef<Path>, use_tf32: bool, device_id: i32) -> Result<Session, EmbedError> {
+    let ep = ort::ep::CUDA::default()
+        .with_device_id(device_id)
+        .with_tf32(use_tf32)
+        .with_arena_extend_strategy(ort::ep::ArenaExtendStrategy::SameAsRequested)
+        .build()
+        .error_on_failure();
+    Session::builder(&onnx_environment()?)
+        .map_err(runtime)?
+        .with_optimization_level(GraphOptimizationLevel::Level3)
+        .map_err(runtime)?
+        .with_execution_providers([ep])
+        .map_err(runtime)?
+        .commit_from_file(file.as_ref())
+        .map_err(runtime)
+}
+
+/// Builds an embedding session according to `config`: CUDA when compiled with `cuda` and available, falling back to CPU
+/// under [`DeviceRequest::Auto`] with a notice on stderr, or failing fast under [`DeviceRequest::Cuda`].
+fn embedding_session(file: &Path, config: EmbedConfig) -> Result<(Session, EmbedBackend), EmbedError> {
+    match config.device {
+        DeviceRequest::Cpu => Ok((cpu_session(file, embedder_threads_here())?, EmbedBackend::Cpu)),
+        DeviceRequest::Cuda => {
+            #[cfg(feature = "cuda")]
+            {
+                Ok((
+                    cuda_session(file, config.use_tf32, config.cuda_device_id)?,
+                    EmbedBackend::Cuda,
+                ))
+            }
+            #[cfg(not(feature = "cuda"))]
+            {
+                let _ = file;
+                Err(EmbedError::Runtime(
+                    "CUDA requested, but corpus-core was built without the `cuda` cargo feature".to_owned(),
+                ))
+            }
+        }
+        DeviceRequest::Auto => {
+            #[cfg(feature = "cuda")]
+            {
+                match cuda_session(file, config.use_tf32, config.cuda_device_id) {
+                    Ok(session) => Ok((session, EmbedBackend::Cuda)),
+                    Err(err) => {
+                        eprintln!("engineering-corpus: CUDA unavailable ({err}); falling back to CPU");
+                        Ok((cpu_session(file, embedder_threads_here())?, EmbedBackend::Cpu))
+                    }
+                }
+            }
+            #[cfg(not(feature = "cuda"))]
+            {
+                Ok((cpu_session(file, embedder_threads_here())?, EmbedBackend::Cpu))
+            }
+        }
+    }
 }
 
 /// An ONNX session for `file`, kept on the CPU: the default policy would register CoreML on macOS (see the module docs).
@@ -229,11 +479,20 @@ pub struct Embedder {
     /// The same tokenizer with no truncation or padding, so a chunk over budget is counted as such.
     counter: Tokenizer,
     profile: String,
+    backend: EmbedBackend,
+    batch_tokens: usize,
+    max_batch_rows: usize,
 }
 
 impl Embedder {
-    /// Loads granite-embedding-english-r2, downloading it into `cache_dir` on first use (about 600 MB).
+    /// Loads granite-embedding-english-r2, downloading it into `cache_dir` on first use (about 600 MB). Runtime device,
+    /// TF32 and batching options come from [`EmbedConfig::from_env`].
     pub fn granite(cache_dir: PathBuf) -> Result<Self, EmbedError> {
+        Self::granite_with_config(cache_dir, EmbedConfig::from_env())
+    }
+
+    /// Loads granite-embedding-english-r2 with an explicit [`EmbedConfig`].
+    pub fn granite_with_config(cache_dir: PathBuf, config: EmbedConfig) -> Result<Self, EmbedError> {
         let repo = hf_hub::api::sync::ApiBuilder::from_cache(hf_hub::Cache::new(cache_dir))
             .build()
             .map_err(|err| EmbedError::Download(err.to_string()))?
@@ -265,12 +524,32 @@ impl Embedder {
             ..TruncationParams::default()
         }))?;
 
+        let (session, backend) = embedding_session(&model_file, config)?;
+        let (batch_tokens, max_batch_rows) = config.effective_batch(backend);
         Ok(Self {
-            session: cpu_session(model_file, embedder_threads_here())?,
+            session,
             tokenizer,
             counter,
             profile,
+            backend,
+            batch_tokens,
+            max_batch_rows,
         })
+    }
+
+    /// Which backend (`Cpu` or `Cuda`) this session is running on.
+    pub fn backend(&self) -> EmbedBackend {
+        self.backend
+    }
+
+    /// Effective per-call token budget.
+    pub fn batch_tokens(&self) -> usize {
+        self.batch_tokens
+    }
+
+    /// Effective per-call row cap.
+    pub fn max_batch_rows(&self) -> usize {
+        self.max_batch_rows
     }
 
     /// The tokens the model sees for each text: its count, cut at [`MAX_TOKENS`].
@@ -320,24 +599,89 @@ impl Embedder {
     }
 }
 
+/// Lightweight tokenizer-only handle for granite-embedding-english-r2: downloads or reads `tokenizer.json` without
+/// loading ONNX Runtime or the 600 MB model weights. Used by shard export when only token counting and chunking run.
+pub struct GraniteTokenizer {
+    counter: Tokenizer,
+    profile: String,
+}
+
+impl GraniteTokenizer {
+    pub fn load(cache_dir: PathBuf) -> Result<Self, EmbedError> {
+        let repo = hf_hub::api::sync::ApiBuilder::from_cache(hf_hub::Cache::new(cache_dir))
+            .build()
+            .map_err(|err| EmbedError::Download(err.to_string()))?
+            .repo(hf_hub::Repo::with_revision(
+                MODEL_REPO.to_owned(),
+                hf_hub::RepoType::Model,
+                MODEL_REVISION.to_owned(),
+            ));
+        let tokenizer_file = repo
+            .get("tokenizer.json")
+            .map_err(|err| EmbedError::Download(format!("tokenizer.json: {err}")))?;
+        let counter = Tokenizer::from_file(tokenizer_file)?;
+        Ok(Self {
+            counter,
+            profile: granite_profile(),
+        })
+    }
+}
+
+impl TextEmbedder for GraniteTokenizer {
+    fn dim(&self) -> usize {
+        EMBED_DIM
+    }
+
+    fn max_tokens(&self) -> usize {
+        MAX_TOKENS
+    }
+
+    fn count_tokens(&self, text: &str) -> Result<usize, EmbedError> {
+        Ok(self.counter.encode(text, true)?.len())
+    }
+
+    fn embed_documents(&mut self, _texts: &[String]) -> Result<Vec<Vec<f32>>, EmbedError> {
+        Err(EmbedError::Runtime(
+            "tokenizer-only handle cannot embed documents; load Embedder instead".to_owned(),
+        ))
+    }
+
+    fn embed_query(&mut self, _query: &str) -> Result<Vec<f32>, EmbedError> {
+        Err(EmbedError::Runtime(
+            "tokenizer-only handle cannot embed queries; load Embedder instead".to_owned(),
+        ))
+    }
+
+    fn profile(&self) -> &str {
+        &self.profile
+    }
+}
+
 /// What makes granite's vectors reproducible: the model, its files' revision and how text reaches it. Known without
 /// loading the model, so a data folder's index can be checked against it.
 pub fn granite_profile() -> String {
     format!("{MODEL_REPO}@{MODEL_REVISION}/{MODEL_FILE} max {MAX_TOKENS} tokens, pipeline {PIPELINE_VERSION}")
 }
 
+/// Groups texts, given the tokens each one gives the model, into model calls using the CPU budget ([`BATCH_TOKENS`],
+/// [`MAX_BATCH_ROWS`]).
+#[cfg(test)]
+fn plan_batches(lengths: &[usize]) -> Vec<Vec<usize>> {
+    plan_batches_with_budget(lengths, BATCH_TOKENS, MAX_BATCH_ROWS)
+}
+
 /// Groups texts, given the tokens each one gives the model, into model calls. Longest first, so a call is padded to its
 /// first row and wastes almost nothing, and so a call too big for memory fails at the start of a long run, not hours
-/// into it. A call takes as many rows as fit in [`BATCH_TOKENS`] at the width of its first row, from one to
-/// [`MAX_BATCH_ROWS`]. Equal lengths keep their input order, so the plan is the same on every run.
-fn plan_batches(lengths: &[usize]) -> Vec<Vec<usize>> {
+/// into it. A call takes as many rows as fit in `batch_tokens` at the width of its first row, from one to
+/// `max_batch_rows`. Equal lengths keep their input order, so the plan is the same on every run.
+fn plan_batches_with_budget(lengths: &[usize], batch_tokens: usize, max_batch_rows: usize) -> Vec<Vec<usize>> {
     let mut order: Vec<usize> = (0..lengths.len()).collect();
     order.sort_by_key(|&i| std::cmp::Reverse(lengths[i]));
     let mut batches = Vec::new();
     let mut rest = order.as_slice();
     while let Some(&first) = rest.first() {
-        let rows = (BATCH_TOKENS / lengths[first].max(1))
-            .clamp(1, MAX_BATCH_ROWS)
+        let rows = (batch_tokens / lengths[first].max(1))
+            .clamp(1, max_batch_rows.max(1))
             .min(rest.len());
         let (batch, tail) = rest.split_at(rows);
         batches.push(batch.to_vec());
@@ -346,16 +690,18 @@ fn plan_batches(lengths: &[usize]) -> Vec<Vec<usize>> {
     batches
 }
 
-/// Runs `run` on each batch of [`plan_batches`] and returns the vectors in the order of `texts`. `run` gets a batch's
-/// texts and must return one vector for each: a different number is an error, since a gap would shift later vectors
-/// onto the wrong texts.
-fn embed_in_batches(
+/// Runs `run` on each batch of [`plan_batches_with_budget`] and returns the vectors in the order of `texts`. `run` gets
+/// a batch's texts and must return one vector for each: a different number is an error, since a gap would shift later
+/// vectors onto the wrong texts.
+fn embed_in_batches_with_budget(
     texts: &[String],
     lengths: &[usize],
+    batch_tokens: usize,
+    max_batch_rows: usize,
     mut run: impl FnMut(Vec<&str>) -> Result<Vec<Vec<f32>>, EmbedError>,
 ) -> Result<Vec<Vec<f32>>, EmbedError> {
     let mut vectors = vec![Vec::new(); texts.len()];
-    for batch in plan_batches(lengths) {
+    for batch in plan_batches_with_budget(lengths, batch_tokens, max_batch_rows) {
         let embedded = run(batch.iter().map(|&i| texts[i].as_str()).collect())?;
         if embedded.len() != batch.len() {
             return Err(EmbedError::Output(format!(
@@ -369,6 +715,15 @@ fn embed_in_batches(
         }
     }
     Ok(vectors)
+}
+
+#[cfg(test)]
+fn embed_in_batches(
+    texts: &[String],
+    lengths: &[usize],
+    run: impl FnMut(Vec<&str>) -> Result<Vec<Vec<f32>>, EmbedError>,
+) -> Result<Vec<Vec<f32>>, EmbedError> {
+    embed_in_batches_with_budget(texts, lengths, BATCH_TOKENS, MAX_BATCH_ROWS, run)
 }
 
 impl TextEmbedder for Embedder {
@@ -386,12 +741,13 @@ impl TextEmbedder for Embedder {
     }
 
     /// Calls the model on batches of texts of similar length, since a batch is padded to its longest text: sorted by the
-    /// tokens the model sees, which pads under 1% where sorting by bytes padded 17%, and cut by [`BATCH_TOKENS`]
-    /// (see [`plan_batches`]). One model call per batch keeps memory to a single batch. The vectors come back in input
-    /// order.
+    /// tokens the model sees, which pads under 1% where sorting by bytes padded 17%, and cut by the backend's token
+    /// budget (see [`plan_batches_with_budget`]). One model call per batch keeps memory to a single batch. The vectors
+    /// come back in input order.
     fn embed_documents(&mut self, texts: &[String]) -> Result<Vec<Vec<f32>>, EmbedError> {
         let lengths = self.lengths_seen(texts)?;
-        embed_in_batches(texts, &lengths, |batch| self.run(batch))
+        let (batch_tokens, max_batch_rows) = (self.batch_tokens, self.max_batch_rows);
+        embed_in_batches_with_budget(texts, &lengths, batch_tokens, max_batch_rows, |batch| self.run(batch))
     }
 
     fn embed_query(&mut self, query: &str) -> Result<Vec<f32>, EmbedError> {
@@ -408,8 +764,10 @@ impl TextEmbedder for Embedder {
 #[cfg(test)]
 mod tests {
     use super::{
-        BATCH_TOKENS, EmbedError, MAX_BATCH_ROWS, ThreadSetting, embed_in_batches, embedder_threads, plan_batches,
-        read_thread_setting,
+        BATCH_TOKENS, DeviceRequest, EmbedBackend, EmbedConfig, EmbedError, GPU_BATCH_TOKENS, GPU_MAX_BATCH_ROWS,
+        MAX_BATCH_ROWS, MAX_CONFIG_BATCH_TOKENS, MAX_TOKENS, ThreadSetting, embed_in_batches, embedder_threads,
+        parse_bool_flag, parse_bounded_usize, parse_device_id, parse_device_request, plan_batches,
+        plan_batches_with_budget, read_thread_setting,
     };
 
     /// A fixed pseudo-random spread of chunk lengths between `low` and `high` tokens.
@@ -597,5 +955,98 @@ mod tests {
         ] {
             assert_eq!(read_thread_setting(Some(bad)), ThreadSetting::Invalid, "{bad:?}");
         }
+    }
+
+    #[test]
+    fn gpu_batch_budget_groups_longer_chunks_and_keeps_padding_tiny() {
+        let lengths = spread(2_000, 120, MAX_TOKENS);
+        let plan = plan_batches_with_budget(&lengths, GPU_BATCH_TOKENS, GPU_MAX_BATCH_ROWS);
+        let mut padded = 0usize;
+        for batch in &plan {
+            let width = lengths[batch[0]];
+            assert!(batch.len() <= GPU_MAX_BATCH_ROWS);
+            assert!(batch.len() == 1 || batch.len() * width <= GPU_BATCH_TOKENS);
+            padded += batch.len() * width;
+        }
+        let real: usize = lengths.iter().sum();
+        assert!(padded * 100 <= real * 102, "{padded} padded for {real} real tokens");
+        // At 1,024 tokens, 16,384 token budget schedules 16 rows per call (fits in 16 GB VRAM).
+        assert_eq!(
+            sizes(&plan_batches_with_budget(
+                &[MAX_TOKENS; 35],
+                GPU_BATCH_TOKENS,
+                GPU_MAX_BATCH_ROWS
+            )),
+            [16, 16, 3]
+        );
+    }
+
+    #[test]
+    fn embed_config_parsers_accept_valid_values_and_reject_typos() {
+        assert_eq!(parse_device_request(Some("auto")), Some(DeviceRequest::Auto));
+        assert_eq!(parse_device_request(Some("CPU")), Some(DeviceRequest::Cpu));
+        assert_eq!(parse_device_request(Some(" cuda ")), Some(DeviceRequest::Cuda));
+        assert_eq!(parse_device_request(Some("gpu")), Some(DeviceRequest::Cuda));
+        assert_eq!(parse_device_request(Some("mps")), None);
+        assert_eq!(parse_device_request(Some("")), None);
+
+        assert_eq!(parse_bool_flag(Some("1")), Some(true));
+        assert_eq!(parse_bool_flag(Some("true")), Some(true));
+        assert_eq!(parse_bool_flag(Some("0")), Some(false));
+        assert_eq!(parse_bool_flag(Some("FALSE")), Some(false));
+        assert_eq!(parse_bool_flag(Some("2")), None);
+
+        assert_eq!(parse_device_id(Some("0")), Some(0));
+        assert_eq!(parse_device_id(Some("3")), Some(3));
+        assert_eq!(parse_device_id(Some("-1")), None);
+        assert_eq!(parse_device_id(Some("99")), None);
+
+        assert_eq!(
+            parse_bounded_usize(Some("16384"), MAX_TOKENS, MAX_CONFIG_BATCH_TOKENS),
+            Some(16_384)
+        );
+        assert_eq!(
+            parse_bounded_usize(Some("512"), MAX_TOKENS, MAX_CONFIG_BATCH_TOKENS),
+            None
+        );
+        assert_eq!(
+            parse_bounded_usize(Some("999999"), MAX_TOKENS, MAX_CONFIG_BATCH_TOKENS),
+            None
+        );
+    }
+
+    #[test]
+    fn effective_batch_picks_backend_defaults_and_honours_overrides() {
+        let defaults = EmbedConfig::default();
+        assert_eq!(
+            defaults.effective_batch(EmbedBackend::Cpu),
+            (BATCH_TOKENS, MAX_BATCH_ROWS)
+        );
+        assert_eq!(
+            defaults.effective_batch(EmbedBackend::Cuda),
+            (GPU_BATCH_TOKENS, GPU_MAX_BATCH_ROWS)
+        );
+        let custom = EmbedConfig {
+            batch_tokens: Some(32_768),
+            max_batch_rows: Some(64),
+            ..defaults
+        };
+        assert_eq!(custom.effective_batch(EmbedBackend::Cuda), (32_768, 64));
+        assert_eq!(custom.effective_batch(EmbedBackend::Cpu), (32_768, 64));
+    }
+
+    #[cfg(not(feature = "cuda"))]
+    #[test]
+    fn requesting_cuda_without_cuda_feature_fails_clearly() {
+        let err = super::embedding_session(
+            std::path::Path::new("unused.onnx"),
+            EmbedConfig {
+                device: DeviceRequest::Cuda,
+                ..EmbedConfig::default()
+            },
+        )
+        .expect_err("cuda without feature must fail")
+        .to_string();
+        assert!(err.contains("cuda"), "{err}");
     }
 }
