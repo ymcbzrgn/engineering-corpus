@@ -109,7 +109,7 @@ pub fn decode_key_hex(hex: &str) -> Option<[u8; KEY_BYTES]> {
         return None;
     }
     let mut out = [0u8; KEY_BYTES];
-    for (slot, pair) in out.iter_mut().zip(bytes.chunks_exact(2)) {
+    for (slot, pair) in out.iter_mut().zip(bytes.as_chunks::<2>().0) {
         let hi = hex_nibble(pair[0])?;
         let lo = hex_nibble(pair[1])?;
         *slot = (hi << 4) | lo;
@@ -433,8 +433,8 @@ fn read_vector_shard_matching(
         }
         reader.read_exact(&mut vec_buf).map_err(io_err)?;
         let mut vector = Vec::with_capacity(header.dim);
-        for chunk in vec_buf.chunks_exact(4) {
-            let value = f32::from_le_bytes(chunk.try_into().expect("4 bytes"));
+        for chunk in vec_buf.as_chunks::<4>().0 {
+            let value = f32::from_le_bytes(*chunk);
             if !value.is_finite() {
                 return Err(ShardError::Format {
                     path: path.to_path_buf(),
