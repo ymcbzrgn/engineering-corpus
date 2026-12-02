@@ -107,6 +107,6 @@ def test_unrecognised_and_malformed_declarations_fail_closed(declared: str) -> N
     assert (licence.spdx, licence.licence_class) == (declared, LicenceClass.U)
 
 
-def test_only_permissive_and_copyleft_classes_allow_snippets() -> None:
+def test_only_permissive_copyleft_and_local_classes_allow_snippets() -> None:
     allowed = {c for c in LicenceClass if c.allows_snippet}
-    assert allowed == {LicenceClass.P, LicenceClass.B, LicenceClass.W, LicenceClass.C}
+    assert allowed == {LicenceClass.P, LicenceClass.B, LicenceClass.W, LicenceClass.C, LicenceClass.L}

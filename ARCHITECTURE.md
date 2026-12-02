@@ -98,6 +98,14 @@ is Python, in one place, `server.py`.
    what GitHub says about it (archived, last push, fork). The trust labels come from one GitHub request per repo. Once
    GitHub says the hourly budget is spent, the rest of the run skips them, and a failed lookup keeps the last known value.
 
+A chunk table builds an IVF_PQ cosine index when an indexing write reaches 100,000 chunks. Later writes, including
+merges of GPU shards, optimize the existing index to include new rows. Dense search counts the chunks matching
+repo and kind filters before vector ranking. It uses an exact scan below 100,000 chunks for unfiltered searches
+and below 200,000 for filtered searches. At or above those thresholds, LanceDB probes the configured minimum number of
+IVF partitions and re-ranks candidates by exact cosine distance. Operators can set `ENGINEERING_CORPUS_ANN_THRESHOLD`,
+`ENGINEERING_CORPUS_ANN_FILTERED_THRESHOLD`, `ENGINEERING_CORPUS_ANN_NPROBES`, and `ENGINEERING_CORPUS_ANN_REFINE`,
+the multiplier on the result limit used for re-ranking. The filtered threshold is at least the table threshold.
+
 ### What else indexing computes
 
 Three layers of evidence are built from the same tree, at the indexed commit, and none of them runs anything in the repo:

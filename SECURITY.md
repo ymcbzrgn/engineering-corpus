@@ -28,8 +28,8 @@ and its hooks. The design makes four promises, and a way to break one is a vulne
   each finding with `‹secret masked: <rule>›`. `corpus_read` and `corpus_grep` serve only files that scan saw, in their
   masked form. `--allow-unscanned` skips the scan, is recorded in the registry and is meant for private experiments only.
 - The server only reads. Its tools are annotated read-only and change nothing on the machine or in the index.
-- Licenses are respected. Code text is returned only for permissive and copyleft files (classes P, B, W and C); for
-  restricted and unknown licenses a hit is a location with a verdict, which is an automated opinion and not legal advice.
+- Licenses are respected. The engine serves code text for classes P, B, W, C and L. Class L covers unlicensed files
+  on the local tool. Restricted and unknown licenses return the location with an automated verdict, which is not legal advice.
 
 Also in scope: a repo id, path, branch name or repo URL that escapes the data folder or reaches git as an option; a
 way to make the server run code from an indexed repo; a secret that survives masking in served text.

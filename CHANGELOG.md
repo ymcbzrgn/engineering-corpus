@@ -15,6 +15,24 @@ Index format: 1
 
 ### Added
 
+- Large chunk tables (100,000 or more rows) build a LanceDB IVF_PQ cosine index on the next index write and keep it
+  updated as repositories are added or merged. Vector searches use the index at or above 100,000 chunks unfiltered
+  (200,000 with repo or kind filters), re-rank candidates by exact cosine distance, and scan smaller scopes
+  exhaustively. `ENGINEERING_CORPUS_ANN_THRESHOLD`, `ENGINEERING_CORPUS_ANN_FILTERED_THRESHOLD`,
+  `ENGINEERING_CORPUS_ANN_NPROBES`, and `ENGINEERING_CORPUS_ANN_REFINE` override the defaults.
+- `corpus index /path/to/repo` indexes a local Git folder directly from its committed `HEAD` (including detached
+  `HEAD`), keeping uncommitted working-tree changes out. `corpus index --hosted`, `export-shards --hosted`, and
+  `merge-shards --hosted` verify with GitHub that every repository is public and user-owned, refusing local paths,
+  private repositories, and organization repositories. Hosted indexing and shard merging remove existing entries
+  when GitHub reports a repository as unavailable (404 or 451), private, internal, or owned by a non-user account.
+  Inconclusive checks skip the repository and preserve its existing entry.
+- `corpus index`, `corpus search`, and `corpus serve` accept `--offline` and `--model-dir` (defaulting to
+  `DATA_DIR/models`), loading the pinned Granite embedding files (`tokenizer.json`, `onnx/model-fp32.onnx`) and
+  optional GTE reranker files (`reranker/tokenizer.json`, `reranker/onnx/model_int8.onnx`) from disk with no Hugging
+  Face, GitHub, or version-tag network lookups.
+- Unlicensed files in an explicitly selected local Git repository receive license class `L`. The local MCP server
+  returns snippets for `L` files with a commit-pinned `corpus://local/...` reference, while restricted (`R`) and
+  unknown (`U`) files still return location only.
 - `corpus_status` and `/healthz` report `repos_planned`, the number of repos the operator means the library to hold once it is built.
   An operator who fills a library over days writes `{"planned": 1049}` to `library.json` in the data folder, and an agent whose
   search finds nothing can compare it with `repos_indexed`. The file is read as a stranger's: anything but an integer from 0 to

@@ -99,6 +99,14 @@ def is_canonical_id(value: str) -> bool:
     )
 
 
+def is_local_repo_id(value: str) -> bool:
+    return re.fullmatch(r"local/git/[a-z0-9._-]{1,64}-[0-9a-f]{32}", value) is not None
+
+
+def is_index_repo_id(value: str) -> bool:
+    return is_local_repo_id(value) or is_canonical_id(value)
+
+
 def canonical_guess(value: str) -> str | None:
     """The canonical id a mistyped repo id probably meant: `owner/name`, a GitHub URL (a branch or `.git` is dropped) or
     an id in capitals. None when no reading gives one, or when `value` is one already. A guess is always a canonical

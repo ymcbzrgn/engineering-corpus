@@ -72,8 +72,8 @@ def test_the_childs_exit_code_is_the_wrappers(tmp_path: Path) -> None:
 
 
 def test_a_missing_uvx_says_what_to_install_and_prints_nothing_on_stdout(tmp_path: Path) -> None:
-    node = Path(NODE or "").parent
-    result = _run(tmp_path, "serve", path=str(node))
+    # Node is started by absolute path, so its PATH can be an empty directory.
+    result = _run(tmp_path, "serve", path=str(tmp_path))
     assert result.returncode == 127
     assert result.stdout == b""
     assert b"uv" in result.stderr and b"https://docs.astral.sh/uv/" in result.stderr

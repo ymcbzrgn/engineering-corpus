@@ -163,3 +163,11 @@ def test_a_reply_cut_short_is_a_reason_too() -> None:
 
     labels, why = fetch_repo_labels("pallets", "itsdangerous", fetch=cut_short)
     assert labels is None and why is not None and why.startswith("offline: ")
+
+
+@pytest.mark.parametrize("owner_type", ["User", "Organization"])
+def test_repo_labels_keep_the_confirmed_visibility_and_owner_type(owner_type: str) -> None:
+    github = FakeGitHub({REPO_URL: ok({**BODY, "private": False, "owner": {"type": owner_type}})})
+    labels, why = fetch_repo_labels("pallets", "itsdangerous", fetch=github)
+    assert why is None
+    assert labels is not None and labels.public_confirmed and labels.owner_type == owner_type

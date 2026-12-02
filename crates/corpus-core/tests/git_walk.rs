@@ -789,3 +789,25 @@ fn a_file_the_walker_keeps_can_be_read() {
         400_000
     );
 }
+
+#[test]
+fn local_snapshot_pins_detached_head_and_keeps_the_previous_commit() {
+    let fixture = fixture();
+    let source = &fixture.work;
+    let first = git(source, &["rev-parse", "HEAD"]);
+    git(source, &["remote", "add", "origin", "https://offline.invalid/repo.git"]);
+    git(source, &["checkout", "--detach"]);
+    let snapshot = fixture._tmp.path().join("local.git");
+    corpus_core::git::snapshot_local(source, &snapshot).expect("snapshot of detached HEAD");
+    assert_eq!(walk(&snapshot).expect("first tree").head_commit, first);
+
+    write(source, "README.md", b"# New HEAD\n");
+    git(source, &["add", "README.md"]);
+    git(source, &["commit", "-qm", "second"]);
+    let second = git(source, &["rev-parse", "HEAD"]);
+    write(source, "README.md", b"# Uncommitted\n");
+    corpus_core::git::snapshot_local(source, &snapshot).expect("update snapshot");
+    assert_eq!(walk(&snapshot).expect("second tree").head_commit, second);
+    assert_eq!(git(&snapshot, &["show", "HEAD:README.md"]), "# New HEAD");
+    assert_eq!(git(&snapshot, &["show", &format!("{first}:README.md")]), "# Fixture");
+}

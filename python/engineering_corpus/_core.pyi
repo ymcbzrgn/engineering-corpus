@@ -134,7 +134,12 @@ class ChunkExport:
 
 class Engine:
     def __init__(
-        self, data_dir: str | PathLike[str], rebuild: bool = False, models_dir: str | PathLike[str] | None = None
+        self,
+        data_dir: str | PathLike[str],
+        rebuild: bool = False,
+        models_dir: str | PathLike[str] | None = None,
+        *,
+        offline: bool = False,
     ) -> None: ...
     @property
     def models_dir(self) -> Path: ...

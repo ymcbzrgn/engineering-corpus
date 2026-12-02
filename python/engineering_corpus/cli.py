@@ -2,6 +2,7 @@
 
 import argparse
 import difflib
+import hashlib
 import ipaddress
 import json
 import math
@@ -18,7 +19,7 @@ from pathlib import Path
 
 from engineering_corpus._core import Engine, version
 from engineering_corpus.evaluate import EvalError, evaluate_queries, load_queries
-from engineering_corpus.github import RATE_LIMITED, fetch_repo_labels, fetch_stars
+from engineering_corpus.github import RATE_LIMITED, fetch_repo_labels, fetch_stars, verify_hosted_slice
 from engineering_corpus.intake import (
     IntakeError,
     canonical_guess,
@@ -29,8 +30,9 @@ from engineering_corpus.intake import (
     validate_allowed_host,
 )
 from engineering_corpus.invisible import show_invisible
-from engineering_corpus.licence import classify_spdx
+from engineering_corpus.licence import LicenceClass, classify_spdx
 from engineering_corpus.registry import (
+    Repo,
     SecretScan,
     clear_indexed,
     list_repos,
@@ -39,6 +41,7 @@ from engineering_corpus.registry import (
     set_head_commit,
     set_labels,
     set_upstream,
+    upsert_repo,
 )
 from engineering_corpus.stars import slice_from_stars
 
@@ -132,6 +135,19 @@ def _tolerance(value: str) -> float:
     return tolerance
 
 
+def _offline_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--offline", action="store_true", help="use locally installed models and skip remote lookups")
+    parser.add_argument("--model-dir", type=Path, help="local Granite model directory (default: DATA_DIR/models)")
+
+
+def _local_models(args: argparse.Namespace) -> Path | None:
+    if args.offline:
+        return (args.model_dir or args.data_dir / "models").expanduser()
+    if args.model_dir is not None:
+        raise IntakeError("--model-dir requires --offline")
+    return None
+
+
 def _parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -142,12 +158,21 @@ def _parser() -> argparse.ArgumentParser:
         help="clones, index, registry and embedding model (default: %(default)s; ENGINEERING_CORPUS_DATA moves it)",
     )
     parser = argparse.ArgumentParser(
-        prog="corpus", description="Index public GitHub repos and serve them to coding agents that cite their sources."
+        prog="corpus", description="Index Git repositories and serve them to coding agents that cite their sources."
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {version()}")
     commands = parser.add_subparsers(dest="command", required=True)
-    index = commands.add_parser("index", parents=[common], help="register and index the repos in a slice config")
-    index.add_argument("config", type=Path, nargs="?", default=Path("slice.toml"), help="default: ./slice.toml")
+    index = commands.add_parser("index", parents=[common], help="index a local Git folder or repos from a slice config")
+    index.add_argument(
+        "config",
+        type=Path,
+        nargs="?",
+        default=Path("slice.toml"),
+        metavar="SOURCE",
+        help="Git folder or slice TOML file (default: ./slice.toml)",
+    )
+    _offline_options(index)
+    index.add_argument("--hosted", action="store_true", help="require verified public personal GitHub repos")
     index.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
     index.add_argument(
         "--prune",
@@ -176,6 +201,7 @@ def _parser() -> argparse.ArgumentParser:
         "repos", nargs="+", metavar="CANONICAL_ID", help="registered repos, as `corpus search --repo` names them"
     )
     search = commands.add_parser("search", parents=[common], help="search the index")
+    _offline_options(search)
     search.add_argument("query")
     search.add_argument("-k", type=_hit_count, default=8, help="number of hits (1-100, default 8)")
     search.add_argument(
@@ -208,6 +234,7 @@ def _parser() -> argparse.ArgumentParser:
     exp.add_argument("--out", type=Path, required=True, help="directory for shard-NNNN.jsonl and manifest.json")
     exp.add_argument("--shard-size", type=int, default=100_000, help="chunks per shard file (default: 100000)")
     exp.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
+    exp.add_argument("--hosted", action="store_true", help="require verified public personal GitHub repos")
     emb = commands.add_parser(
         "embed-shards",
         parents=[common],
@@ -255,6 +282,7 @@ def _parser() -> argparse.ArgumentParser:
         help="age threshold for pruning old LanceDB versions during merge (default: 0 for offline merge)",
     )
     mrg.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
+    mrg.add_argument("--hosted", action="store_true", help="require verified public personal GitHub repos")
     stars = commands.add_parser("stars", help="write a slice config from a GitHub user's public stars, for `index`")
     stars.add_argument("login", help="the GitHub user whose stars to list")
     stars.add_argument("--out", type=Path, default=Path("stars.toml"), help="default: ./stars.toml")
@@ -311,6 +339,7 @@ def _parser() -> argparse.ArgumentParser:
     serve = commands.add_parser(
         "serve", parents=[common], help="serve the index to MCP clients over stdio, or Streamable HTTP with --http"
     )
+    _offline_options(serve)
     serve.add_argument(
         "--http", action="store_true", help="serve Streamable HTTP at http://HOST:PORT/mcp instead of stdio"
     )
@@ -577,13 +606,53 @@ def _index(
     prune: bool = False,
     rebuild: bool = False,
     list_skipped: frozenset[str] = frozenset(),
+    local_models: Path | None = None,
+    hosted: bool = False,
 ) -> int:
-    config = load_slice_config(config_path)
+    source = config_path.expanduser()
+    local = source.resolve() if source.is_dir() else None
+    if local_models is not None and local is None:
+        raise IntakeError("--offline requires a local Git folder")
+    if hosted and local is not None:
+        raise IntakeError("--hosted requires a GitHub slice config")
+    if local is not None and prune:
+        raise IntakeError("--prune requires a slice config")
     registry = data_dir / "registry.sqlite"
-    with open_registry(registry) as conn:
-        report = register_slice(conn, config)
-        accepted = {repo.canonical_id for repo in report.accepted}
-        stale = [repo.canonical_id for repo in list_repos(conn) if repo.canonical_id not in accepted] if prune else []
+    token = _github_token() if local is None else None
+    verified_labels = {}
+    ineligible = {}
+    unverified = {}
+    if local is None:
+        config = load_slice_config(config_path)
+        if hosted:
+            config, verified_labels, ineligible, unverified = verify_hosted_slice(
+                config, token, resolve=fetch_repo_labels
+            )
+            for canonical_id, reason in {**ineligible, **unverified}.items():
+                print(f"skipped {canonical_id}: {reason}", file=sys.stderr)
+            if (prune or rebuild) and (unverified or not verified_labels):
+                # Apply confirmed revocations even when the bulk operation cannot proceed.
+                if ineligible:
+                    _forget(list(ineligible), registry, engine or Engine(data_dir))
+                if unverified:
+                    raise IntakeError("--prune and --rebuild require conclusive verification of every hosted candidate")
+        with open_registry(registry) as conn:
+            report = register_slice(conn, config)
+            repos, rejections = report.accepted, report.rejected
+            accepted = {repo.canonical_id for repo in repos}
+            handled = accepted | ineligible.keys()
+            stale = (
+                [repo.canonical_id for repo in list_repos(conn) if repo.canonical_id not in handled] if prune else []
+            )
+        pins = {spec.canonical_id: spec.commit for spec in config.repos}
+        overrides = {spec.canonical_id: list(spec.licence_overrides) for spec in config.repos}
+    else:
+        name = re.sub(r"[^a-z0-9._-]", "-", local.name.lower())[:64].strip(".-") or "repo"
+        digest = hashlib.sha256(os.fsencode(local)).hexdigest()[:32]
+        canonical_id = f"local/git/{name}-{digest}"
+        repos = [Repo(canonical_id, local.as_uri(), "git", "HEAD", None, LicenceClass.U, "unknown")]
+        accepted = {canonical_id}
+        rejections, stale, pins, overrides = [], [], {}, {}
     if prune and not accepted:
         raise IntakeError(
             f"--prune would remove every registered repo, since {config_path} accepts none; "
@@ -595,30 +664,31 @@ def _index(
             "fix the file, or delete the data folder to start over"
         )
     # First, so a folder this engine cannot read is refused before any other output.
-    if rebuild:
+    if local_models is not None:
+        engine = Engine(data_dir, rebuild=rebuild, models_dir=local_models, offline=True)
+        if rebuild:
+            _forget_index_state(registry, accepted, prune)
+    elif rebuild:
         # Before anything is pruned or embedded, and before the registry forgets the index it described.
         engine = Engine(data_dir, rebuild=True)
         _forget_index_state(registry, accepted, prune)
     engine = engine or Engine(data_dir)
-    for rejection in report.rejected:
+    for rejection in rejections:
         print(f"skipped {rejection.spec.canonical_id}: {rejection.reason}", file=sys.stderr)
     _warn_if_unscanned(scan_secrets, prescanned)
     if scan_secrets:
         secret_scan = SecretScan.BETTERLEAKS
     else:
         secret_scan = SecretScan.PRESCANNED if prescanned else SecretScan.UNSCANNED
-    pins = {spec.canonical_id: spec.commit for spec in config.repos}
-    overrides = {spec.canonical_id: list(spec.licence_overrides) for spec in config.repos}
     # Pruning first frees the disk and the index before the long embedding run starts.
-    failed = _forget(stale, registry, engine)
+    failed = len(ineligible) + len(unverified) + _forget([*ineligible, *stale], registry, engine)
     # Trust labels: one GitHub request per repo, with the user's token when there is one. Once GitHub says the
     # hourly budget is spent, the rest of the run would only collect the same refusal.
-    token = _github_token()
-    labels_blocked = False
-    for number, repo in enumerate(report.accepted, start=1):
+    labels_blocked = local is not None or hosted
+    for number, repo in enumerate(repos, start=1):
         # Before the clone: a repo GitHub says is private never reaches the disk. Without a token GitHub answers 404
         # for a private repo, and the clone, which runs with no credentials, fails the same way.
-        labels, why = None, None
+        labels, why = verified_labels.get(repo.canonical_id), None
         if not labels_blocked:
             _host, owner, name = repo.canonical_id.split("/")
             labels, why = fetch_repo_labels(owner, name, token)
@@ -630,11 +700,11 @@ def _index(
             failed += _forget([repo.canonical_id], registry, engine)
             continue
         # Embedding a large repo takes minutes on the CPU, so say which one is running.
-        print(f"indexing {repo.canonical_id} ({number}/{len(report.accepted)})...", file=sys.stderr, flush=True)
+        print(f"indexing {repo.canonical_id} ({number}/{len(repos)})...", file=sys.stderr, flush=True)
         try:
             result = engine.index_repo(
                 repo.canonical_id,
-                repo.url,
+                str(local) if local is not None else repo.url,
                 repo.default_branch,
                 repo.licence_class.value,
                 repo.licence_spdx,
@@ -651,11 +721,13 @@ def _index(
         now = datetime.now(UTC).isoformat(timespec="seconds")
         # A short transaction per repo, so the registry is never locked during a long embedding run.
         with open_registry(registry) as conn:
+            if local is not None:
+                upsert_repo(conn, repo)
             set_head_commit(
                 conn, repo.canonical_id, result.head_commit, secret_scan, commit_date=result.head_commit_date
             )
             # A failed tag listing or label lookup keeps the last known values and the time they were found.
-            if result.upstream_error is None:
+            if local is None and result.upstream_error is None:
                 set_upstream(conn, repo.canonical_id, result.newest_tag, checked_at=now)
             if labels is not None:
                 set_labels(
@@ -931,11 +1003,19 @@ def _chunks(config_path: Path, out: Path, data_dir: Path, scan_secrets: bool = T
     return 1 if failed else 0
 
 
-def _search(query: str, k: int, repos: list[str] | None, data_dir: Path, engine: Engine | None = None) -> int:
+def _search(
+    query: str,
+    k: int,
+    repos: list[str] | None,
+    data_dir: Path,
+    engine: Engine | None = None,
+    *,
+    local_models: Path | None = None,
+) -> int:
     # Paths come from repo authors: bidi controls in one could reorder the line on screen.
     from engineering_corpus.server import show_invisible
 
-    for hit in (engine or _searchable(data_dir)).search(query, k, repos):
+    for hit in (engine or _searchable(data_dir, local_models=local_models)).search(query, k, repos):
         path = show_invisible(hit.path)
         print(f"{hit.score:.3f}  {hit.repo}  {path}:{hit.start_line}-{hit.end_line}  [{hit.licence_class}]")
     return 0
@@ -1030,11 +1110,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prune=args.prune,
                 rebuild=args.rebuild,
                 list_skipped=args.list_skipped,
+                local_models=_local_models(args),
+                hosted=args.hosted,
             )
         if args.command == "remove":
             return _remove(args.repos, args.data_dir)
         if args.command == "search":
-            return _search(args.query, args.k, args.repos, args.data_dir)
+            return _search(args.query, args.k, args.repos, args.data_dir, local_models=_local_models(args))
         if args.command == "chunks":
             return _chunks(args.config, args.out, args.data_dir, scan_secrets=not args.allow_unscanned)
         if args.command == "export-shards":
@@ -1046,6 +1128,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.data_dir,
                 shard_size=args.shard_size,
                 scan_secrets=not args.allow_unscanned,
+                hosted=args.hosted,
+                github_token=_github_token() if args.hosted else None,
             )
         if args.command == "embed-shards":
             from engineering_corpus.shards import embed_shards
@@ -1070,6 +1154,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prune_every=args.prune_every,
                 prune_age_seconds=args.prune_age_seconds,
                 github_token=_github_token(),
+                hosted=args.hosted,
             )
         if args.command == "eval":
             return _eval(args.queries, args.out, args.data_dir, args.baseline, args.tolerance, args.deep)
@@ -1088,6 +1173,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise IntakeError("--token-file applies to the HTTP server: add --http")
         if args.max_queued_seconds is not None and not args.http:
             raise IntakeError("--max-queued-seconds applies to the HTTP server: add --http")
+        local_models = _local_models(args)
         serve(
             args.data_dir,
             http=args.http,
@@ -1099,6 +1185,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             tools=args.tools,
             max_queued_seconds=args.max_queued_seconds,
             deep=not args.no_deep,
+            **({"local_models": local_models} if local_models is not None else {}),
         )
         return 0
     except (IntakeError, EvalError) as exc:
@@ -1157,7 +1244,7 @@ def _demo_search_commands(data_dir: Path) -> str:
     )
 
 
-def _searchable(data_dir: Path) -> Engine:
+def _searchable(data_dir: Path, *, local_models: Path | None = None) -> Engine:
     """The engine over `data_dir` for a search, once something is indexed there.
 
     `corpus search` typed by hand after `corpus demo` looks in the default folder, and the demo's index is in its own:
@@ -1168,6 +1255,8 @@ def _searchable(data_dir: Path) -> Engine:
 
     if not has_indexed_repo(data_dir / "registry.sqlite"):
         raise RuntimeError(f"no repos are indexed in {data_dir}. {_demo_search_commands(data_dir)}")
+    if local_models is not None:
+        return Engine(data_dir, models_dir=local_models, offline=True)
     return Engine(data_dir, models_dir=models_for(data_dir))
 
 

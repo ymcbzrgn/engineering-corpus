@@ -1983,3 +1983,58 @@ async fn an_override_that_matches_no_file_is_reported() {
         .expect("index");
     assert_eq!(report.unmatched_overrides, ["Assets"]);
 }
+
+#[tokio::test]
+async fn local_index_assigns_local_licence_only_to_files_without_a_licence() {
+    let fx = Fixture::with_files(&[
+        ("signer.py", SIGNER),
+        (
+            "restricted.py",
+            "# SPDX-License-Identifier: BUSL-1.1\nprint('restricted')\n",
+        ),
+        ("unknown/LICENSE", "Custom proprietary terms.\n"),
+        ("unknown/walk.rs", WALKER),
+    ]);
+    let source = fx.work.to_str().expect("source path");
+    let store = fx.store().await;
+    let mut repo = fx.repo(source);
+    repo.canonical_id = "local/git/fixture";
+    repo.licence_class = "U";
+    repo.licence_source = "unknown";
+    repo.licence_spdx = None;
+    let clones = fx.tmp.path().join("repos");
+    let report = index_repo(&repo, &clones, &mut HashEmbedder, &store)
+        .await
+        .expect("index local repository");
+    assert_eq!(report.head_commit, git(&fx.work, &["rev-parse", "HEAD"]));
+    assert!(report.newest_tag.is_none());
+    assert!(report.upstream_error.is_none());
+    let files = store.file_rows(repo.canonical_id).await.expect("file licences");
+    let class = |path| {
+        files
+            .iter()
+            .find(|row| row.path == path)
+            .expect("file in index")
+            .licence_class
+            .as_str()
+    };
+    assert_eq!(class("signer.py"), "L");
+    assert_eq!(class("restricted.py"), "R");
+    assert_eq!(class("unknown/walk.rs"), "U");
+
+    write(&fx.work, "LICENSE", "Custom proprietary terms.\n");
+    git(&fx.work, &["add", "LICENSE"]);
+    git(&fx.work, &["commit", "-qm", "add proprietary terms"]);
+    index_repo(&repo, &clones, &mut HashEmbedder, &store)
+        .await
+        .expect("reindex local repository");
+    let files = store.file_rows(repo.canonical_id).await.expect("file licences");
+    assert_eq!(
+        files
+            .iter()
+            .find(|row| row.path == "signer.py")
+            .expect("file in index")
+            .licence_class,
+        "U"
+    );
+}

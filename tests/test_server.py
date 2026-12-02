@@ -2261,3 +2261,30 @@ async def test_the_five_longest_argument_descriptions_are_short_and_still_say_wh
         assert len(description) <= longest, f"{tool}.{argument} is {len(description)} characters: {description}"
         for word in words:
             assert word in description, f"{tool}.{argument} lost {word!r}"
+
+
+async def test_local_licence_serves_a_snippet_with_a_pinned_local_reference() -> None:
+    repo = "local/git/project-" + "038f" * 8
+    hit = FakeHit(repo=repo, licence_class="L", licence_spdx=None, licence_source="local")
+    out = await _call([hit], indexed=(repo,), repos=[repo])
+    data = out["result"]
+    assert isinstance(data, dict)
+    result = data["hits"][0]
+    assert result["snippet"] == hit.text
+    assert result["licence"] == {"class": "L", "spdx": None, "source": "local"}
+    assert result["permalink"] == f"corpus://{repo}/blob/{COMMIT}/{hit.path}#L10-L20"
+    assert "local" in data["licence_verdicts"]["L"].lower()
+
+
+def test_offline_mcp_server_opens_the_engine_with_local_models(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from engineering_corpus import _core, server
+
+    seen = []
+
+    def engine(data_dir: Path, models_dir: Path, *, offline: bool) -> NoEngine:
+        seen.append((data_dir, models_dir, offline))
+        return NoEngine(data_dir, models_dir)
+
+    monkeypatch.setattr(_core, "Engine", engine)
+    server.engine_server(tmp_path, local_models=tmp_path / "models")
+    assert seen == [(tmp_path, tmp_path / "models", True)]

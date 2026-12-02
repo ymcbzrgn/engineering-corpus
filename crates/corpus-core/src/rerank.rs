@@ -4,7 +4,7 @@
 //! padding: padding moves an int8 score by up to 0.03, and over the CI gate one at a time gave nDCG@10 0.960 against
 //! 0.955 for batches of 16, at the same speed and 1.4 GB against 3.3 GB.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use ort::session::Session;
 use ort::value::Tensor;
@@ -46,7 +46,20 @@ impl Reranker {
             repo.get(file)
                 .map_err(|err| EmbedError::Download(format!("{file}: {err}")))
         };
-        let mut tokenizer = Tokenizer::from_file(fetch("tokenizer.json")?)?;
+        Self::from_files(&fetch(MODEL_FILE)?, &fetch("tokenizer.json")?)
+    }
+
+    pub fn gte_local(directory: &Path) -> Result<Self, EmbedError> {
+        use crate::embed::local_model_file;
+
+        Self::from_files(
+            &local_model_file(directory, MODEL_FILE)?,
+            &local_model_file(directory, "tokenizer.json")?,
+        )
+    }
+
+    fn from_files(model_file: &Path, tokenizer_file: &Path) -> Result<Self, EmbedError> {
+        let mut tokenizer = Tokenizer::from_file(tokenizer_file)?;
         // Never the file's own settings: they pad every input to 8,000 tokens, and one pair at that length passed 3.5 GB
         // within a second and, left alone, froze a 16 GB machine (2026-11-01).
         tokenizer.with_padding(None);
@@ -55,7 +68,7 @@ impl Reranker {
             ..TruncationParams::default()
         }))?;
         Ok(Self {
-            session: cpu_session(fetch(MODEL_FILE)?, None)?,
+            session: cpu_session(model_file, None)?,
             tokenizer,
         })
     }

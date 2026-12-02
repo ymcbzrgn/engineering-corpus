@@ -411,6 +411,7 @@ mod bindings {
         data_dir: PathBuf,
         /// Where the models are downloaded to: the data folder's `models/` unless the caller shares one.
         models_dir: PathBuf,
+        offline: bool,
         store: Store,
         embedder: Mutex<Option<Embedder>>,
         tokenizer: Mutex<Option<GraniteTokenizer>>,
@@ -456,13 +457,25 @@ mod bindings {
             Ok(line)
         }
 
+        fn require_local_source(&self, canonical_id: &str) -> PyResult<()> {
+            if self.offline && !canonical_id.starts_with("local/git/") {
+                return Err(PyValueError::new_err("offline indexing requires a local Git source"));
+            }
+            Ok(())
+        }
+
         fn embedder(&self) -> Result<MutexGuard<'_, Option<Embedder>>, String> {
             let mut guard = self
                 .embedder
                 .lock()
                 .map_err(|_| "the embedder lock is poisoned".to_owned())?;
             if guard.is_none() {
-                let model = Embedder::granite(self.models_dir.clone()).map_err(|err| err.to_string())?;
+                let model = if self.offline {
+                    Embedder::granite_local(&self.models_dir)
+                } else {
+                    Embedder::granite(self.models_dir.clone())
+                }
+                .map_err(|err| err.to_string())?;
                 *guard = Some(model);
             }
             Ok(guard)
@@ -474,7 +487,12 @@ mod bindings {
                 .lock()
                 .map_err(|_| "the tokenizer lock is poisoned".to_owned())?;
             if guard.is_none() {
-                let tok = GraniteTokenizer::load(self.models_dir.clone()).map_err(|err| err.to_string())?;
+                let tok = if self.offline {
+                    GraniteTokenizer::load_local(&self.models_dir)
+                } else {
+                    GraniteTokenizer::load(self.models_dir.clone())
+                }
+                .map_err(|err| err.to_string())?;
                 *guard = Some(tok);
             }
             Ok(guard)
@@ -487,7 +505,12 @@ mod bindings {
                 .lock()
                 .map_err(|_| "the reranker lock is poisoned".to_owned())?;
             if guard.is_none() {
-                let model = Reranker::gte(self.models_dir.clone()).map_err(|err| err.to_string())?;
+                let model = if self.offline {
+                    Reranker::gte_local(&self.models_dir.join("reranker"))
+                } else {
+                    Reranker::gte(self.models_dir.clone())
+                }
+                .map_err(|err| err.to_string())?;
                 *guard = Some(model);
             }
             Ok(guard)
@@ -584,8 +607,14 @@ mod bindings {
         /// that fixes it; `rebuild=True` drops its index first, for `corpus index --rebuild`. `models_dir`
         /// moves the model downloads out of the data folder, so that two folders share one copy.
         #[new]
-        #[pyo3(signature = (data_dir, rebuild = false, models_dir = None))]
-        fn new(py: Python<'_>, data_dir: PathBuf, rebuild: bool, models_dir: Option<PathBuf>) -> PyResult<Self> {
+        #[pyo3(signature = (data_dir, rebuild = false, models_dir = None, *, offline = false))]
+        fn new(
+            py: Python<'_>,
+            data_dir: PathBuf,
+            rebuild: bool,
+            models_dir: Option<PathBuf>,
+            offline: bool,
+        ) -> PyResult<Self> {
             let uri = data_dir.join("index");
             let uri = uri
                 .to_str()
@@ -606,6 +635,7 @@ mod bindings {
             .map_err(format_err)?;
             Ok(Self {
                 models_dir: models_dir.unwrap_or_else(|| data_dir.join("models")),
+                offline,
                 data_dir,
                 store,
                 embedder: Mutex::new(None),
@@ -662,6 +692,7 @@ mod bindings {
             commit: Option<String>,
             scan_secrets: bool,
         ) -> PyResult<Vec<(String, String)>> {
+            self.require_local_source(&canonical_id)?;
             let clones = self.data_dir.join("repos");
             py.detach(|| {
                 let guard = self.tokenizer().map_err(PyRuntimeError::new_err)?;
@@ -752,6 +783,7 @@ mod bindings {
             scan_secrets: bool,
             licence_overrides: Vec<(String, String)>,
         ) -> PyResult<IndexReport> {
+            self.require_local_source(&canonical_id)?;
             let clones = self.data_dir.join("repos");
             let report = py.detach(|| {
                 let repo = RepoToIndex {
@@ -815,6 +847,7 @@ mod bindings {
             commit: Option<String>,
             scan_secrets: bool,
         ) -> PyResult<ChunkExport> {
+            self.require_local_source(&canonical_id)?;
             let clones = self.data_dir.join("repos");
             let prepared = py.detach(|| {
                 let guard = self.embedder().map_err(PyRuntimeError::new_err)?;

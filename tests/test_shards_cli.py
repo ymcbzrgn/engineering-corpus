@@ -6,7 +6,12 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from engineering_corpus import _onnxruntime
+import pytest
+
+from engineering_corpus import _onnxruntime, cli, shards
+from engineering_corpus.github import RepoLabels, fetch_repo_labels
+from engineering_corpus.intake import load_slice_config, register_slice
+from engineering_corpus.registry import SecretScan, list_repos, open_registry, set_head_commit
 from engineering_corpus.shards import embed_shards, export_shards, merge_shards
 
 
@@ -49,6 +54,7 @@ class _FakeEngine:
         self.missing_by_repo = missing_by_repo
         self.embed_shard_calls: list[tuple[str, str]] = []
         self.merge_calls: list[tuple[str, list[str]]] = []
+        self.removed: list[str] = []
         self.prune_calls: list[int] = []
         self.embed_texts_calls: list[int] = []
 
@@ -92,6 +98,9 @@ class _FakeEngine:
     def prune_old_versions(self, older_than_seconds: int = 604800) -> tuple[int, int]:
         self.prune_calls.append(older_than_seconds)
         return (1, 1_000_000)
+
+    def remove_repo(self, canonical_id: str) -> None:
+        self.removed.append(canonical_id)
 
 
 def test_export_embed_and_merge_shards_workflow(tmp_path: Path, monkeypatch) -> None:
@@ -155,6 +164,51 @@ def test_export_embed_and_merge_shards_workflow(tmp_path: Path, monkeypatch) -> 
     assert dict(engine.merge_calls)["github.com/example/two"] == ["shard-0000.ecvec", "shard-0001.ecvec"]
     # 4 repos with prune_every=2 -> mid-run at repo 2 and repo 4 + final prune = 3 calls, all with age 0.
     assert engine.prune_calls == [0, 0, 0]
+
+
+@pytest.mark.parametrize(
+    ("prune", "temporary", "missing"),
+    [(False, False, False), (True, False, False), (True, True, False), (False, False, True)],
+)
+def test_hosted_merge_evicts_confirmed_repos_and_preserves_unverified_ones(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prune: bool, temporary: bool, missing: bool
+) -> None:
+    revoked = "github.com/example/revoked"
+    remaining = "github.com/example/remaining"
+    config = tmp_path / "slice.toml"
+    _write_slice(config, [(repo, f"https://{repo}") for repo in (revoked, remaining)])
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    data = tmp_path / "data"
+    registry = data / "registry.sqlite"
+    with open_registry(registry) as conn:
+        register_slice(conn, load_slice_config(config))
+        for repo in (revoked, remaining):
+            set_head_commit(conn, repo, "b" * 40, SecretScan.BETTERLEAKS)
+
+    engine = _FakeEngine({})
+    monkeypatch.setattr(shards, "_open_engine", lambda _: engine)
+    monkeypatch.setattr(cli, "_github_token", lambda: None)
+    organization = RepoLabels(archived=False, pushed_at=None, owner_type="Organization", public_confirmed=True)
+    public = RepoLabels(archived=False, pushed_at=None, owner_type="User", public_confirmed=True)
+    answers = {
+        "revoked": fetch_repo_labels("example", "revoked", fetch=lambda url, headers: (404, {}, b""))
+        if missing
+        else (organization, None),
+        "remaining": (None, "offline: timed out") if temporary else (public, None),
+    }
+    monkeypatch.setattr(shards, "fetch_repo_labels", lambda owner, name, token: answers[name])
+
+    argv = ["merge-shards", str(config), "--vectors-dir", str(vectors), "--data-dir", str(data), "--hosted"]
+    if prune:
+        argv.append("--prune")
+    assert cli.main(argv) == (2 if temporary else 1)
+    assert engine.removed == [revoked]
+    assert engine.merge_calls == ([] if temporary else [(remaining, [])])
+    with open_registry(registry) as conn:
+        assert [(repo.canonical_id, repo.head_commit) for repo in list_repos(conn)] == [
+            (remaining, ("b" if temporary else "a") * 40)
+        ]
 
 
 def test_embed_shards_speed_gate_aborts_when_projected_hours_exceed_cap(tmp_path: Path, monkeypatch) -> None:

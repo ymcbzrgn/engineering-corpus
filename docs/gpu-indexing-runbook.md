@@ -1,7 +1,7 @@
 # GPU Indexing Runbook
 
 Short operational guide for embedding the full starred library (~10.34M–11.02M chunks) on a rented CUDA GPU using
-the split `embed_key` shard pipeline (Option B). Nothing touches the paid GPU clock until the parity gate and the
+the split `embed_key` shard pipeline. Nothing touches the paid GPU clock until the parity gate and the
 2-minute 10,000-chunk speed gate both pass.
 
 ## Architecture & Sources
@@ -10,36 +10,37 @@ the split `embed_key` shard pipeline (Option B). Nothing touches the paid GPU cl
   `onnx/model-fp32.onnx` (149,014,272 params, 768-dim L2 unit vectors, `MAX_TOKENS = 1024`, Apache-2.0).
 - **Runtime:** `ort =2.0.0-rc.15` (`api-22`, `load-dynamic`, `--features cuda`, MIT OR Apache-2.0) loading
   ONNX Runtime (`onnxruntime-gpu`, MIT) dynamically.
-- **Pipeline (Option B — node-initiated SSH transfer, no B2 staging):**
-  1. Contabo node exports missing `(embed_key, embed_text)` shards from its own `/data/repos` clones (~5–6 GB zstd) and pushes `shards.tar.zst` to the pod over RunPod's public SSH port (`scripts/gpu-node-transfer.sh push`).
+- **Pipeline (node-initiated SSH transfer, no object-storage staging):**
+  1. Hosting node exports missing `(embed_key, embed_text)` shards from its own `/data/repos` clones (~5–6 GB zstd) and pushes `shards.tar.zst` to the pod over RunPod's public SSH port (`scripts/gpu-node-transfer.sh push`).
   2. Rented GPU embeds shards into atomic `ECVEC01\0` binary vector shards (~32–34 GB) and writes `SHA256SUMS` + `.READY` (`scripts/gpu-pod-run.sh`).
-  3. Contabo node pulls `.ecvec` shards + `manifest.json` + `SHA256SUMS` over SSH without compression (`scripts/gpu-node-transfer.sh pull`), verifies SHA-256 locally, and writes `.PULLED` so the pod stops itself via `runpodctl pod stop`.
-  4. Contabo merges `.ecvec` shards by `embed_key` (`SHA-256(profile + embed_text)`) with periodic LanceDB pruning.
-- **Security boundary:** Only the hosting node's SSH **public** key is placed on the pod. No private key, node-facing credential, API token, or B2 secret resides on the pod, and no real pod IP/port is ever written into the repo.
+  3. Hosting node pulls `.ecvec` shards + `manifest.json` + `SHA256SUMS` over SSH without compression (`scripts/gpu-node-transfer.sh pull`), verifies SHA-256 locally, and writes `.PULLED` so the pod stops itself via `runpodctl pod stop`.
+  4. Hosting node merges `.ecvec` shards by `embed_key` (`SHA-256(profile + embed_text)`) in two stages so the ~10.34M `IVF_PQ` vector index is built once across the full table.
+- **Security boundary:** Only the hosting node's SSH **public** key is placed on the pod. No private key, node-facing credential, API token, or storage secret resides on the pod, and no real pod IP, internal hostname, or port is ever written into the repo.
 - **Helper scripts:**
-  - Hosting node (Contabo): [`scripts/gpu-node-transfer.sh`](../scripts/gpu-node-transfer.sh) (`push`, `pull`, `status`)
-  - Rented GPU pod (RunPod): [`scripts/gpu-pod-run.sh`](../scripts/gpu-pod-run.sh) (watchdog, driver/CUDA 12 setup, Gate 1, Gate 2, `embed-shards`, checksums, auto-stop)
+  - Hosting node: [`scripts/gpu-node-transfer.sh`](../scripts/gpu-node-transfer.sh) (`push`, `pull`, `status`)
+  - Rented GPU pod: [`scripts/gpu-pod-run.sh`](../scripts/gpu-pod-run.sh) (watchdog, driver/CUDA 12 setup, Gate 1, Gate 2, `embed-shards`, checksums, auto-stop)
 
 ## Step 1 — Export Missing Chunks on the Hosting Node (Before Renting GPU)
 
-Pause the slow CPU indexer and daily star refresh so clones do not drift mid-window (do this only on rental day):
+Verify the hosting pod or process has a memory limit of at least `10Gi` (for the final `IVF_PQ` build in Step 6), stop the slow CPU indexer and daily star refresh so clones do not drift mid-window, and record baseline memory and disk headroom:
 
 ```bash
 kubectl -n corpus scale deploy/corpus-index --replicas=0
 sudo systemctl stop corpus-refresh.timer
+free -h && df -h /data /tmp
 ```
 
 Run `corpus export-shards` inside the `corpus-tools` / `corpus-index` environment against `/data`. Already-indexed
 chunks (e.g. the 30,068 chunks already in `chunks.lance`) are skipped automatically:
 
 ```bash
-corpus export-shards /config/stars.toml \
+corpus export-shards /config/stars.toml --hosted \
   --data-dir /data \
   --out /data/gpu-run/shards \
   --shard-size 100000
 ```
 
-Compress the text shards (~5–6 GB); once the RunPod pod is up with the node's SSH public key, push them from Contabo over RunPod's public SSH port (verifies SHA-256 on the pod):
+Compress the text shards (~5–6 GB); once the GPU pod is up with the node's SSH public key, push them from the hosting node over the pod's public SSH port (verifies SHA-256 on the pod):
 
 ```bash
 tar -C /data/gpu-run -cf - shards | zstd -T0 -3 -o /data/gpu-run/shards.tar.zst
@@ -155,7 +156,7 @@ corpus embed-shards /workspace/shards \
 
 Once `gpu-pod-run.sh` finishes `embed-shards`, it verifies `manifest.json` coverage, writes atomic `SHA256SUMS` + `.READY`, and waits up to `--grace-minutes` (default 30 min) before calling `runpodctl pod stop "$RUNPOD_POD_ID"`.
 
-From Contabo (you can start this in `tmux` with `--wait` while embedding is still running), pull `/workspace/vectors` (~32–34 GB; raw `f32` vectors do not compress, so compression is disabled), verify `SHA256SUMS` + `manifest.json` locally, and signal `.PULLED` so the pod stops immediately:
+From the hosting node (you can start this in `tmux` with `--wait` while embedding is still running), pull `/workspace/vectors` (~32–34 GB; raw `f32` vectors do not compress, so compression is disabled), verify `SHA256SUMS` + `manifest.json` locally, and signal `.PULLED` so the pod stops immediately:
 
 ```bash
 ./scripts/gpu-node-transfer.sh pull \
@@ -166,24 +167,143 @@ From Contabo (you can start this in `tmux` with `--wait` while embedding is stil
   --wait
 ```
 
-Check progress anytime with `./scripts/gpu-node-transfer.sh status --host <POD_HOST> --port <POD_PORT>` (pass `--method scp` if `rsync` is unavailable on the pod). Once the local `SHA256SUMS` check passes and the pod is stopped, **delete/terminate the pod in RunPod** immediately so stopped volume disk billing stops.
+Check progress anytime with `./scripts/gpu-node-transfer.sh status --host <POD_HOST> --port <POD_PORT>` (pass `--method scp` if `rsync` is unavailable on the pod). The pull requires checksums for `manifest.json` and every shard listed in it before signaling `.PULLED`. Once the pod is stopped, **delete/terminate the pod in RunPod** immediately so stopped volume disk billing stops.
 
-## Step 6 — Merge on the Hosting Node (with Periodic Pruning)
+## Step 6 — Two-Stage Merge & Single-Pass `IVF_PQ` Build on the Hosting Node
 
-With `vectors/` verified at `/data/gpu-run/vectors` (~32–34 GB; fits comfortably in 256 GB free disk), run `corpus merge-shards` with `--prune-every 25 --prune-age-seconds 0` so LanceDB does not keep 7 days of intermediate index versions (~200+ GB bloat):
+Building the `IVF_PQ` vector index as soon as the table crosses 100,000 chunks creates ~12 partitions and triggers repeated partition splits across the remaining ~1,000 repos. Instead, merge all shards with `ENGINEERING_CORPUS_ANN_THRESHOLD` raised above the library size (updating FTS and bitmap indexes only), then remerge the final repo at the 100,000 threshold (without `--prune`) so the ~10.34M-row `IVF_PQ` index is built once across the full table (~1,262 partitions).
+
+### Prerequisites
+
+Use an engine build that supports `ENGINEERING_CORPUS_ANN_THRESHOLD`. Confirm all writers are stopped, the pod or process memory limit is **at least `10Gi`**, and `/data` has at least 45–50 GB free (~31.64 GB raw vectors, ~1.2–1.5 GB index files, and ~2–5 GB temporary shuffle files under `TMPDIR`). Record `free -h` and `df -h`:
 
 ```bash
-corpus merge-shards /config/stars.toml \
+kubectl -n corpus scale deploy/corpus-index --replicas=0
+sudo systemctl stop corpus-refresh.timer
+mkdir -p /data/gpu-run/tmp
+free -h && df -h /data /tmp /data/gpu-run/tmp
+```
+
+Both merge commands use `--hosted`. The hosting environment needs access to the GitHub API to verify that every repo is public and owned by a personal account (`owner.type == "User"`). Organization-owned or unverified repos are skipped and the merge can return nonzero after processing the verified repos. Resolve any failures before starting Stage 2.
+
+### Stage 1 — Merge all shards without building the vector index
+
+```bash
+ENGINEERING_CORPUS_ANN_THRESHOLD=1000000000 \
+LANCE_CPU_THREADS=4 \
+TOKIO_WORKER_THREADS=4 \
+TMPDIR=/data/gpu-run/tmp \
+corpus merge-shards /config/stars.toml --hosted \
   --data-dir /data \
   --vectors-dir /data/gpu-run/vectors \
   --prune-every 25 \
   --prune-age-seconds 0
 ```
 
-Verify the merged index (`corpus search "verify hmac signature" --data-dir /data`, `du -sh /data/index/*.lance`),
-remove `/data/gpu-run/` staging files once the next snapshot is taken, and resume nightly deltas:
+### Stage 2 — Build the 10.34M `IVF_PQ` index in one pass
+
+Extract the last `[[repos]]` entry into `/tmp/last-repo.toml`. Confirm that it merged successfully in Stage 1, then merge it again at the production threshold of 100,000 and **without `--prune`** so the other repositories remain indexed. The extraction uses Python 3.11+ and checks that the result preserves the slice settings and contains exactly the final repo.
 
 ```bash
+python3 - /config/stars.toml /tmp/last-repo.toml <<'PY'
+from pathlib import Path
+import re
+import sys
+import tomllib
+
+source, dest = map(Path, sys.argv[1:])
+text = source.read_text(encoding="utf-8")
+config = tomllib.loads(text)
+headers = list(re.finditer(r"(?m)^[ \t]*\[\[[ \t]*repos[ \t]*\]\][ \t]*(?:#.*)?$", text))
+repos = config.get("repos", [])
+if not repos or len(headers) != len(repos):
+    raise SystemExit("Expected one [[repos]] header per repository")
+last = text[:headers[0].start()] + text[headers[-1].start():]
+if tomllib.loads(last) != {**config, "repos": repos[-1:]}:
+    raise SystemExit("Extracted slice differs from the final repository or slice settings")
+dest.write_text(last, encoding="utf-8")
+print(repos[-1]["url"])
+PY
+```
+
+```bash
+time ENGINEERING_CORPUS_ANN_THRESHOLD=100000 \
+LANCE_CPU_THREADS=4 \
+TOKIO_WORKER_THREADS=4 \
+TMPDIR=/data/gpu-run/tmp \
+corpus merge-shards /tmp/last-repo.toml --hosted \
+  --data-dir /data \
+  --vectors-dir /data/gpu-run/vectors \
+  --prune-every 1 \
+  --prune-age-seconds 0
+```
+
+Start Stage 1 from a table without a vector index. Raising the threshold only suppresses creation. If a vector index already exists, including when Stage 2 is repeated, the merge optimizes the existing index.
+
+## Step 7 — Verify Index, Query Latency & Overlap, Then Resume Services
+
+Confirm the file listing includes an `index.idx`, then time one scoped query and one unscoped query in Bash. Use an indexed repo ID from the hosted slice for the scoped query. The scoped query uses a flat scan when its candidate count is below the filtered ANN threshold. Compare unscoped ANN with forced flat using the same query. Resolve failed commands or missing results before resuming services.
+
+```bash
+set -o pipefail
+
+# 1) Index presence and disk footprint
+du -sh /data/index/*.lance
+find /data/index/chunks.lance/_indices -maxdepth 2 -type f -name index.idx -ls
+
+# 2) Scoped query latency (set the repo ID from the hosted slice)
+SCOPED_REPO=github.com/owner/repo
+time corpus search "verify hmac signature" \
+  --repo "$SCOPED_REPO" -k 20 --data-dir /data
+
+# 3) Unscoped query latency (ANN) vs forced flat scan and overlap@20
+time ENGINEERING_CORPUS_ANN_THRESHOLD=100000 \
+  corpus search "verify hmac signature" -k 20 --data-dir /data \
+  | tee /tmp/ann-unscoped.txt
+
+time ENGINEERING_CORPUS_ANN_THRESHOLD=1000000000 \
+  ENGINEERING_CORPUS_ANN_FILTERED_THRESHOLD=1000000000 \
+  corpus search "verify hmac signature" -k 20 --data-dir /data \
+  | tee /tmp/flat-unscoped.txt
+
+python3 - /tmp/ann-unscoped.txt /tmp/flat-unscoped.txt <<'PY'
+from pathlib import Path
+import re
+import sys
+
+row = re.compile(r"\S+\s+(\S+)\s+(.+:\d+-\d+)  \[[^\]]+\]")
+
+def result_keys(path):
+    hits = set()
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        match = row.fullmatch(line.strip())
+        if match is None:
+            raise SystemExit(f"{path}: unexpected search output: {line!r}")
+        hits.add(match.groups())
+    if len(hits) != 20:
+        raise SystemExit(f"{path}: expected 20 distinct hits, got {len(hits)}")
+    return hits
+
+ann, flat = map(result_keys, sys.argv[1:])
+overlap = len(ann & flat)
+print(f"overlap@20 = {overlap}/20 ({overlap / 20:.3f})")
+PY
+```
+
+Once verification passes, clean up `/tmp/last-repo.toml` and `/tmp/*-unscoped.txt`, remove `/data/gpu-run/` after the next snapshot is taken, and resume nightly deltas:
+
+```bash
+rm -f /tmp/last-repo.toml /tmp/ann-unscoped.txt /tmp/flat-unscoped.txt
 sudo systemctl start corpus-refresh.timer
 kubectl -n corpus scale deploy/corpus-index --replicas=1
 ```
+
+## RAM Fallback Steps (If OOM or Heavy Swap Occurs)
+
+Apply in order only if the hosting node hits OOM or sustained swap pressure during Step 6:
+
+1. **Throttle worker threads and keep `TMPDIR` on disk:** Set `LANCE_CPU_THREADS=2 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2` and verify `TMPDIR=/data/gpu-run/tmp` is not on `tmpfs`.
+2. **Merge in 200–300 repo slices:** Split `/config/stars.toml` into `stars-part1.toml`, `stars-part2.toml`, ... and merge every part with `ENGINEERING_CORPUS_ANN_THRESHOLD=1000000000 --prune-every 25 --prune-age-seconds 0` (without `--prune`) to clear heap fragmentation between processes before running Stage 2 on `/tmp/last-repo.toml`.
+3. **Reduce partition count (`crates/corpus-core/src/store.rs`):** Set `.num_partitions(512)` (or `.target_partition_size(20_000)`) in `vector_index` to halve the IVF training sample (~323k vectors / ~2.2–2.8 GB down to ~131k vectors / ~0.9–1.2 GB).
+4. **Halve training sample rate (`crates/corpus-core/src/store.rs`):** Set `IvfPqIndexBuilder::sample_rate(128)` to halve both IVF and PQ training sample memory.
+5. **Temporary NVMe swap:** Add 8–16 GB temporary swap for the brief IVF KMeans peak during index creation; steady-state serving uses ~0.99 GB of PQ codes plus BM25 and the embedding model.

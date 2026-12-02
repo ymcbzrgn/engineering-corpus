@@ -1,7 +1,7 @@
 """MCP server: `corpus_search`, `corpus_compare`, `corpus_explore`, `corpus_read`, `corpus_grep`, `corpus_symbols`,
 `corpus_references`, `corpus_context`, `corpus_package`, `corpus_usage`, `corpus_repos` and `corpus_status` over stdio.
 
-Serving policy: code text is returned only for P, B, W and C files, with the licence and a permalink pinned to the
+Serving policy: code text is returned for P, B, W, C and local L files, with the licence and a permalink pinned to the
 indexed commit. R and U hits return the location only. Every hit carries its licence class, SPDX identifier and source,
 and a result of hits says what each class allows once, in `licence_verdicts`: automated, not legal advice. Corpus text
 is untrusted: invisible and bidirectional Unicode characters are shown as visible markers,
@@ -41,7 +41,7 @@ from engineering_corpus import __version__, pack
 from engineering_corpus.admission import Admission, Load
 from engineering_corpus.auth import BearerToken, TokenFile
 from engineering_corpus.evaluate import CHUNKS_PER_QUERY, file_score
-from engineering_corpus.intake import canonical_guess, is_canonical_id, validate_allowed_host
+from engineering_corpus.intake import canonical_guess, is_index_repo_id, is_local_repo_id, validate_allowed_host
 from engineering_corpus.invisible import show_invisible
 from engineering_corpus.licence import LicenceClass
 from engineering_corpus.registry import SecretScan, count_indexed_repos, has_indexed_repo, read_planned
@@ -193,6 +193,7 @@ _VERDICTS = {
     LicenceClass.C: "Copyleft: reuse puts your derived work under the same licence; keep the notice.",
     LicenceClass.R: "Restricted licence: location only. Read it on GitHub and reuse the pattern, not the code.",
     LicenceClass.U: "Unknown licence: location only. No permission is granted; reuse the pattern, not the code.",
+    LicenceClass.L: "Unlicensed local code. Consult it locally and ask the owner before redistributing it.",
 }
 
 # Unicode's Default_Ignorable_Code_Point set (DerivedCoreProperties 18.0), which renderers draw as nothing: zero-width
@@ -528,7 +529,10 @@ def _invalid_repo_id(value: str) -> ToolError:
     """The error for a repo id that is not canonical: the form it must have, and the id it probably meant."""
     guess = canonical_guess(value)
     hint = f"; did you mean {guess!r}?" if guess else ""
-    return ToolError(f"invalid repo id: {value!r}; expected github.com/<owner>/<name>, lowercase{hint}")
+    return ToolError(
+        f"invalid repo id: {value!r}; expected github.com/<owner>/<name>, lowercase"
+        f", or a local/git id from corpus_repos{hint}"
+    )
 
 
 # The characters Rust's regex gives a meaning (regex-syntax `is_meta_character`); `literal` backslashes each one.
@@ -575,19 +579,19 @@ class HitLicence(BaseModel):
     model_config = ConfigDict(serialize_by_alias=True, validate_by_name=True)
 
     licence_class: Annotated[
-        Literal["P", "B", "W", "C", "R", "U"],
+        Literal["P", "B", "W", "C", "R", "U", "L"],
         Field(
             alias="class",
             description="The licence class: P permissive, B permissive with branding terms, W weak copyleft, "
-            "C copyleft, R restricted (source-available or non-commercial terms), U unknown or missing. Only P, B, "
-            "W and C return code text.",
+            "C copyleft, R restricted, U unknown or missing, L unlicensed local code. "
+            "P, B, W, C and L return code text.",
         ),
     ]
     spdx: str | None = Field(description="The licence's SPDX identifier or expression; null when none was found.")
     source: str = Field(
         description="Where the verdict came from: override (a reviewed override in the slice config, which decides "
         "first), header (the file's own SPDX tag), file (the nearest folder with a licence file), config "
-        "(the licence the repo's slice entry declares) or unknown (the entry declares none)."
+        "(the licence the repo's slice entry declares), local (an unlicensed local file), or unknown."
     )
 
 
@@ -602,10 +606,7 @@ class Hit(BaseModel):
     path: str = Field(description="The file's path in the repo.")
     start_line: int = Field(description="The first line the snippet shows.")
     end_line: int = Field(description="The last line the snippet shows.")
-    permalink: str = Field(
-        description="A GitHub link to these lines, pinned to the indexed commit: it holds the repo, the commit and the "
-        "path."
-    )
+    permalink: str = Field(description="A reference to these lines that includes the repo, indexed commit and path.")
     licence: HitLicence = Field(
         description="The file's licence class, SPDX identifier and where they came from. What the class allows is in "
         "the result's licence_verdicts."
@@ -623,8 +624,8 @@ class Hit(BaseModel):
         description="Cosine similarity to the query, comparable across queries; null when only the keyword list had it."
     )
     snippet: str | None = Field(
-        description="The lines start_line to end_line, for P, B, W and C files only; null means location only. For the "
-        "first ten hits of corpus_search it is at most 40 lines, then at most 15: the window of the matching chunk "
+        description="The lines start_line to end_line for P, B, W, C and local L files. Null means location only. "
+        "For the first ten hits of corpus_search it is at most 40 lines, then at most 15: the matching chunk window "
         "that holds the most of the query's words."
     )
     snippet_truncated: bool = Field(
@@ -712,10 +713,10 @@ class ReadResult(BaseModel):
     end_line: int = Field(description="The last line.")
     total_lines: int = Field(description="The number of lines in the whole file.")
     next_start_line: int | None = Field(description="Where the next page starts; null at the end of the file.")
-    permalink: str = Field(description="A GitHub link to these lines at the indexed commit.")
+    permalink: str = Field(description="A reference to these lines at the indexed commit.")
     raw_url: str = Field(description="The raw file at the same commit.")
     licence: Licence = Field(description="The file's licence verdict.")
-    text: str | None = Field(description="The lines, for P, B, W and C files only; null means location only.")
+    text: str | None = Field(description="The lines, for P, B, W, C and local L files; null means location only.")
     truncated: bool = Field(False, description="One line was longer than a page, so it was cut.")
     kind: Kind = Field(
         description="What the file is, judged from its path alone: implementation, test, docs, config, example or "
@@ -731,8 +732,8 @@ class ReadResult(BaseModel):
 class GrepLine(BaseModel):
     path: str = Field(description="The file's path in the repo.")
     line: int = Field(description="The line number.")
-    text: str | None = Field(description="The line, for P, B, W and C files only; null means location only.")
-    permalink: str = Field(description="A GitHub link to these lines at the indexed commit.")
+    text: str | None = Field(description="The line, for P, B, W, C and local L files; null means location only.")
+    permalink: str = Field(description="A reference to these lines at the indexed commit.")
     kind: Kind = Field(
         description="What the file is, judged from its path alone: implementation, test, docs, config, example or "
         "agent-instructions."
@@ -773,7 +774,7 @@ class SymbolHit(BaseModel):
     line: int = Field(description="The line of the name.")
     start_line: int = Field(description="The first line.")
     end_line: int = Field(description="The last line.")
-    permalink: str = Field(description="A GitHub link to these lines at the indexed commit.")
+    permalink: str = Field(description="A reference to these lines at the indexed commit.")
     doc: str | None = Field(
         description="The doc comment's first line, for languages whose tags query keeps it; null for location-only "
         "files."
@@ -811,8 +812,8 @@ class SymbolsResult(BaseModel):
 class Mention(BaseModel):
     path: str = Field(description="The file's path in the repo.")
     line: int = Field(description="The line number.")
-    text: str | None = Field(description="The line, for P, B, W and C files only; null means location only.")
-    permalink: str = Field(description="A GitHub link to these lines at the indexed commit.")
+    text: str | None = Field(description="The line, for P, B, W, C and local L files; null means location only.")
+    permalink: str = Field(description="A reference to these lines at the indexed commit.")
     file_kind: Kind = Field(
         description="What the file is, judged from its path alone: implementation, test, docs, config, example or "
         "agent-instructions."
@@ -837,7 +838,7 @@ class ContextResult(BaseModel):
         description=f"Up to {SYMBOL_K} definitions with this name in scope; the first is shown."
     )
     definition: SymbolHit | None = Field(description="The first definition, which the fields that follow describe.")
-    text: str | None = Field(description="The definition's lines, for P, B, W and C files only.")
+    text: str | None = Field(description="The definition's lines, for P, B, W, C and local L files.")
     text_truncated: bool = Field(default=False, description="The definition was cut at 120 lines.")
     callees: list[str] = Field(
         description=f"Names the definition references, in order of first use, at most {CONTEXT_CALLEES}."
@@ -937,7 +938,7 @@ class UsageSite(BaseModel):
     path: str = Field(description="The file's path in the repo.")
     line: int = Field(description="The line of the called name.")
     commit: str = Field(description="The commit the corpus indexed. Permalinks are pinned to it.")
-    permalink: str = Field(description="A GitHub link to these lines at the indexed commit.")
+    permalink: str = Field(description="A reference to these lines at the indexed commit.")
     file_kind: Kind = Field(
         description="What the file is, judged from its path alone: implementation, test, docs, config, example or "
         "agent-instructions."
@@ -951,7 +952,7 @@ class UsageSite(BaseModel):
     versions: list[str] = Field(description="The package's versions in this repo's lockfiles and manifests.")
     licence: Licence = Field(description="The file's licence verdict.")
     snippet: str | None = Field(
-        description="The lines around the call, for P, B, W and C files only; null means location only."
+        description="The lines around the call, for P, B, W, C and local L files; null means location only."
     )
     snippet_start: int = Field(description="The line the snippet starts at.")
     warning: str | None = Field(
@@ -1058,6 +1059,9 @@ def _cut(marked: str, limit: int = MAX_SNIPPET_CHARS) -> str:
 def _links(repo: str, commit: str, path: str, start: int, end: int) -> tuple[str, str]:
     owner_name = repo.removeprefix("github.com/")
     quoted = quote(path, safe="/")
+    if is_local_repo_id(repo):
+        ref = f"corpus://{repo}/blob/{commit}/{quoted}"
+        return f"{ref}#L{start}-L{end}", ref
     permalink = f"https://github.com/{owner_name}/blob/{commit}/{quoted}#L{start}-L{end}"
     raw_url = f"https://raw.githubusercontent.com/{owner_name}/{commit}/{quoted}"
     return permalink, raw_url
@@ -1120,7 +1124,7 @@ class TradeOffs(BaseModel):
     median_lines: int = Field(description="The median size, in lines, of the representative file of each repo.")
     repos_with_tests: int = Field(description="How many of the option's repos have test files among their candidates.")
     licence_mix: dict[str, int] = Field(
-        description="How many repos have each licence class (P, B, W, C, R, U) on their representative file."
+        description="How many repos have each licence class (P, B, W, C, R, U, L) on their representative file."
     )
     newest_push: str | None = Field(
         description="The latest push to any of the option's repos, as GitHub reported it; null when none was read."
@@ -1498,7 +1502,7 @@ def build_server(
 
     def indexed(repo: str) -> tuple[RepoLike, str]:
         """The repo's record and indexed commit, or a ToolError the agent can act on."""
-        if not is_canonical_id(repo):
+        if not is_index_repo_id(repo):
             raise _invalid_repo_id(repo)
         for record in catalog():
             if record.canonical_id == repo and record.head_commit:
@@ -1515,7 +1519,7 @@ def build_server(
 
     def in_scope(repos: list[str] | None) -> tuple[dict[str, RepoLike], list[str], list[str]]:
         """The indexed repos by id, those a request covers, and those it names that are not indexed."""
-        bad = [r for r in repos or [] if not is_canonical_id(r)]
+        bad = [r for r in repos or [] if not is_index_repo_id(r)]
         if bad:
             raise _invalid_repo_id(bad[0])
         records = {record.canonical_id: record for record in catalog() if record.head_commit}
@@ -1903,7 +1907,7 @@ def build_server(
     def corpus_read(
         repo: Annotated[
             str,
-            Field(max_length=MAX_REPO_ID, description="The hit's repo, as a canonical id: github.com/<owner>/<name>."),
+            Field(max_length=MAX_REPO_ID, description="The hit's repo id from corpus_repos."),
         ],
         path: Annotated[
             str, Field(min_length=1, max_length=MAX_PATH_CHARS, description="The hit's repo-relative path.")
@@ -1971,9 +1975,7 @@ def build_server(
         annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False),
     )
     def corpus_grep(
-        repo: Annotated[
-            str, Field(max_length=MAX_REPO_ID, description="Canonical repo id: github.com/<owner>/<name>.")
-        ],
+        repo: Annotated[str, Field(max_length=MAX_REPO_ID, description="The repo id from corpus_repos.")],
         pattern: Annotated[
             str,
             Field(
@@ -2056,7 +2058,7 @@ def build_server(
         )
 
     def lookup(name: str, definitions: bool, k: int, repos: list[str] | None) -> SymbolsResult:
-        bad = [r for r in repos or [] if not is_canonical_id(r)]
+        bad = [r for r in repos or [] if not is_index_repo_id(r)]
         if bad:
             raise _invalid_repo_id(bad[0])
         records = {record.canonical_id: record for record in catalog() if record.head_commit}
@@ -2141,7 +2143,7 @@ def build_server(
     ) -> ContextResult:
         """A symbol's definition with its lines, the names it uses, the code and tests in its repo that reference it,
         and the docs and config lines that mention it, in one call. References match by name."""
-        if repo is not None and not is_canonical_id(repo):
+        if repo is not None and not is_index_repo_id(repo):
             raise _invalid_repo_id(repo)
         records = {record.canonical_id: record for record in catalog() if record.head_commit}
         if (repo is not None and repo not in records) or not records:
@@ -2218,7 +2220,7 @@ def build_server(
     ) -> PackageResult:
         """Which indexed repos depend on a package and at which versions, with the lockfile and manifest lines that
         say so and each repo's licence. Read from the files at the indexed commit; nothing was installed or run."""
-        bad = [r for r in repos or [] if not is_canonical_id(r)]
+        bad = [r for r in repos or [] if not is_index_repo_id(r)]
         if bad:
             raise _invalid_repo_id(bad[0])
         records = {record.canonical_id: record for record in catalog() if record.head_commit}
@@ -2334,7 +2336,7 @@ def build_server(
             if qualifier
             else None
         )
-        bad = [r for r in repos or [] if not is_canonical_id(r)]
+        bad = [r for r in repos or [] if not is_index_repo_id(r)]
         if bad:
             raise _invalid_repo_id(bad[0])
         records = {record.canonical_id: record for record in catalog() if record.head_commit}
@@ -2496,7 +2498,8 @@ def build_server(
 # number has at most the 7 ASCII digits of MAX_LINE_NUMBER: more would not be a line, and Python refuses to read
 # thousands of digits as one number.
 _PERMALINK = re.compile(
-    r"https://github\.com/([^/\s]+)/([^/\s]+)/blob/([0-9a-f]{40})/([^#\s]+)#L([0-9]{1,7})-L([0-9]{1,7})"
+    r"(https://github\.com|corpus://local)/([^/\s]+)/([^/\s]+)/blob/"
+    r"([0-9a-f]{40})/([^#\s]+)#L([0-9]{1,7})-L([0-9]{1,7})"
 )
 # The longest permalink the corpus makes: 224 characters around a path of at most 4,096 bytes (read.rs), each of which
 # quotes to at most three.
@@ -2513,8 +2516,14 @@ def parse_permalink(url: str) -> tuple[str, str, str, int, int] | None:
     match = _PERMALINK.fullmatch(url)
     if not match:
         return None
-    owner, name, commit, path, start, end = match.groups()
-    return f"github.com/{owner}/{name}", commit, unquote(path), int(start), int(end)
+    origin, owner, name, commit, path, start, end = match.groups()
+    if origin == "corpus://local":
+        repo = f"local/{owner}/{name}"
+        if not is_local_repo_id(repo):
+            return None
+    else:
+        repo = f"github.com/{owner}/{name}"
+    return repo, commit, unquote(path), int(start), int(end)
 
 
 class ChatGPTResult(BaseModel):
@@ -2583,7 +2592,7 @@ def build_chatgpt_server(corpus: MCPServer) -> CorpusServer:
         named = parse_permalink(id)
         if named is None:
             raise ToolError("unknown id: pass an id that search returned")
-        repo, _commit, path, start, end = named
+        repo, commit, path, start, end = named
         read = ReadResult.model_validate(
             (
                 await corpus.call_tool(
@@ -2591,6 +2600,8 @@ def build_chatgpt_server(corpus: MCPServer) -> CorpusServer:
                 )
             ).structured_content
         )
+        if is_local_repo_id(repo) and read.commit != commit:
+            raise ToolError("the indexed commit has changed; search again to get a current reference")
         named_licence = read.licence.spdx or f"licence class {read.licence.licence_class}"
         text = (
             read.text
@@ -2782,6 +2793,7 @@ def engine_server(
     tools: Sequence[str] | None = None,
     warm_up: bool = False,
     deep: bool = True,
+    local_models: Path | None = None,
 ) -> MCPServer:
     """The server over the engine in `data_dir`, wired to its search, files, symbols and grouping. `explore_options`
     replaces the grouping behind corpus_explore, which is the core's otherwise; the benchmark uses it to record what
@@ -2792,7 +2804,10 @@ def engine_server(
     from engineering_corpus.cli import models_for
     from engineering_corpus.registry import Repo, list_repos, open_registry
 
-    engine = Engine(data_dir, models_dir=models_for(data_dir))
+    if local_models is not None:
+        engine = Engine(data_dir, models_dir=local_models, offline=True)
+    else:
+        engine = Engine(data_dir, models_dir=models_for(data_dir))
     if warm_up:
         _warm_up(engine, data_dir)
 
@@ -2841,6 +2856,7 @@ def serve(
     tools: Sequence[str] | None = None,
     max_queued_seconds: float | None = None,
     deep: bool = True,
+    local_models: Path | None = None,
 ) -> None:
     """Run the server over stdio (logs go to stderr; stdout carries the protocol only), or over Streamable HTTP at
     http://host:port/mcp, which answers only the loopback names and `allowed_hosts` as its Host, whatever it is bound
@@ -2850,7 +2866,9 @@ def serve(
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     if http and token_file is not None:
         TokenFile(token_file)
-    server = engine_server(data_dir, agent_files=agent_files, tools=tools, warm_up=http, deep=deep)
+    server = engine_server(
+        data_dir, agent_files=agent_files, tools=tools, warm_up=http, deep=deep, local_models=local_models
+    )
     log.info("serving %s", data_dir)
     if not http:
         server.run()

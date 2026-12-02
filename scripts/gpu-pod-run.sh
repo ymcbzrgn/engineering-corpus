@@ -108,21 +108,21 @@ require_pos_num() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --max-hours)       MAX_HOURS="${2:-}"; shift 2 ;;
-    --watchdog-hours)  WATCHDOG_HOURS="${2:-}"; shift 2 ;;
-    --ort-version)     ORT_VERSION="${2:-}"; shift 2 ;;
-    --tf32)            TF32="${2:-}"; shift 2 ;;
-    --smoke-chunks)    SMOKE_CHUNKS="${2:-}"; shift 2 ;;
-    --batch-tokens)    BATCH_TOKENS="${2:-}"; shift 2 ;;
-    --max-batch-rows)  MAX_BATCH_ROWS="${2:-}"; shift 2 ;;
-    --repo-dir)        REPO_DIR="${2:-}"; shift 2 ;;
-    --venv-dir)        VENV_DIR="${2:-}"; shift 2 ;;
-    --shards-archive)  SHARDS_ARCHIVE="${2:-}"; shift 2 ;;
-    --shards-dir)      SHARDS_DIR="${2:-}"; shift 2 ;;
-    --vectors-dir)     VECTORS_DIR="${2:-}"; shift 2 ;;
-    --data-dir)        DATA_DIR="${2:-}"; shift 2 ;;
-    --parity-out)      PARITY_OUT="${2:-}"; shift 2 ;;
-    --grace-minutes)   GRACE_MINUTES="${2:-}"; shift 2 ;;
+    --max-hours)       MAX_HOURS="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --watchdog-hours)  WATCHDOG_HOURS="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --ort-version)     ORT_VERSION="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --tf32)            TF32="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --smoke-chunks)    SMOKE_CHUNKS="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --batch-tokens)    BATCH_TOKENS="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --max-batch-rows)  MAX_BATCH_ROWS="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --repo-dir)        REPO_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --venv-dir)        VENV_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --shards-archive)  SHARDS_ARCHIVE="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --shards-dir)      SHARDS_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --vectors-dir)     VECTORS_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --data-dir)        DATA_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --parity-out)      PARITY_OUT="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --grace-minutes)   GRACE_MINUTES="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --skip-setup)      SKIP_SETUP=1; shift ;;
     --skip-parity)     SKIP_PARITY=1; shift ;;
     --skip-unpack)     SKIP_UNPACK=1; shift ;;

@@ -17,12 +17,12 @@ import re
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from email.message import Message
 from urllib.parse import quote
 
 from engineering_corpus import __version__
-from engineering_corpus.intake import is_canonical_id, is_github_owner
+from engineering_corpus.intake import SliceConfig, filter_repos, is_canonical_id, is_github_owner
 
 API = "https://api.github.com"
 # The newest REST API version; without the header GitHub answers as 2022-11-28.
@@ -42,6 +42,8 @@ _NEXT = re.compile(r'<([^>]*)>\s*;\s*rel="next"')
 _MAX_COUNT = 2**53
 MAX_REDIRECTS = 3
 RATE_LIMITED = "rate limited; set GITHUB_TOKEN for 5,000 requests an hour"
+REPO_NOT_FOUND = "not found (deleted, private or renamed away)"
+REPO_LEGALLY_UNAVAILABLE = "HTTP 451"
 MALFORMED = "malformed response"
 
 # (url, request headers) -> (status, response headers with lower-cased names, body)
@@ -79,6 +81,8 @@ class RepoLabels:
     # Whether it is not public: private, or internal to an enterprise. GitHub says so only to a token that can read the
     # repo; without one it answers 404. False when GitHub's answer did not say.
     private: bool = False
+    owner_type: str | None = None
+    public_confirmed: bool = False
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -151,10 +155,49 @@ def fetch_repo_labels(
         return None, why
     status, _, body = answer
     if status == 404:
-        return None, "not found (deleted, private or renamed away)"
+        return None, REPO_NOT_FOUND
+    if status == 451:
+        return None, REPO_LEGALLY_UNAVAILABLE
     if status != 200:
         return None, f"HTTP {status}"
     return _labels(body)
+
+
+def verify_hosted_slice(
+    config: SliceConfig,
+    token: str | None,
+    *,
+    resolve: Callable[[str, str, str | None], tuple[RepoLabels | None, str | None]],
+) -> tuple[SliceConfig, dict[str, RepoLabels], dict[str, str], dict[str, str]]:
+    """Return the verified slice and labels, then confirmed ineligible repos and inconclusive checks."""
+    candidates, rejected = filter_repos(config.repos, config.exclude_owners)
+    verified = []
+    labels_by_repo = {}
+    ineligible = {}
+    unverified = {}
+    rate_limited = False
+    for spec in candidates:
+        labels, why = (None, RATE_LIMITED) if rate_limited else resolve(spec.owner, spec.name, token)
+        if why == REPO_NOT_FOUND:
+            ineligible[spec.canonical_id] = "GitHub does not show it publicly (deleted or private)"
+        elif why == REPO_LEGALLY_UNAVAILABLE:
+            ineligible[spec.canonical_id] = "GitHub reports it as unavailable for legal reasons"
+        elif labels is not None and labels.private:
+            ineligible[spec.canonical_id] = "GitHub reports it as private or internal"
+        elif labels is not None and labels.owner_type and labels.owner_type != "User":
+            ineligible[spec.canonical_id] = "GitHub reports it as owned by a non-user account"
+        elif labels is not None and labels.public_confirmed and labels.owner_type == "User":
+            verified.append(spec)
+            labels_by_repo[spec.canonical_id] = labels
+        else:
+            unverified[spec.canonical_id] = why or "GitHub did not verify that it is public and user-owned"
+        rate_limited |= why == RATE_LIMITED
+    return (
+        replace(config, repos=tuple([*verified, *(item.spec for item in rejected)])),
+        labels_by_repo,
+        ineligible,
+        unverified,
+    )
 
 
 def fetch_stars(
@@ -281,6 +324,18 @@ def _labels(body: bytes) -> tuple[RepoLabels | None, str | None]:
     private, visibility = data.get("private"), data.get("visibility")
     if private is not None and not isinstance(private, bool):
         return None, MALFORMED
+    if visibility not in (None, "public", "private", "internal"):
+        return None, MALFORMED
     # An internal repo is private to its enterprise.
-    not_public = private is True or visibility not in (None, "public")
-    return RepoLabels(archived=archived, pushed_at=pushed_at, fork=fork, fork_source=source, private=not_public), None
+    not_public = private is True or visibility in ("private", "internal")
+    owner = data.get("owner")
+    owner_type = owner.get("type") if isinstance(owner, dict) else None
+    return RepoLabels(
+        archived=archived,
+        pushed_at=pushed_at,
+        fork=fork,
+        fork_source=source,
+        private=not_public,
+        owner_type=owner_type if isinstance(owner_type, str) else None,
+        public_confirmed=not not_public and (private is False or visibility == "public"),
+    ), None

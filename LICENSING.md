@@ -42,15 +42,15 @@ project's own `LICENSE`.
 
 ## The code you index
 
-The engine indexes public GitHub repos that you list in a slice config. It keeps a shallow clone of each in the `repos/` folder
-of your data folder, and it stores every chunk of text it cuts from the files, whatever the file's license, in your index.
+The engine indexes public GitHub repos listed in a slice config and local Git repos selected by path. It keeps
+Git snapshots in the `repos/` folder of your data folder and stores the text chunks in your index.
 That data stays on your machine. What the server shows an agent is decided afterwards, file by file, by the license class.
 
 The engine does not relicense anything. A file that was MIT when it was indexed is still MIT in the answer, and the answer says so.
 
 ## License classes
 
-Every file gets one of six classes, and the class decides what the server returns.
+The file’s class decides what the server returns.
 
 | Class | Means | The server returns |
 |---|---|---|
@@ -60,6 +60,7 @@ Every file gets one of six classes, and the class decides what the server return
 | `C` | Copyleft: GPL, AGPL | the lines, with the license and a permalink |
 | `R` | Restricted: source-available or non-commercial terms, such as BUSL, SSPL, Elastic, CC-BY-NC, PolyForm | the location, the license and a permalink; no code text |
 | `U` | Unknown or missing | the location and a permalink; no code text |
+| `L` | Unlicensed file in an explicitly selected local Git repo | the lines and a commit-pinned reference on the local tool |
 
 The verdict sentence the server sends with each class:
 
@@ -69,6 +70,7 @@ The verdict sentence the server sends with each class:
 - `C`: `Copyleft: reuse puts your derived work under the same licence; keep the notice.`
 - `R`: `Restricted licence: location only. Read it on GitHub and reuse the pattern, not the code.`
 - `U`: `Unknown licence: location only. No permission is granted; reuse the pattern, not the code.`
+- `L` `Unlicensed local code. Consult it locally and ask the owner before redistributing it.`
 
 Why the line falls where it does: public on GitHub does not mean free to redistribute. A restricted license can forbid paid
 distribution, and a repo with no license grants no permission at all, so the engine finds those files and sends you to read them

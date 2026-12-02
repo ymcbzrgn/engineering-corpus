@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from engineering_corpus.github import RATE_LIMITED, fetch_repo_labels
+from engineering_corpus.github import RATE_LIMITED, fetch_repo_labels, verify_hosted_slice
 from engineering_corpus.intake import IntakeError, filter_repos, load_slice_config, register_slice
 from engineering_corpus.registry import (
     SecretScan,
@@ -60,11 +60,19 @@ def export_shards(
     shard_size: int = DEFAULT_SHARD_SIZE,
     scan_secrets: bool = True,
     engine: Engine | None = None,
+    hosted: bool = False,
+    github_token: str | None = None,
 ) -> int:
     """Exports chunks missing from `data_dir`'s index into `out_dir/shard-NNNN.jsonl` + `manifest.json`."""
     if shard_size < 1:
         raise IntakeError("shard_size must be at least 1")
     config = load_slice_config(config_path)
+    hosted_failures = []
+    if hosted:
+        config, _, ineligible, unverified = verify_hosted_slice(config, github_token, resolve=fetch_repo_labels)
+        hosted_failures = [*ineligible.items(), *unverified.items()]
+        for canonical_id, reason in hosted_failures:
+            print(f"skipped {canonical_id}: {reason}", file=sys.stderr)
     accepted, rejected = filter_repos(config.repos, config.exclude_owners)
     for rejection in rejected:
         print(f"skipped {rejection.spec.canonical_id}: {rejection.reason}", file=sys.stderr)
@@ -77,7 +85,7 @@ def export_shards(
     total_chunks = 0
     repos_exported = 0
     repos_skipped_complete = 0
-    failed = 0
+    failed = len(hosted_failures)
     repo_shards: dict[str, list[str]] = {}
     shard_files: list[str] = []
     handle = None
@@ -284,8 +292,11 @@ def merge_shards(
     prune_age_seconds: int = DEFAULT_PRUNE_AGE_SECONDS,
     github_token: str | None = None,
     engine: Engine | None = None,
+    hosted: bool = False,
 ) -> int:
     """Indexes repos in `config_path` reusing precomputed `.ecvec` vectors by `embed_key`, with periodic pruning."""
+    from engineering_corpus.cli import _forget
+
     if not vectors_dir.is_dir():
         raise IntakeError(f"vectors directory does not exist: {vectors_dir}")
     all_ecvecs = sorted(vectors_dir.glob("*.ecvec"))
@@ -295,11 +306,28 @@ def merge_shards(
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     config = load_slice_config(config_path)
+    verified_labels = {}
+    ineligible = {}
+    unverified = {}
     registry = data_dir / "registry.sqlite"
+    if hosted:
+        config, verified_labels, ineligible, unverified = verify_hosted_slice(
+            config, github_token, resolve=fetch_repo_labels
+        )
+        for canonical_id, reason in {**ineligible, **unverified}.items():
+            print(f"skipped {canonical_id}: {reason}", file=sys.stderr)
+
+    failed = len(ineligible) + len(unverified)
+    if ineligible:
+        engine = engine or _open_engine(data_dir)
+        failed += _forget(list(ineligible), registry, engine)
+    if unverified and prune:
+        raise IntakeError("--prune requires conclusive verification of every hosted candidate")
     with open_registry(registry) as conn:
         report = register_slice(conn, config)
         accepted = {repo.canonical_id for repo in report.accepted}
-        stale = [repo.canonical_id for repo in list_repos(conn) if repo.canonical_id not in accepted] if prune else []
+        handled = accepted | ineligible.keys()
+        stale = [repo.canonical_id for repo in list_repos(conn) if repo.canonical_id not in handled] if prune else []
     if prune and not accepted:
         raise IntakeError(
             f"--prune would remove every registered repo, since {config_path} accepts none; "
@@ -316,16 +344,12 @@ def merge_shards(
     pins = {spec.canonical_id: spec.commit for spec in config.repos}
     overrides = {spec.canonical_id: list(spec.licence_overrides) for spec in config.repos}
 
-    failed = 0
-    if stale:
-        from engineering_corpus.cli import _forget
+    failed += _forget(stale, registry, engine)
 
-        failed += _forget(stale, registry, engine)
-
-    labels_blocked = False
+    labels_blocked = hosted
     merged_since_prune = 0
     for number, repo in enumerate(report.accepted, start=1):
-        labels, why = None, None
+        labels, why = verified_labels.get(repo.canonical_id), None
         if not labels_blocked:
             _host, owner, name = repo.canonical_id.split("/")
             labels, why = fetch_repo_labels(owner, name, github_token)

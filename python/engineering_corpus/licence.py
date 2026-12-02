@@ -1,4 +1,4 @@
-"""Licence classes behind the serving policy: snippets for P, B, W and C files; location only for R and U."""
+"""Licence classes behind the serving policy: snippets for P, B, W, C and local L files; location only for R and U."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -13,11 +13,12 @@ class LicenceClass(StrEnum):
     C = "C"  # copyleft
     R = "R"  # restricted: source-available or non-commercial terms
     U = "U"  # unknown or missing
+    L = "L"  # unlicensed code from an explicitly selected local source
 
     @property
     def allows_snippet(self) -> bool:
         # An allowlist, so any class added later is location-only until it is reviewed.
-        return self in (LicenceClass.P, LicenceClass.B, LicenceClass.W, LicenceClass.C)
+        return self in (LicenceClass.P, LicenceClass.B, LicenceClass.W, LicenceClass.C, LicenceClass.L)
 
 
 @dataclass(frozen=True, slots=True)

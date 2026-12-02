@@ -93,17 +93,17 @@ esac
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --host)             HOST="${2:-}"; shift 2 ;;
-    --port)             PORT="${2:-}"; shift 2 ;;
-    --user)             SSH_USER="${2:-}"; shift 2 ;;
-    --identity)         IDENTITY="${2:-}"; shift 2 ;;
-    --method)           METHOD="${2:-}"; shift 2 ;;
-    --archive)          ARCHIVE="${2:-}"; shift 2 ;;
-    --remote-dir)       REMOTE_DIR="${2:-}"; shift 2 ;;
-    --out-dir)          OUT_DIR="${2:-}"; shift 2 ;;
-    --jobs)             JOBS="${2:-}"; shift 2 ;;
+    --host)             HOST="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --port)             PORT="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --user)             SSH_USER="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --identity)         IDENTITY="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --method)           METHOD="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --archive)          ARCHIVE="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --remote-dir)       REMOTE_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --out-dir)          OUT_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --jobs)             JOBS="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --wait)             WAIT_READY=1; shift ;;
-    --poll-seconds)     POLL_SECONDS="${2:-}"; shift 2 ;;
+    --poll-seconds)     POLL_SECONDS="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --no-signal-pulled) SIGNAL_PULLED=0; shift ;;
     --dry-run)          DRY_RUN=1; shift ;;
     -h|--help)          usage; exit 0 ;;
@@ -220,21 +220,32 @@ verify_local_vectors() {
   [ -f "${OUT_DIR}/SHA256SUMS" ] || die "Missing ${OUT_DIR}/SHA256SUMS after pull"
   [ -f "${OUT_DIR}/manifest.json" ] || die "Missing ${OUT_DIR}/manifest.json after pull"
 
-  log "Verifying SHA-256 checksums in ${OUT_DIR}..."
-  (cd "$OUT_DIR" && sha256sum -c SHA256SUMS)
-
   python3 - "$OUT_DIR" <<'PY'
-import json, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 out_dir = Path(sys.argv[1])
 manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
 expected = [Path(s).with_suffix(".ecvec").name for s in manifest.get("shards", [])]
-missing = [name for name in expected if not (out_dir / name).is_file()]
-assert expected, "manifest.json has empty shards list"
-assert not missing, f"missing pulled .ecvec shard(s): {missing[:5]}"
-print(f"Verified {len(expected)} pulled .ecvec shard(s) match manifest.json.")
+if not expected or len(set(expected)) != len(expected):
+    raise SystemExit("manifest.json must list nonempty, distinct shards")
+required = {"manifest.json", *expected}
+checksummed = set()
+for line in (out_dir / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+    match = re.fullmatch(r"[0-9a-fA-F]{64} [ *](manifest\.json|shard-[0-9]+\.ecvec)", line)
+    if match is None or match[1] in checksummed:
+        raise SystemExit("SHA256SUMS contains a malformed or duplicate entry")
+    checksummed.add(match[1])
+if checksummed != required:
+    raise SystemExit(
+        f"SHA256SUMS does not match manifest.json: "
+        f"missing={sorted(required - checksummed)[:5]}, extra={sorted(checksummed - required)[:5]}"
+    )
 PY
+  log "Verifying SHA-256 checksums in ${OUT_DIR}..."
+  (cd "$OUT_DIR" && sha256sum --strict -c SHA256SUMS)
 }
 
 do_pull() {
@@ -284,7 +295,7 @@ do_pull() {
         log "[dry-run] Would pull shard-*.ecvec listed in ${OUT_DIR}/SHA256SUMS with xargs -P ${JOBS} rsync -av --partial"
       else
         awk '{print $2}' "${OUT_DIR}/SHA256SUMS" | grep -E '^shard-[0-9]+\.ecvec$' \
-          | xargs -r -n 1 -P "$JOBS" -I {} \
+          | xargs -r -P "$JOBS" -I {} \
             rsync -av --partial -e "$rsh" "${TARGET}:${REMOTE_DIR}/{}" "${OUT_DIR}/"
       fi
     fi
@@ -296,7 +307,7 @@ do_pull() {
       log "[dry-run] Would pull shard-*.ecvec listed in ${OUT_DIR}/SHA256SUMS with xargs -P ${JOBS} scp"
     else
       awk '{print $2}' "${OUT_DIR}/SHA256SUMS" | grep -E '^shard-[0-9]+\.ecvec$' \
-        | xargs -r -n 1 -P "$JOBS" -I {} \
+        | xargs -r -P "$JOBS" -I {} \
           scp "${SCP_OPTS[@]}" "${TARGET}:${REMOTE_DIR}/{}" "${OUT_DIR}/"
     fi
   fi

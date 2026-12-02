@@ -343,6 +343,28 @@ few repos before you index, because every repo in it is cloned and embedded. Wit
 commands are `corpus stars` and `corpus index`. The [guide to indexing your stars](https://engineeringcorpus.com/docs/index-your-stars)
 covers tokens, rate limits and what is never imported.
 
+### Index a local Git repository offline
+
+Use an installed `corpus` and a local Granite model directory containing `tokenizer.json` and
+`onnx/model-fp32.onnx` from the engine's pinned Granite embedding model. Keep the two files in that layout.
+
+```sh
+corpus index /path/to/repo --data-dir ./local-corpus --offline --model-dir /path/to/models
+corpus search "verify a signature" --data-dir ./local-corpus --offline --model-dir /path/to/models
+corpus serve --data-dir ./local-corpus --offline --model-dir /path/to/models --no-deep
+```
+
+The index uses the Git folder's committed HEAD, including detached HEADs. Run `index` again to pick up a new
+commit. The default model directory in offline mode is `DATA_DIR/models`. To enable deep search offline, place
+the engine's pinned GTE reranker artifacts at `reranker/tokenizer.json` and `reranker/onnx/model_int8.onnx`
+inside that model directory. Missing artifacts produce a local error. Offline commands skip GitHub and remote
+version-tag lookups, and load models directly from disk.
+
+Files without a license in an explicitly selected local repository are class L. The local MCP server can show
+their snippets with a commit-pinned reference. Restricted or unrecognized licenses still return the location
+only. Use `corpus index --hosted` for a hosted corpus. It accepts only GitHub repositories verified as public
+and user-owned.
+
 ### If the demo stops
 
 If the demo stops at once with `has no wheels with a matching platform tag` (uv) or `No matching distribution found for
@@ -445,9 +467,9 @@ The same server answers ChatGPT's `search` and `fetch` at `/chatgpt/mcp`. `corpu
 ## Licenses
 
 Public on GitHub does not mean free to reuse. Each file gets a license class from its own SPDX tag, the nearest license file, or
-the repo's declared license. Code text comes back for permissive and copyleft files (classes P, B, W and C). Restricted and
-unknown files (R and U) return the location only, and a permissive text with restricting terms, such as Commons Clause, counts
-as restricted. Verdicts are automated and are not legal advice. The
+the repo's declared license. The engine serves code text for classes P, B, W, C and L. Class L covers unlicensed files
+on the local tool. Restricted and unknown files (R and U) return the location only. A permissive text with restricting
+terms, such as Commons Clause, counts as restricted. Verdicts are automated and are not legal advice. The
 [license policy](https://engineeringcorpus.com/docs/license-policy) explains each class, and [LICENSING.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/LICENSING.md)
 says how the tool and the code it indexes are licensed.
 
@@ -472,7 +494,7 @@ It reaches the network in four cases, each started by something you run:
 - `corpus stars` and the archive check during `corpus index` call the GitHub API, for public data. A `GH_TOKEN` or
   `GITHUB_TOKEN` raises the rate limit; these two commands send it only to `api.github.com`, and a redirect to any other
   host is refused. The one other place it goes is `--tool github` of the benchmark, below.
-- `corpus index` clones and fetches the repos you list with `git`, and asks each for its newest version tag.
+- For GitHub sources, `corpus index` uses `git` to clone and fetch the repos you list and check their newest version tags.
 - The first index or search downloads the embedding model from Hugging Face, about 600 MB, and the first deep search the
   reranker, about 150 MB. Once they are on disk, an installed `corpus` (`uv tool install`) needs no network to serve or
   search; a `uvx` start asks `pypi.org` when uv's cache is stale, and fails offline.

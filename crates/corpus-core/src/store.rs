@@ -12,6 +12,7 @@ use futures::TryStreamExt;
 use lancedb::database::CreateTableMode;
 use lancedb::index::Index;
 use lancedb::index::scalar::{BTreeIndexBuilder, BitmapIndexBuilder, FtsIndexBuilder, FullTextSearchQuery};
+use lancedb::index::vector::IvfPqIndexBuilder;
 use lancedb::query::{ExecutableQuery, QueryBase, Select};
 use lancedb::table::{AddDataMode, NewColumnTransform, OptimizeAction, OptimizeOptions};
 use lancedb::{Connection, DistanceType, Table};
@@ -35,6 +36,8 @@ const EMBED_KEY: &str = "embed_key";
 /// What the chunk's file is: `decision`, `changelog`, `agent-instructions` or `plain`, as `doc_kind::tag` writes it.
 /// The empty tag marks a row written before tags existed.
 const DOC_KIND: &str = "doc_kind";
+/// The embedding column, the one the vector index is on.
+const VECTOR: &str = "vector";
 
 const RESULT_COLUMNS: [&str; 11] = [
     "repo",
@@ -186,6 +189,11 @@ pub enum StoreError {
     NonFinite,
     /// A result batch without an expected column.
     MissingColumn(&'static str),
+    /// An `ENGINEERING_CORPUS_ANN_*` setting that is not a number in its range.
+    InvalidSetting {
+        name: &'static str,
+        value: String,
+    },
 }
 
 impl fmt::Display for StoreError {
@@ -197,6 +205,7 @@ impl fmt::Display for StoreError {
             Self::Dimension { expected, got } => write!(f, "vector has {got} dimensions, the index expects {expected}"),
             Self::NonFinite => write!(f, "vector has NaN or infinite values"),
             Self::MissingColumn(name) => write!(f, "index result has no {name} column"),
+            Self::InvalidSetting { name, value } => write!(f, "{name}={value:?} is not a whole number in its range"),
         }
     }
 }
@@ -243,24 +252,93 @@ pub struct Pruned {
     pub bytes: u64,
 }
 
+/// Where the approximate nearest-neighbour index starts and how hard a query searches it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AnnSettings {
+    /// Minimum size for building a vector index and using it in an unfiltered query.
+    pub threshold: usize,
+    /// Minimum scope size for using ANN with a repo or kind filter. The table threshold still applies.
+    pub filtered_threshold: usize,
+    /// How many IVF partitions each query reads.
+    pub nprobes: usize,
+    /// The index ranks by compressed vectors; the best `limit * refine_factor` of them are re-ranked by their true
+    /// distance.
+    pub refine_factor: u32,
+}
+
+/// The smallest threshold: product quantisation trains 256 centroids per sub-vector and needs that many rows.
+const MIN_ANN_THRESHOLD: usize = 256;
+const ANN_THRESHOLD_ENV: &str = "ENGINEERING_CORPUS_ANN_THRESHOLD";
+const ANN_FILTERED_THRESHOLD_ENV: &str = "ENGINEERING_CORPUS_ANN_FILTERED_THRESHOLD";
+const ANN_NPROBES_ENV: &str = "ENGINEERING_CORPUS_ANN_NPROBES";
+const ANN_REFINE_ENV: &str = "ENGINEERING_CORPUS_ANN_REFINE";
+
+impl AnnSettings {
+    pub const DEFAULT: Self = Self {
+        threshold: 100_000,
+        filtered_threshold: 200_000,
+        nprobes: 128,
+        refine_factor: 100,
+    };
+
+    /// The defaults, overridden by the `ENGINEERING_CORPUS_ANN_*` environment variables.
+    pub fn from_env() -> Result<Self, StoreError> {
+        Self::from_lookup(|name| std::env::var(name).ok())
+    }
+
+    /// `from_env` over any source of variables, so a test need not touch the process environment.
+    pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, StoreError> {
+        fn number<T: std::str::FromStr + PartialOrd>(
+            get: &impl Fn(&str) -> Option<String>,
+            name: &'static str,
+            min: T,
+            default: T,
+        ) -> Result<T, StoreError> {
+            let Some(value) = get(name) else {
+                return Ok(default);
+            };
+            match value.trim().parse::<T>() {
+                Ok(n) if n >= min => Ok(n),
+                _ => Err(StoreError::InvalidSetting { name, value }),
+            }
+        }
+        let default = Self::DEFAULT;
+        Ok(Self {
+            threshold: number(&get, ANN_THRESHOLD_ENV, MIN_ANN_THRESHOLD, default.threshold)?,
+            filtered_threshold: number(&get, ANN_FILTERED_THRESHOLD_ENV, 1, default.filtered_threshold)?,
+            nprobes: number(&get, ANN_NPROBES_ENV, 1, default.nprobes)?,
+            refine_factor: number(&get, ANN_REFINE_ENV, 1, default.refine_factor)?,
+        })
+    }
+}
+
 pub struct Store {
     db: Connection,
     dim: usize,
+    ann: AnnSettings,
 }
 
 impl Store {
+    /// Opens the index at `uri`. The vector index settings come from the environment; a bad value is an error here
+    /// rather than a silent default.
     pub async fn open(uri: &str, dim: usize) -> Result<Self, StoreError> {
-        Ok(Self {
-            db: lancedb::connect(uri).execute().await?,
-            dim,
-        })
+        let ann = AnnSettings::from_env()?;
+        let db = lancedb::connect(uri).execute().await?;
+        Ok(Self { db, dim, ann })
+    }
+
+    /// The same store with other vector index settings.
+    #[must_use]
+    pub fn with_ann(mut self, ann: AnnSettings) -> Self {
+        self.ann = ann;
+        self
     }
 
     async fn has_table(&self, name: &str) -> Result<bool, StoreError> {
         Ok(self.db.table_names().execute().await?.iter().any(|table| table == name))
     }
 
-    /// Replaces every row of `repo` with `rows`, then brings the full-text index and the index on `repo` up to date.
+    /// Replaces every row of `repo` with `rows`, then brings the chunk indexes up to date.
     pub async fn replace_repo(&self, repo: &str, rows: &[ChunkRow]) -> Result<(), StoreError> {
         validate_repo_id(repo)?;
         if rows.iter().any(|row| row.repo != repo) {
@@ -283,12 +361,37 @@ impl Store {
                 .execute()
                 .await?
         };
-        index_terms(&table).await?;
-        // Repo filters (`repos=`, `uses=`) read the bitmap instead of scanning the column: at 1M rows, 4.6 ms instead
-        // of 357 ms (measured in the bake-off).
-        index_column(&table, "repo", Index::Bitmap(BitmapIndexBuilder::default())).await?;
-        // The kind filter reads its bitmap the same way (five values over every chunk).
-        index_column(&table, DOC_KIND, Index::Bitmap(BitmapIndexBuilder::default())).await
+        self.index_chunks(&table).await
+    }
+
+    async fn index_chunks(&self, table: &Table) -> Result<(), StoreError> {
+        let rows = table.count_rows(None).await?;
+        if rows == 0 {
+            return Ok(());
+        }
+        let indices = table.list_indices().await?;
+        let indexed = |column| indices.iter().any(|index| index.columns == [column]);
+        // One call updates existing text, bitmap and vector indexes after a write, including a shard merge.
+        if !indices.is_empty() {
+            table
+                .optimize(OptimizeAction::Index(OptimizeOptions::default()))
+                .await?;
+        }
+        let scalar = [
+            (TERMS, Index::FTS(terms_index())),
+            // Repo and kind filters read their bitmaps instead of scanning the columns.
+            ("repo", Index::Bitmap(BitmapIndexBuilder::default())),
+            (DOC_KIND, Index::Bitmap(BitmapIndexBuilder::default())),
+        ];
+        for (column, index) in scalar {
+            if !indexed(column) {
+                table.create_index(&[column], index).execute().await?;
+            }
+        }
+        if rows >= self.ann.threshold && !indexed(VECTOR) {
+            table.create_index(&[VECTOR], vector_index(self.dim)).execute().await?;
+        }
+        Ok(())
     }
 
     /// Forgets `repo`: its chunks, symbols, dependency facts, "not parsed" receipts and files. Each table loses the
@@ -376,9 +479,24 @@ impl Store {
         if kind.is_some() && !has_column(&table, DOC_KIND).await? {
             return Ok(Vec::new());
         }
+        let filter = scope_filter(repos, kind);
         let mut query = table.query().nearest_to(vector)?.distance_type(DistanceType::Cosine);
-        if let Some(filter) = scope_filter(repos, kind) {
+        let threshold = if let Some(filter) = &filter {
             query = query.only_if(filter);
+            self.ann.threshold.max(self.ann.filtered_threshold)
+        } else {
+            self.ann.threshold
+        };
+        // A scope under the threshold is scanned exactly, with or without an index: the filter reads its bitmap, so
+        // the scan covers the scope's rows only. A larger one goes through the index, and keeps probing partitions
+        // past `nprobes` when a narrow filter left it short of `limit`.
+        if table.count_rows(filter).await? < threshold {
+            query = query.bypass_vector_index();
+        } else {
+            query = query
+                .maximum_nprobes(None)?
+                .minimum_nprobes(self.ann.nprobes)?
+                .refine_factor(self.ann.refine_factor);
         }
         let query = query.select(Select::columns(&with_score(DISTANCE))).limit(limit);
         collect_hits(query.execute().await?, Score::Distance).await
@@ -1023,6 +1141,16 @@ fn symbols_from(batch: &RecordBatch) -> Result<Vec<SymbolRow>, StoreError> {
         .collect())
 }
 
+/// The vector index: IVF partitions with product-quantised vectors, ranking by cosine distance as `nearest` does.
+/// Eight dimensions per sub-vector where the dimension allows it, finer than LanceDB's 16.
+fn vector_index(dim: usize) -> Index {
+    let builder = IvfPqIndexBuilder::default().distance_type(DistanceType::Cosine);
+    match u32::try_from(dim) {
+        Ok(dim) if dim != 0 && dim.is_multiple_of(8) => Index::IvfPq(builder.num_sub_vectors(dim / 8)),
+        _ => Index::IvfPq(builder),
+    }
+}
+
 /// Creates `index` on `column`, or brings the existing one up to date with the rows written since.
 async fn index_column(table: &Table, column: &str, index: Index) -> Result<(), StoreError> {
     if table.count_rows(None).await? == 0 {
@@ -1237,24 +1365,6 @@ fn terms_index() -> FtsIndexBuilder {
 
 async fn has_terms_index(table: &Table) -> Result<bool, StoreError> {
     Ok(table.list_indices().await?.iter().any(|index| index.columns == [TERMS]))
-}
-
-/// Builds the full-text index, or adds the rows written since to it. Until then LanceDB scans those rows itself.
-async fn index_terms(table: &Table) -> Result<(), StoreError> {
-    if table.count_rows(None).await? == 0 {
-        return Ok(());
-    }
-    if has_terms_index(table).await? {
-        table
-            .optimize(OptimizeAction::Index(OptimizeOptions::default()))
-            .await?;
-    } else {
-        table
-            .create_index(&[TERMS], Index::FTS(terms_index()))
-            .execute()
-            .await?;
-    }
-    Ok(())
 }
 
 /// A table written before full-text search, embed keys or kind tags gets those columns empty: its rows stay

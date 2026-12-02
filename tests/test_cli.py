@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shlex
+import socket
 import subprocess
 import sys
 import tomllib
@@ -13,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from engineering_corpus import cli
-from engineering_corpus.github import RATE_LIMITED, RepoLabels, StarredRepo
+from engineering_corpus.github import RATE_LIMITED, RepoLabels, StarredRepo, fetch_repo_labels
 from engineering_corpus.intake import load_slice_config
 from engineering_corpus.licence import LicenceClass
 from engineering_corpus.registry import Repo, SecretScan, list_repos, open_registry, set_head_commit, upsert_repo
@@ -48,11 +49,14 @@ class FakeEngine:
     pruned: tuple[int, int] = (0, 0)
     prune_error: str | None = None
 
-    def __init__(self, data_dir: Path, rebuild: bool = False, models_dir: Path | None = None) -> None:
+    def __init__(
+        self, data_dir: Path, rebuild: bool = False, models_dir: Path | None = None, *, offline: bool = False
+    ) -> None:
         if self.refuse is not None and not rebuild:
             raise RuntimeError(self.refuse)
         self.rebuilt = rebuild
         self.models_dir = models_dir
+        self.offline = offline
         self.data_dir = Path(data_dir)
         self.indexed: list[tuple[object, ...]] = []
         self.removed: list[str] = []
@@ -1606,3 +1610,162 @@ def test_the_skip_reasons_are_the_names_the_walk_gives_its_skips() -> None:
     in_the_engine = re.findall(r'Self::\w+ => "([a-z0-9_]+)"', body)
     assert in_the_engine, "walk.rs no longer has the SkipReason::as_str table this test reads"
     assert sorted(cli.SKIP_REASONS) == sorted(in_the_engine)
+
+
+def test_offline_index_registers_a_local_git_source_without_network(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def network_attempt(*args: object, **kwargs: object) -> None:
+        pytest.fail("offline index attempted a network request")
+
+    monkeypatch.setattr(socket.socket, "connect", network_attempt)
+    monkeypatch.setattr(socket.socket, "connect_ex", network_attempt)
+    monkeypatch.setattr(socket, "getaddrinfo", network_attempt)
+    monkeypatch.setattr(cli, "fetch_repo_labels", network_attempt)
+
+    source = tmp_path / "Local Repo"
+    source.mkdir()
+    data = tmp_path / "data"
+    assert cli.main(["index", str(source), "--data-dir", str(data), "--offline"]) == 0
+    engine = FakeEngine.last
+    assert engine is not None
+    assert engine.offline
+    assert len(engine.indexed) == 1
+    repo_id, path, *_ = engine.indexed[0]
+    assert isinstance(repo_id, str) and repo_id.startswith("local/git/")
+    assert path == str(source)
+    with open_registry(data / "registry.sqlite") as conn:
+        (repo,) = list_repos(conn)
+    assert repo.canonical_id == repo_id
+    assert repo.url == source.as_uri()
+    assert repo.head_commit == "a" * 40
+    assert repo.upstream_checked_at is None
+    assert repo.labels_checked_at is None
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        RepoLabels(archived=False, pushed_at=None, owner_type="Organization", public_confirmed=True),
+        RepoLabels(archived=False, pushed_at=None, owner_type="User", private=True),
+        RepoLabels(archived=False, pushed_at=None),
+        None,
+    ],
+)
+def test_hosted_index_refuses_unverified_or_nonpublic_personal_repos(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, labels: RepoLabels | None
+) -> None:
+    config = tmp_path / "slice.toml"
+    config.write_text('[[repos]]\nurl = "https://github.com/fixture/demo"\ndefault_branch = "main"\n')
+    monkeypatch.setattr(cli, "fetch_repo_labels", lambda *args: (labels, None))
+    data = tmp_path / "data"
+    assert cli.main(["index", str(config), "--data-dir", str(data), "--hosted"]) == 1
+    engine = FakeEngine.last
+    assert engine is not None and not engine.indexed
+    with open_registry(data / "registry.sqlite") as conn:
+        assert list_repos(conn) == []
+
+
+@pytest.mark.parametrize(
+    ("labels", "why", "removed"),
+    [
+        (RepoLabels(archived=False, pushed_at=None, owner_type="Organization", public_confirmed=True), None, True),
+        (RepoLabels(archived=False, pushed_at=None, owner_type="User", private=True), None, True),
+        (None, "offline: timed out", False),
+        (RepoLabels(archived=False, pushed_at=None, public_confirmed=True), None, False),
+    ],
+)
+def test_hosted_index_evicts_only_repos_confirmed_ineligible(
+    tmp_path: Path, github: FakeGitHubLabels, labels: RepoLabels | None, why: str | None, removed: bool
+) -> None:
+    data = tmp_path / "data"
+    _indexed(data, ITSDANGEROUS, CLICK)
+    github.answer = (labels, why)
+
+    assert _index_with(tmp_path, "--hosted") == 1
+    assert _removed() == ([ITSDANGEROUS] if removed else [])
+    assert _heads(data) == ({CLICK: "b" * 40} if removed else {CLICK: "b" * 40, ITSDANGEROUS: "b" * 40})
+    engine = FakeEngine.last
+    assert engine is not None and not engine.indexed
+
+
+@pytest.mark.parametrize(
+    ("status", "hosted", "removed"),
+    [(404, True, True), (451, True, True), (503, True, False), (404, False, False)],
+)
+def test_index_handles_unavailable_github_repo_by_hosted_policy(
+    tmp_path: Path, github: FakeGitHubLabels, status: int, hosted: bool, removed: bool
+) -> None:
+    data = tmp_path / "data"
+    _indexed(data, ITSDANGEROUS, CLICK)
+    github.answer = fetch_repo_labels("pallets", "itsdangerous", fetch=lambda url, headers: (status, {}, b""))
+
+    assert _index_with(tmp_path, *(["--hosted"] if hosted else [])) == (1 if hosted else 0)
+    assert _removed() == ([ITSDANGEROUS] if removed else [])
+    expected = {CLICK: "b" * 40}
+    if not removed:
+        expected[ITSDANGEROUS] = ("b" if hosted else "a") * 40
+    assert _heads(data) == expected
+    engine = FakeEngine.last
+    assert engine is not None
+    assert [args[0] for args in engine.indexed] == ([] if hosted else [ITSDANGEROUS])
+
+
+@pytest.mark.parametrize("flag", ["--prune", "--rebuild"])
+@pytest.mark.parametrize("temporary", [False, True])
+def test_hosted_index_evicts_confirmed_repos_even_when_bulk_removal_is_blocked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, flag: str, temporary: bool
+) -> None:
+    data = tmp_path / "data"
+    _indexed(data, ITSDANGEROUS, CLICK, ACME)
+    config = _config(tmp_path)
+    with config.open("a", encoding="utf-8") as file:
+        file.write('\n[[repos]]\nurl = "https://github.com/pallets/click"\ndefault_branch = "main"\n')
+    labels = RepoLabels(archived=False, pushed_at=None, owner_type="User", public_confirmed=True)
+    private = RepoLabels(archived=False, pushed_at=None, owner_type="User", private=True)
+    answers = {
+        "itsdangerous": (private, None),
+        "click": (None, "HTTP 401") if temporary else (labels, None),
+    }
+    monkeypatch.setattr(cli, "fetch_repo_labels", lambda owner, name, token: answers[name])
+
+    assert cli.main(["index", str(config), "--data-dir", str(data), "--hosted", flag]) == (2 if temporary else 1)
+    assert ITSDANGEROUS in _removed()
+    assert ITSDANGEROUS not in _heads(data)
+    if temporary:
+        assert _heads(data) == {CLICK: "b" * 40, ACME: "b" * 40}
+        engine = FakeEngine.last
+        assert engine is not None and not engine.rebuilt and not engine.indexed
+    else:
+        assert _heads(data) == ({CLICK: "a" * 40} if flag == "--prune" else {CLICK: "a" * 40, ACME: None})
+
+
+@pytest.mark.parametrize("flag", ["--prune", "--rebuild"])
+def test_hosted_index_with_only_ineligible_candidates_preserves_other_repos(
+    tmp_path: Path, github: FakeGitHubLabels, flag: str
+) -> None:
+    data = tmp_path / "data"
+    _indexed(data, ITSDANGEROUS, CLICK)
+    github.answer = (RepoLabels(archived=False, pushed_at=None, private=True), None)
+
+    assert _index_with(tmp_path, "--hosted", flag) == 2
+    assert _removed() == [ITSDANGEROUS]
+    assert _heads(data) == {CLICK: "b" * 40}
+
+
+def test_hosted_index_refuses_a_local_source_without_opening_the_engine(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    assert cli.main(["index", str(tmp_path), "--data-dir", str(data), "--hosted"]) == 2
+    assert not data.exists()
+
+
+def test_hosted_index_accepts_a_verified_public_personal_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = tmp_path / "slice.toml"
+    config.write_text('[[repos]]\nurl = "https://github.com/fixture/demo"\ndefault_branch = "main"\n')
+    labels = RepoLabels(archived=False, pushed_at=None, owner_type="User", public_confirmed=True)
+    monkeypatch.setattr(cli, "fetch_repo_labels", lambda *args: (labels, None))
+    data = tmp_path / "data"
+    assert cli.main(["index", str(config), "--data-dir", str(data), "--hosted"]) == 0
+    engine = FakeEngine.last
+    assert engine is not None
+    assert [args[0] for args in engine.indexed] == ["github.com/fixture/demo"]

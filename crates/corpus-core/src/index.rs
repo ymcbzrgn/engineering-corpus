@@ -216,7 +216,13 @@ pub fn prepare_repo(
     embedder: &impl TextEmbedder,
 ) -> Result<PreparedRepo, IndexError> {
     let dir = clone_dir(clones, canonical_id)?;
-    if gix::open(&dir).is_ok() {
+    let local = canonical_id.starts_with("local/git/");
+    if local {
+        if let Some(parent) = dir.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        git::snapshot_local(Path::new(url), &dir)?;
+    } else if gix::open(&dir).is_ok() {
         git::update(&dir, branch)?;
     } else {
         // Missing, or left broken by a run that was killed: clone afresh.
@@ -228,7 +234,7 @@ pub fn prepare_repo(
         }
         git::clone_bare(url, branch, &dir)?;
     }
-    if let Some(commit) = commit {
+    if let Some(commit) = commit.filter(|_| !local) {
         git::pin(&dir, branch, commit)?;
     }
     let mut walked = walk::walk(&dir)?;
@@ -315,10 +321,24 @@ impl FileLicence {
                 source: "override".to_owned(),
             };
         }
-        let verdict = licences.verdict(&blob.path, &blob.text, repo.licence_spdx);
+        let local = repo.canonical_id.starts_with("local/git/");
+        let verdict = if local {
+            licences.verdict_local(&blob.path, &blob.text, repo.licence_spdx)
+        } else {
+            licences.verdict(&blob.path, &blob.text, repo.licence_spdx)
+        };
         match verdict.source {
+            LicenceSource::Unknown if local => Self {
+                class: "L".to_owned(),
+                spdx: None,
+                source: "local".to_owned(),
+            },
             LicenceSource::Config | LicenceSource::Unknown => Self {
-                class: repo.licence_class.to_owned(),
+                class: match repo.licence_class {
+                    "L" => "U",
+                    class => class,
+                }
+                .to_owned(),
                 spdx: repo.licence_spdx.map(str::to_owned),
                 source: repo.licence_source.to_owned(),
             },
@@ -553,9 +573,13 @@ where
         })
         .collect();
     store.replace_files(repo.canonical_id, &scanned).await?;
-    let (newest_tag, upstream_error) = match git::newest_tag(&clone_dir(clones, repo.canonical_id)?) {
-        Ok(tag) => (tag, None),
-        Err(err) => (None, Some(err.to_string())),
+    let (newest_tag, upstream_error) = if repo.canonical_id.starts_with("local/git/") {
+        (None, None)
+    } else {
+        match git::newest_tag(&clone_dir(clones, repo.canonical_id)?) {
+            Ok(tag) => (tag, None),
+            Err(err) => (None, Some(err.to_string())),
+        }
     };
     // A typo in a reviewed override would fail open without a word.
     let unmatched_overrides = repo

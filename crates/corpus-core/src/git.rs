@@ -75,6 +75,68 @@ pub fn clone_bare(url: &str, branch: &str, dir: &Path) -> Result<(), GitError> {
     std::fs::rename(&partial, dir).map_err(GitError::Io)
 }
 
+/// Keep a bare copy of the local repository's committed HEAD, including a detached HEAD.
+pub fn snapshot_local(source: &Path, dir: &Path) -> Result<(), GitError> {
+    let source = source.canonicalize().map_err(GitError::Io)?;
+    if !source.is_dir() {
+        return Err(GitError::Io(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the local Git source must be a directory",
+        )));
+    }
+    let partial = partial_dir(dir);
+    let existing = gix::open(dir).is_ok();
+    let destination = if existing { dir } else { partial.as_path() };
+    if !existing {
+        remove_clone(dir)?;
+        let mut init = local_git();
+        init.args(["-c", "init.templateDir=", "init", "--bare", "--quiet", "--"])
+            .arg(destination);
+        run(init, "git init")?;
+    }
+    let mut fetch = local_git();
+    fetch
+        .arg("--git-dir")
+        .arg(destination)
+        .args([
+            "fetch",
+            "--quiet",
+            "--no-tags",
+            "--no-recurse-submodules",
+            "--no-auto-maintenance",
+            "--depth=1",
+            "--",
+        ])
+        .arg(source)
+        .arg("+HEAD:refs/heads/corpus");
+    run(fetch, "git fetch local HEAD")?;
+    if !existing {
+        let mut head = local_git();
+        head.arg("--git-dir")
+            .arg(destination)
+            .args(["symbolic-ref", "HEAD", "refs/heads/corpus"]);
+        run(head, "git symbolic-ref")?;
+        std::fs::rename(&partial, dir).map_err(GitError::Io)?;
+    }
+    Ok(())
+}
+
+fn local_git() -> Command {
+    let mut cmd = git();
+    cmd.env("GIT_ALLOW_PROTOCOL", "file")
+        .env("GIT_CONFIG_GLOBAL", if cfg!(windows) { "NUL" } else { "/dev/null" })
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .env_remove("GIT_CONFIG_PARAMETERS")
+        .env_remove("GIT_CONFIG_COUNT")
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_COMMON_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_OBJECT_DIRECTORY")
+        .env_remove("GIT_ALTERNATE_OBJECT_DIRECTORIES");
+    cmd
+}
+
 /// Where a clone is made before it is renamed to `dir`.
 fn partial_dir(dir: &Path) -> PathBuf {
     let mut partial = dir.as_os_str().to_owned();

@@ -252,6 +252,15 @@ impl TreeLicences {
     /// licence. Below the root, a licence file that could not be placed decides too, so proprietary terms in a
     /// folder stay location-only for all of it; only the root falls back to what the repo declares.
     pub fn verdict(&self, path: &str, text: &str, declared: Option<&str>) -> Verdict {
+        self.verdict_with_root(path, text, declared, false)
+    }
+
+    /// An unrecognised root licence counts as its own verdict for local sources too.
+    pub(crate) fn verdict_local(&self, path: &str, text: &str, declared: Option<&str>) -> Verdict {
+        self.verdict_with_root(path, text, declared, true)
+    }
+
+    fn verdict_with_root(&self, path: &str, text: &str, declared: Option<&str>, strict_root: bool) -> Verdict {
         if let Some(expression) = header_expression(text) {
             return Verdict {
                 expression: Some(expression),
@@ -261,7 +270,7 @@ impl TreeLicences {
         let mut folder = path.rsplit_once('/').map_or("", |(folder, _)| folder);
         loop {
             if let Some(grant) = self.folders.get(folder)
-                && (grant.is_some() || !folder.is_empty())
+                && (grant.is_some() || !folder.is_empty() || strict_root)
             {
                 return Verdict {
                     expression: grant.clone(),

@@ -58,6 +58,7 @@ const PIPELINE_VERSION: u32 = 1;
 pub enum EmbedError {
     /// A model file could not be fetched from Hugging Face or the cache.
     Download(String),
+    LocalFile(std::io::Error),
     /// ONNX Runtime could not build the session or run the model.
     Runtime(String),
     Tokenizer(tokenizers::Error),
@@ -69,6 +70,7 @@ impl fmt::Display for EmbedError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Download(msg) => write!(f, "model download: {msg}"),
+            Self::LocalFile(err) => write!(f, "local model: {err}"),
             Self::Runtime(msg) => write!(f, "onnx runtime: {msg}"),
             Self::Tokenizer(err) => write!(f, "tokenizer: {err}"),
             Self::Output(msg) => write!(f, "model output: {msg}"),
@@ -82,6 +84,17 @@ impl From<tokenizers::Error> for EmbedError {
     fn from(err: tokenizers::Error) -> Self {
         Self::Tokenizer(err)
     }
+}
+
+pub(crate) fn local_model_file(directory: &Path, name: &str) -> Result<PathBuf, EmbedError> {
+    let path = directory.join(name);
+    if path.is_file() {
+        return Ok(path);
+    }
+    Err(EmbedError::LocalFile(std::io::Error::new(
+        std::io::ErrorKind::NotFound,
+        format!("missing model artifact {}", path.display()),
+    )))
 }
 
 pub(crate) fn runtime<R>(err: ort::Error<R>) -> EmbedError {
@@ -505,9 +518,21 @@ impl Embedder {
             repo.get(file)
                 .map_err(|err| EmbedError::Download(format!("{file}: {err}")))
         };
-        let model_file = fetch(MODEL_FILE)?;
+        Self::from_files(&fetch(MODEL_FILE)?, &fetch("tokenizer.json")?, config)
+    }
+
+    /// Load the pinned Granite artifacts from a local model directory without using hf-hub.
+    pub fn granite_local(directory: &Path) -> Result<Self, EmbedError> {
+        Self::from_files(
+            &local_model_file(directory, MODEL_FILE)?,
+            &local_model_file(directory, "tokenizer.json")?,
+            EmbedConfig::from_env(),
+        )
+    }
+
+    fn from_files(model_file: &Path, tokenizer_file: &Path, config: EmbedConfig) -> Result<Self, EmbedError> {
         let profile = granite_profile();
-        let counter = Tokenizer::from_file(fetch("tokenizer.json")?)?;
+        let counter = Tokenizer::from_file(tokenizer_file)?;
 
         let mut tokenizer = counter.clone();
         let pad_id = tokenizer
@@ -524,7 +549,7 @@ impl Embedder {
             ..TruncationParams::default()
         }))?;
 
-        let (session, backend) = embedding_session(&model_file, config)?;
+        let (session, backend) = embedding_session(model_file, config)?;
         let (batch_tokens, max_batch_rows) = config.effective_batch(backend);
         Ok(Self {
             session,
@@ -619,6 +644,14 @@ impl GraniteTokenizer {
         let tokenizer_file = repo
             .get("tokenizer.json")
             .map_err(|err| EmbedError::Download(format!("tokenizer.json: {err}")))?;
+        Self::from_file(&tokenizer_file)
+    }
+
+    pub fn load_local(directory: &Path) -> Result<Self, EmbedError> {
+        Self::from_file(&local_model_file(directory, "tokenizer.json")?)
+    }
+
+    fn from_file(tokenizer_file: &Path) -> Result<Self, EmbedError> {
         let counter = Tokenizer::from_file(tokenizer_file)?;
         Ok(Self {
             counter,
