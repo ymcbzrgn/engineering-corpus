@@ -20,6 +20,7 @@ METHOD="rsync"
 ARCHIVE="/data/gpu-run/shards.tar.zst"
 REMOTE_DIR=""
 OUT_DIR="/data/gpu-run/vectors"
+MIRROR_DIR=""
 JOBS="1"
 WAIT_READY=0
 POLL_SECONDS="60"
@@ -28,7 +29,7 @@ DRY_RUN=0
 
 usage() {
   cat <<'EOF'
-Usage: gpu-node-transfer.sh <push|pull|status> --host <POD_HOST> --port <POD_PORT> [OPTIONS]
+Usage: gpu-node-transfer.sh <push|pull|sync|status> --host <POD_HOST> --port <POD_PORT> [OPTIONS]
 
 Run from the hosting node (Contabo) only. Initiates all transfers over RunPod's
 public SSH port without storing any node credentials on the GPU pod.
@@ -38,6 +39,8 @@ Subcommands:
   pull    Copy shard-NNNN.ecvec + manifest.json + SHA256SUMS from pod (no compression),
           verify SHA-256 and manifest coverage locally, then write .PULLED on the pod so
           gpu-pod-run.sh triggers `runpodctl pod stop`.
+  sync    Copy and verify finished shards while the pod runs, with a second local copy.
+          After .READY, check both copies against the complete manifest before signaling.
   status  Inspect shard progress, .READY/.PULLED markers, and watchdog.log on the pod.
 
 Required options:
@@ -49,19 +52,23 @@ Common options:
   --identity PATH      SSH private key path on the hosting node (optional)
   --method rsync|scp   Transfer tool (default: rsync)
   --remote-dir PATH    Remote directory on pod
-                       (default: /workspace for push, /workspace/vectors for pull/status)
+                       (default: /workspace for push, /workspace/vectors for pull/sync/status)
   --dry-run            Print planned commands without connecting or writing files
   -h, --help           Show this help message
 
 Push options:
   --archive PATH       Local archive path (default: /data/gpu-run/shards.tar.zst)
 
-Pull options:
+Pull and sync options:
   --out-dir PATH       Local output directory (default: /data/gpu-run/vectors)
-  --jobs N             Parallel file transfers for .ecvec shards (default: 1; e.g. 4)
+  --jobs N             Parallel shard transfers for pull only (default: 1; e.g. 4)
   --wait               Poll pod until <remote-dir>/.READY exists before pulling
-  --poll-seconds N     Poll interval for --wait in seconds (default: 60)
+  --poll-seconds N     Poll interval for sync or --wait in seconds (default: 60)
   --no-signal-pulled   Do not write <remote-dir>/.PULLED after local SHA-256 verification
+
+Sync options:
+  --mirror-dir PATH    Required second local directory for verified shards
+                      Reuse the same --out-dir when restarting the same run.
 EOF
 }
 
@@ -87,8 +94,8 @@ fi
 
 case "$1" in
   -h|--help) usage; exit 0 ;;
-  push|pull|status) SUBCMD="$1"; shift ;;
-  *) die "Unknown subcommand: $1 (expected push, pull, or status)" ;;
+  push|pull|sync|status) SUBCMD="$1"; shift ;;
+  *) die "Unknown subcommand: $1 (expected push, pull, sync, or status)" ;;
 esac
 
 while [ "$#" -gt 0 ]; do
@@ -101,6 +108,7 @@ while [ "$#" -gt 0 ]; do
     --archive)          ARCHIVE="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --remote-dir)       REMOTE_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --out-dir)          OUT_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
+    --mirror-dir)       MIRROR_DIR="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --jobs)             JOBS="${2:-}"; shift 2 || die "$1 requires a value" ;;
     --wait)             WAIT_READY=1; shift ;;
     --poll-seconds)     POLL_SECONDS="${2:-}"; shift 2 || die "$1 requires a value" ;;
@@ -118,6 +126,11 @@ require_uint "--jobs" "$JOBS"
 require_uint "--poll-seconds" "$POLL_SECONDS"
 [ "$JOBS" -ge 1 ] || die "--jobs must be >= 1"
 [ "$POLL_SECONDS" -ge 1 ] || die "--poll-seconds must be >= 1"
+
+if [ "$SUBCMD" = "sync" ]; then
+  [ -n "$OUT_DIR" ] || die "--out-dir must not be empty"
+  [ -n "$MIRROR_DIR" ] || die "--mirror-dir is required for sync"
+fi
 
 case "$METHOD" in
   rsync|scp) ;;
@@ -212,15 +225,16 @@ do_push() {
 }
 
 verify_local_vectors() {
+  local directory="${1:-$OUT_DIR}"
   if [ "$DRY_RUN" -eq 1 ]; then
-    log "[dry-run] Would verify ${OUT_DIR}/SHA256SUMS and manifest.json shard coverage"
+    log "[dry-run] Would verify ${directory}/SHA256SUMS and manifest.json shard coverage"
     return 0
   fi
 
-  [ -f "${OUT_DIR}/SHA256SUMS" ] || die "Missing ${OUT_DIR}/SHA256SUMS after pull"
-  [ -f "${OUT_DIR}/manifest.json" ] || die "Missing ${OUT_DIR}/manifest.json after pull"
+  [ -f "${directory}/SHA256SUMS" ] || die "Missing ${directory}/SHA256SUMS after pull"
+  [ -f "${directory}/manifest.json" ] || die "Missing ${directory}/manifest.json after pull"
 
-  python3 - "$OUT_DIR" <<'PY'
+  python3 - "$directory" <<'PY'
 import json
 import re
 import sys
@@ -244,8 +258,8 @@ if checksummed != required:
         f"missing={sorted(required - checksummed)[:5]}, extra={sorted(checksummed - required)[:5]}"
     )
 PY
-  log "Verifying SHA-256 checksums in ${OUT_DIR}..."
-  (cd "$OUT_DIR" && sha256sum --strict -c SHA256SUMS)
+  log "Verifying SHA-256 checksums in ${directory}..."
+  (cd "$directory" && sha256sum --strict -c SHA256SUMS)
 }
 
 do_pull() {
@@ -313,7 +327,11 @@ do_pull() {
   fi
 
   verify_local_vectors
+  signal_pulled "$remote_q"
+}
 
+signal_pulled() {
+  local remote_q="$1"
   if [ "$SIGNAL_PULLED" -eq 1 ]; then
     log "Signaling verified pull completion (${REMOTE_DIR}/.PULLED) so pod stops automatically..."
     run_cmd ssh "${SSH_OPTS[@]}" "$TARGET" "date -u +%Y-%m-%dT%H:%M:%SZ > ${remote_q}/.PULLED"
@@ -322,6 +340,161 @@ do_pull() {
     log "Pull verified (--no-signal-pulled set; stop and terminate the pod manually)."
   fi
 }
+
+sync_fetch() {
+  local name="$1" destination="$2"
+  if [ "$METHOD" = "rsync" ]; then
+    rsync -a -s -e "$(build_rsync_rsh)" "${TARGET}:${REMOTE_DIR}/${name}" "$destination"
+  else
+    scp "${SCP_OPTS[@]}" "${TARGET}:${REMOTE_DIR}/${name}" "$destination"
+  fi
+}
+
+matches_sha() {
+  local path="$1" expected="$2" checksum
+  [ -f "$path" ] && [ ! -L "$path" ] || return 1
+  checksum=$(sha256sum < "$path") || return 1
+  [ "${checksum%% *}" = "$expected" ]
+}
+
+sync_shard() {
+  local name="$1" remote_q="$2" primary_tmp="$3" mirror_tmp="$4"
+  local ledger="$OUT_DIR/SYNCED.sha256" primary="$OUT_DIR/$name" mirror="$MIRROR_DIR/$name"
+  local checksum expected line
+  checksum=$(ssh "${SSH_OPTS[@]}" "$TARGET" "cd $remote_q && sha256sum < $name") || return 1
+  expected="${checksum%% *}"
+  [[ $expected =~ ^[0-9a-f]{64}$ ]] || return 1
+
+  if ! matches_sha "$primary" "$expected"; then
+    if matches_sha "$mirror" "$expected"; then
+      cp -- "$mirror" "$primary_tmp" || return 1
+    else
+      sync_fetch "$name" "$primary_tmp" || return 1
+    fi
+    matches_sha "$primary_tmp" "$expected" || return 1
+    mv -T -- "$primary_tmp" "$primary" || return 1
+  fi
+  if ! matches_sha "$mirror" "$expected"; then
+    cp -- "$primary" "$mirror_tmp" || return 1
+    matches_sha "$mirror_tmp" "$expected" || return 1
+    mv -T -- "$mirror_tmp" "$mirror" || return 1
+  fi
+
+  # Publish the ledger atomically, including after recovery of a partially copied shard.
+  printf -v line '%s  %s' "$expected" "$name"
+  if [ -f "$ledger" ] && grep -Fxq -- "$line" "$ledger"; then
+    return 0
+  fi
+  if [ -f "$ledger" ]; then
+    awk -v name="$name" '$2 != name' "$ledger" > "$primary_tmp" || return 1
+  else
+    : > "$primary_tmp" || return 1
+  fi
+  printf '%s\n' "$line" >> "$primary_tmp" || return 1
+  mv -T -- "$primary_tmp" "$ledger" || return 1
+  log "Synced and mirrored $name"
+}
+
+do_sync() (
+  if [ "$DRY_RUN" -eq 1 ]; then
+    log "[dry-run] Would open one SSH master and poll $REMOTE_DIR every ${POLL_SECONDS}s"
+    log "[dry-run] Would verify and publish each shard in $OUT_DIR and $MIRROR_DIR, then record SYNCED.sha256"
+    log "[dry-run] Would verify both copies against the final manifest and checksums before signaling"
+    return 0
+  fi
+
+  command -v "$METHOD" >/dev/null 2>&1 || die "$METHOD not found in PATH"
+  command -v ssh >/dev/null 2>&1 || die "ssh not found in PATH"
+  command -v flock >/dev/null 2>&1 || die "flock not found in PATH"
+  mkdir -p -- "$OUT_DIR" "$MIRROR_DIR"
+  OUT_DIR=$(cd -- "$OUT_DIR" && pwd -P)
+  MIRROR_DIR=$(cd -- "$MIRROR_DIR" && pwd -P)
+  [ ! "$OUT_DIR" -ef "$MIRROR_DIR" ] || die "--mirror-dir must be a different directory from --out-dir"
+  exec {out_lock}>"$OUT_DIR/.sync.lock"
+  exec {mirror_lock}>"$MIRROR_DIR/.sync.lock"
+  flock -n "$out_lock" && flock -n "$mirror_lock" || die "Another sync is using the output or mirror directory"
+
+  control_dir=
+  primary_work=
+  mirror_work=
+  socket=
+  sync_cleanup() {
+    if [ -n "$socket" ]; then
+      ssh "${SSH_OPTS[@]}" -S "$socket" -O exit "$TARGET" >/dev/null 2>&1 || true
+    fi
+    for work in "$control_dir" "$primary_work" "$mirror_work"; do
+      if [ -n "$work" ]; then
+        rm -rf -- "$work"
+      fi
+    done
+  }
+  trap sync_cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  control_dir=$(mktemp -d "${TMPDIR:-/tmp}/ec-sync.XXXXXXXX")
+  primary_work=$(mktemp -d "$OUT_DIR/.sync.XXXXXXXX")
+  mirror_work=$(mktemp -d "$MIRROR_DIR/.sync.XXXXXXXX")
+  socket="$control_dir/ssh"
+
+  # Fast restarts of the same run also keep at least a minute between master attempts.
+  last_attempt="$OUT_DIR/.sync-last-ssh"
+  if [ -f "$last_attempt" ]; then
+    last=$(< "$last_attempt")
+    [[ $last =~ ^[0-9]{1,12}$ ]] || die "Invalid SSH attempt timestamp: $last_attempt"
+    wait_seconds=$((61 + 10#$last - $(date +%s)))
+    if [ "$wait_seconds" -gt 0 ]; then
+      sleep "$wait_seconds"
+    fi
+  fi
+  date +%s > "$primary_work/last-ssh"
+  mv -T -- "$primary_work/last-ssh" "$last_attempt"
+  ssh "${SSH_OPTS[@]}" -o ControlPersist=no -S "$socket" -M -N -f "$TARGET" \
+    {out_lock}>&- {mirror_lock}>&- || die "Could not open the pod SSH master"
+  # A lost socket must fail instead of letting ssh, rsync or scp reconnect independently.
+  SSH_OPTS+=(-o "ControlPath=$socket" -o ControlMaster=no -o ProxyCommand=false)
+  SCP_OPTS+=(-o "ControlPath=$socket" -o ControlMaster=no -o ProxyCommand=false)
+
+  printf -v remote_q '%q' "$REMOTE_DIR"
+  inventory_cmd="if ! cd $remote_q 2>/dev/null; then echo WAIT; exit 0; fi
+    if [ -f .READY ]; then echo READY; else echo WAIT; fi
+    for file in shard-*.ecvec; do
+      if [ -f \"\$file\" ]; then printf '%s\\n' \"\$file\"; fi
+    done"
+  declare -A synced=()
+  while true; do
+    inventory=$(ssh "${SSH_OPTS[@]}" "$TARGET" "$inventory_cmd") ||
+      die "Pod SSH session lost; restart sync with the same output directory"
+    mapfile -t entries <<< "$inventory"
+    ready="${entries[0]}"
+    [[ $ready = WAIT || $ready = READY ]] || die "Unexpected pod inventory"
+    retry=0
+    for name in "${entries[@]:1}"; do
+      [[ $name =~ ^shard-[0-9]+\.ecvec$ ]] || continue
+      [ -z "${synced[$name]:-}" ] || continue
+      if sync_shard "$name" "$remote_q" "$primary_work/shard" "$mirror_work/shard"; then
+        synced[$name]=1
+      else
+        log "Could not verify both copies of $name; retrying on next poll" >&2
+        rm -f -- "$primary_work/shard" "$mirror_work/shard"
+        retry=1
+      fi
+    done
+    if [ "$ready" = READY ] && [ "$retry" -eq 0 ]; then
+      break
+    fi
+    sleep "$POLL_SECONDS"
+  done
+
+  for name in manifest.json SHA256SUMS; do
+    sync_fetch "$name" "$primary_work/$name"
+    cp -- "$primary_work/$name" "$mirror_work/$name"
+    mv -T -- "$primary_work/$name" "$OUT_DIR/$name"
+    mv -T -- "$mirror_work/$name" "$MIRROR_DIR/$name"
+  done
+  verify_local_vectors "$OUT_DIR"
+  verify_local_vectors "$MIRROR_DIR"
+  signal_pulled "$remote_q"
+)
 
 do_status() {
   local remote_q ws_q
@@ -336,5 +509,6 @@ do_status() {
 case "$SUBCMD" in
   push)   do_push ;;
   pull)   do_pull ;;
+  sync)   do_sync ;;
   status) do_status ;;
 esac

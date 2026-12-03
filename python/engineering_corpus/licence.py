@@ -31,3 +31,12 @@ def classify_spdx(declared: str | None) -> Licence:
     """Classify a declared SPDX identifier or expression, by the engine's one set of rules (`corpus-core`)."""
     spdx, licence_class = classify_licence(declared)
     return Licence(spdx, LicenceClass(licence_class))
+
+
+def detect_licence_file(text: str) -> str | None:
+    """Use the indexer's licence matcher on a licence file."""
+    try:
+        from engineering_corpus._core import detect_licence_file as detect
+    except ImportError:
+        raise RuntimeError("licence file detector is unavailable; rebuild the engine extension") from None
+    return detect(text)

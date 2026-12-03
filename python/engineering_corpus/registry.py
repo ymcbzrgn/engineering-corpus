@@ -28,6 +28,7 @@ _LATER_COLUMNS = (
     ("labels_checked_at", "labels_checked_at TEXT"),
     ("fork", "fork INTEGER CHECK (fork IN (0, 1))"),
     ("fork_source", "fork_source TEXT"),
+    ("hosted_location_only", "hosted_location_only TEXT"),
 )
 _SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS repos (
@@ -56,7 +57,9 @@ CREATE TABLE IF NOT EXISTS repos (
     labels_checked_at     TEXT,
     -- Whether the repo is a fork and, for a fork, the canonical id of the root of its fork network. NULL until read.
     fork                  INTEGER CHECK (fork IN (0, 1)),
-    fork_source           TEXT
+    fork_source           TEXT,
+    -- A serving restriction independent of the indexed files' licence verdicts.
+    hosted_location_only  TEXT
 ) STRICT;
 """
 
@@ -94,6 +97,7 @@ class Repo:
     labels_checked_at: str | None = None
     fork: bool | None = None
     fork_source: str | None = None
+    hosted_location_only: str | None = None
 
 
 @contextmanager
@@ -180,7 +184,7 @@ def list_repos(conn: sqlite3.Connection) -> list[Repo]:
         SELECT canonical_id, url, owner, default_branch, licence_spdx, licence_class, licence_source,
                head_commit, added_at, secret_scan,
                head_commit_date, newest_tag, newest_tag_commit, upstream_checked_at,
-               archived, pushed_at, labels_checked_at, fork, fork_source
+               archived, pushed_at, labels_checked_at, fork, fork_source, hosted_location_only
         FROM repos
         ORDER BY canonical_id
         """
@@ -206,6 +210,7 @@ def list_repos(conn: sqlite3.Connection) -> list[Repo]:
             labels_checked_at=row[16],
             fork=bool(row[17]) if row[17] is not None else None,
             fork_source=row[18],
+            hosted_location_only=row[19],
         )
         for row in rows
     ]
@@ -237,6 +242,13 @@ def set_upstream(conn: sqlite3.Connection, canonical_id: str, tag: tuple[str, st
         "UPDATE repos SET newest_tag = ?, newest_tag_commit = ?, upstream_checked_at = ? WHERE canonical_id = ?",
         (name, commit, checked_at, canonical_id),
     )
+    if cursor.rowcount != 1:
+        raise KeyError(f"repo not registered: {canonical_id}")
+
+
+def set_hosted_location_only(conn: sqlite3.Connection, canonical_id: str, source: str | None) -> None:
+    """Set or clear a hosted serving restriction without changing any licence verdict."""
+    cursor = conn.execute("UPDATE repos SET hosted_location_only = ? WHERE canonical_id = ?", (source, canonical_id))
     if cursor.rowcount != 1:
         raise KeyError(f"repo not registered: {canonical_id}")
 

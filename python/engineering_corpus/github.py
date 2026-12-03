@@ -16,13 +16,22 @@ import json
 import re
 import urllib.error
 import urllib.request
+from base64 import b64decode
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from email.message import Message
 from urllib.parse import quote
 
 from engineering_corpus import __version__
-from engineering_corpus.intake import SliceConfig, filter_repos, is_canonical_id, is_github_owner
+from engineering_corpus.intake import (
+    MAX_LICENCE_BYTES,
+    RepoSpec,
+    SliceConfig,
+    filter_repos,
+    is_canonical_id,
+    is_github_owner,
+)
+from engineering_corpus.licence import classify_spdx, detect_licence_file
 
 API = "https://api.github.com"
 # The newest REST API version; without the header GitHub answers as 2022-11-28.
@@ -161,6 +170,147 @@ def fetch_repo_labels(
     if status != 200:
         return None, f"HTTP {status}"
     return _labels(body)
+
+
+def fetch_organization_memberships(token: str) -> set[str] | None:
+    """Read every active or pending membership of the authenticated user, or fail closed."""
+    endpoint = f"{API}/user/memberships/orgs"
+    url = f"{endpoint}?per_page={PER_PAGE}"
+    headers = _headers(token)
+    members = set()
+    visited = set()
+    try:
+        for _ in range(MAX_PAGES):
+            if not url.startswith(endpoint + "?") or url in visited:
+                return None
+            visited.add(url)
+            status, response, body = _fetch(url, headers)
+            if status != 200 or response.get("x-github-sso") or len(body) > MAX_PAGE_BYTES:
+                return None
+            if token.startswith(("ghp_", "gho_")):
+                scopes = {scope.strip() for scope in response.get("x-oauth-scopes", "").split(",")}
+                if not scopes & {"read:org", "write:org", "admin:org"}:
+                    return None
+            data = json.loads(body)
+            if not isinstance(data, list):
+                return None
+            for membership in data:
+                if not isinstance(membership, dict) or membership.get("state") not in ("active", "pending"):
+                    return None
+                org = membership.get("organization")
+                login = org.get("login") if isinstance(org, dict) else None
+                if not isinstance(login, str) or not is_github_owner(login):
+                    return None
+                members.add(login.lower())
+            link_header = response.get("link", "")
+            link = _NEXT.search(link_header)
+            if link is None:
+                return None if re.search(r'\brel\s*=\s*"?next\b', link_header) else members
+            if not data:
+                return None
+            url = link.group(1)
+    except (OSError, http.client.HTTPException, ValueError, RecursionError):
+        return None
+    return None
+
+
+def _canonical_public_repo(
+    url: str, spec: RepoSpec, token: str, owner_types: tuple[str, ...]
+) -> tuple[object, str] | None:
+    status, _, body = _fetch(url, _headers(token))
+    if status != 200 or len(body) > MAX_BODY_BYTES:
+        return None
+    repo = json.loads(body)
+    if not isinstance(repo, dict):
+        return None
+    owner = repo.get("owner")
+    full_name = repo.get("full_name")
+    owner_type = owner.get("type") if isinstance(owner, dict) else None
+    if (
+        isinstance(owner, dict)
+        and isinstance(owner_type, str)
+        and owner_type in owner_types
+        and isinstance(owner.get("login"), str)
+        and owner["login"].lower() == spec.owner.lower()
+        and isinstance(full_name, str)
+        and f"github.com/{full_name.lower()}" == spec.canonical_id
+        and repo.get("private") is False
+        and repo.get("visibility", "public") == "public"
+    ):
+        return repo["license"], owner_type
+    return None
+
+
+def _license_spdx(metadata: object) -> str | None:
+    if metadata is None:
+        return None
+    if isinstance(metadata, dict) and "spdx_id" in metadata:
+        spdx = metadata["spdx_id"]
+        if spdx is None:
+            return None
+        if isinstance(spdx, str) and len(spdx) <= MAX_LICENCE_BYTES and re.fullmatch(r"[A-Za-z0-9.+-]+", spdx):
+            return spdx
+    raise ValueError("invalid GitHub licence metadata")
+
+
+def _scan_license_response(document: dict[str, object]) -> str | None:
+    content = document.get("content")
+    if document.get("encoding") != "base64" or not isinstance(content, str):
+        return None
+    try:
+        text = b64decode("".join(content.split()), validate=True).decode()
+    except ValueError:
+        return None
+    return detect_licence_file(text)
+
+
+def fetch_hosted_evidence(
+    spec: RepoSpec, token: str, *, allow_public_organizations: bool = False
+) -> tuple[str, str | None, str, str] | None:
+    """Check canonical public ownership, resolve the commit, and read the licence at that commit."""
+    url = f"{API}/repos/{quote(spec.owner, safe='')}/{quote(spec.name, safe='')}"
+    owner_types = ("User", "Organization") if allow_public_organizations else ("User",)
+    try:
+        repo = _canonical_public_repo(url, spec, token, owner_types)
+        if repo is None:
+            return None
+        repo_licence, owner_type = repo
+        repo_spdx = _license_spdx(repo_licence)
+
+        ref = spec.commit or f"heads/{spec.default_branch}"
+        status, _, body = _fetch(f"{url}/commits/{quote(ref, safe='')}", _headers(token, "application/vnd.github.sha"))
+        if status != 200 or not re.fullmatch(rb"[0-9a-f]{40}", body.strip()):
+            return None
+        commit = body.strip().decode("ascii")
+        if spec.commit is not None and spec.commit != commit:
+            return None
+
+        status, _, body = _fetch(f"{url}/license?ref={commit}", _headers(token))
+        if repo_licence is None and status == 404:
+            spdx, source = None, "github-no-licence"
+        elif status == 200 and len(body) <= MAX_BODY_BYTES:
+            document = json.loads(body)
+            if not isinstance(document, dict):
+                return None
+            pin_spdx = _license_spdx(document["license"])
+            if repo_spdx == "NOASSERTION":
+                spdx, source = _scan_license_response(document), "licence-file"
+                if pin_spdx not in (None, "NOASSERTION") and classify_spdx(pin_spdx) != classify_spdx(spdx):
+                    return None
+            elif repo_spdx is not None and repo_spdx == pin_spdx:
+                spdx, source = pin_spdx, "github"
+            else:
+                return None
+        else:
+            return None
+        current = _canonical_public_repo(url, spec, token, (owner_type,))
+        if current is None or _license_spdx(current[0]) != repo_spdx:
+            return None
+        if source == "github-no-licence" and current[0] is not None:
+            return None
+        return commit, spdx, source, owner_type
+    except (OSError, http.client.HTTPException, KeyError, ValueError, RecursionError):
+        return None
 
 
 def verify_hosted_slice(

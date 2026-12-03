@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+from base64 import b64encode
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
-from engineering_corpus import _onnxruntime, cli, shards
+from engineering_corpus import _onnxruntime, cli, github, shards
 from engineering_corpus.github import RepoLabels, fetch_repo_labels
 from engineering_corpus.intake import load_slice_config, register_slice
 from engineering_corpus.registry import SecretScan, list_repos, open_registry, set_head_commit
@@ -54,6 +57,7 @@ class _FakeEngine:
         self.missing_by_repo = missing_by_repo
         self.embed_shard_calls: list[tuple[str, str]] = []
         self.merge_calls: list[tuple[str, list[str]]] = []
+        self.merge_pins: list[str | None] = []
         self.removed: list[str] = []
         self.prune_calls: list[int] = []
         self.embed_texts_calls: list[int] = []
@@ -93,7 +97,8 @@ class _FakeEngine:
         licence_overrides: list[tuple[str, str]] = (),
     ) -> _FakeReport:
         self.merge_calls.append((canonical_id, [p.name for p in shard_paths]))
-        return _FakeReport(repo=canonical_id)
+        self.merge_pins.append(commit)
+        return _FakeReport(repo=canonical_id, head_commit=commit or "a" * 40)
 
     def prune_old_versions(self, older_than_seconds: int = 604800) -> tuple[int, int]:
         self.prune_calls.append(older_than_seconds)
@@ -209,6 +214,443 @@ def test_hosted_merge_evicts_confirmed_repos_and_preserves_unverified_ones(
         assert [(repo.canonical_id, repo.head_commit) for repo in list_repos(conn)] == [
             (remaining, ("b" if temporary else "a") * 40)
         ]
+
+
+@pytest.mark.parametrize(
+    ("case", "expected"),
+    [
+        ("missing file", "cannot read hosted decision file"),
+        ("missing hashes", "requires both expected SHA256"),
+        ("decision hash", "hosted decision SHA256 mismatch"),
+        ("slice hash", "hosted slice SHA256 mismatch"),
+        ("wrong slice binding", "different slice"),
+        ("fresh", None),
+        ("unpinned slice", None),
+        ("stale", "older than 48 hours"),
+        ("future", "future timestamp"),
+        ("extra", "outside the slice"),
+        ("duplicate", "duplicate repository"),
+        ("missing", "missing repository"),
+        ("pin", "commit pin"),
+        ("organization", "public User"),
+        ("private", "public User"),
+        ("licence", "licence"),
+        ("without hosted", "requires --hosted"),
+        ("hashes without file", "require --hosted-decisions"),
+    ],
+)
+def test_hosted_merge_decision_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str, expected: str | None
+) -> None:
+    config = tmp_path / "slice.toml"
+    _write_slice(config, [("example/one", "https://github.com/example/one")])
+    if case != "unpinned slice":
+        with config.open("a", encoding="utf-8") as file:
+            file.write(f'commit = "{"a" * 40}"\n')
+    slice_sha = hashlib.sha256(config.read_bytes()).hexdigest()
+    verified = datetime.now(UTC) - timedelta(hours=47, minutes=59)
+    if case == "stale":
+        verified -= timedelta(minutes=2)
+    elif case == "future":
+        verified = datetime.now(UTC) + timedelta(minutes=1)
+    record = {
+        "canonical_id": "github.com/example/one",
+        "visibility": "private" if case == "private" else "public",
+        "owner_type": "Organization" if case == "organization" else "User",
+        "licence_spdx": "Apache-2.0" if case == "licence" else "MIT",
+        "licence_class": "P",
+        "licence_source": "github",
+        "verified_at": verified.isoformat(),
+        "commit": ("b" if case == "pin" else "a") * 40,
+    }
+    records = [] if case == "missing" else [record]
+    if case == "duplicate":
+        records.append(record)
+    elif case == "extra":
+        records.append({**record, "canonical_id": "github.com/example/other"})
+    payload = {
+        "version": 1,
+        "slice_sha256": "0" * 64 if case == "wrong slice binding" else slice_sha,
+        "repos": records,
+    }
+    decisions = tmp_path / "decisions.json"
+    body = json.dumps(payload).encode()
+    if case != "missing file":
+        decisions.write_bytes(body)
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    data = tmp_path / "data"
+    engine = _FakeEngine({})
+    monkeypatch.setattr(shards, "_open_engine", lambda _: engine)
+    monkeypatch.setattr(shards, "fetch_repo_labels", lambda *_: pytest.fail("unexpected live validation"))
+    monkeypatch.setattr(cli, "_github_token", lambda: pytest.fail("unexpected token lookup"))
+    argv = [
+        "merge-shards",
+        str(config),
+        "--vectors-dir",
+        str(vectors),
+        "--data-dir",
+        str(data),
+    ]
+    if case != "hashes without file":
+        argv += ["--hosted-decisions", str(decisions)]
+    if case != "without hosted":
+        argv.append("--hosted")
+    if case != "missing hashes":
+        argv += [
+            "--hosted-decisions-sha256",
+            "0" * 64 if case == "decision hash" else hashlib.sha256(body).hexdigest(),
+            "--hosted-slice-sha256",
+            "0" * 64 if case == "slice hash" else slice_sha,
+        ]
+    assert cli.main(argv) == (0 if expected is None else 2)
+    if expected is None:
+        assert engine.merge_calls == [("github.com/example/one", [])]
+        assert engine.merge_pins == ["a" * 40]
+    else:
+        assert expected in capsys.readouterr().err
+        assert not data.exists()
+        assert not engine.merge_calls
+        assert not engine.removed
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "good",
+        "protected",
+        "private",
+        "remote private",
+        "moved",
+        "organization",
+        "ownership changed during issuance",
+        "licence",
+        "unreadable protected list",
+    ],
+)
+def test_create_hosted_decisions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    config = tmp_path / "slice.toml"
+    blocked = "blocked-example"
+    owner = blocked if case == "protected" else "example"
+    _write_slice(config, [(f"{owner}/one", f"https://github.com/{owner}/one")])
+    if case == "private":
+        with config.open("a", encoding="utf-8") as file:
+            file.write("private = true\n")
+    protected = tmp_path / "protected.txt"
+    if case != "unreadable protected list":
+        protected.write_text(blocked, encoding="utf-8")
+    out = tmp_path / "decisions.json"
+    monkeypatch.setattr(cli, "_github_token", lambda: "test-credential")
+    repo_checks = []
+
+    def fetch(url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+        assert case not in {"protected", "private", "unreadable protected list"}
+        assert headers["Authorization"] == "Bearer test-credential"
+        if "/commits/" in url:
+            return 200, {}, b"a" * 40
+        if "/license?" in url:
+            assert url.endswith("ref=" + "a" * 40)
+            licence = "Apache-2.0" if case == "licence" else "MIT"
+            return 200, {}, json.dumps({"license": {"spdx_id": licence}}).encode()
+        actual_owner = blocked if case == "moved" else "example"
+        assert url.endswith("/repos/example/one")
+        repo_checks.append(url)
+        organization = case == "organization" or (case == "ownership changed during issuance" and len(repo_checks) > 1)
+        return (
+            200,
+            {},
+            json.dumps(
+                {
+                    "full_name": f"{actual_owner}/one",
+                    "private": case == "remote private",
+                    "visibility": "private" if case == "remote private" else "public",
+                    "owner": {"login": actual_owner, "type": "Organization" if organization else "User"},
+                    "license": {"spdx_id": "MIT"},
+                }
+            ).encode(),
+        )
+
+    monkeypatch.setattr(github, "_fetch", fetch)
+    args = ["hosted-decisions", str(config), "--protected-owners-file", str(protected), "--out", str(out)]
+    assert cli.main(args) == (0 if case == "good" else 2)
+    log = capsys.readouterr()
+    assert blocked not in log.out + log.err
+    if case == "good":
+        body = out.read_bytes()
+        records = json.loads(body)["repos"]
+        assert records[0]["canonical_id"] == "github.com/example/one"
+        assert records[0]["commit"] == "a" * 40
+        assert records[0]["licence_spdx"] == "MIT"
+        assert hashlib.sha256(body).hexdigest() in log.out
+        assert hashlib.sha256(config.read_bytes()).hexdigest() in log.out
+        assert blocked.encode() not in body
+        vectors = tmp_path / "vectors"
+        vectors.mkdir()
+        engine = _FakeEngine({})
+        monkeypatch.setattr(shards, "_open_engine", lambda _: engine)
+        monkeypatch.setattr(cli, "_github_token", lambda: pytest.fail("unexpected token lookup"))
+        monkeypatch.setattr(github, "_fetch", lambda *_: pytest.fail("unexpected API request"))
+        assert (
+            cli.main(
+                [
+                    "merge-shards",
+                    str(config),
+                    "--vectors-dir",
+                    str(vectors),
+                    "--data-dir",
+                    str(tmp_path / "data"),
+                    "--hosted",
+                    "--hosted-decisions",
+                    str(out),
+                    "--hosted-slice-sha256",
+                    hashlib.sha256(config.read_bytes()).hexdigest(),
+                    "--hosted-decisions-sha256",
+                    hashlib.sha256(body).hexdigest(),
+                ]
+            )
+            == 0
+        )
+        assert engine.merge_pins == ["a" * 40]
+    else:
+        assert not out.exists()
+        assert ("protected owners file" if case == "unreadable protected list" else "entry 1") in log.err
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "non-member",
+        "member",
+        "member on next page",
+        "membership unverified",
+        "membership changed",
+        "partial memberships",
+        "protected",
+        "private",
+        "default",
+        "unattested",
+        "live",
+    ],
+)
+def test_hosted_public_organization_opt_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    owner = "sample-team"
+    canonical = f"github.com/{owner}/code"
+    config = tmp_path / "slice.toml"
+    _write_slice(config, [(canonical, f"https://{canonical}")])
+    protected = tmp_path / "protected.txt"
+    protected.write_text(f"{owner if case == 'protected' else 'blocked-example'}\n", encoding="utf-8")
+    out = tmp_path / "decisions.json"
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    data = tmp_path / "data"
+    engine = _FakeEngine({})
+    monkeypatch.setattr(shards, "_open_engine", lambda _: engine)
+    monkeypatch.setattr(shards, "fetch_repo_labels", lambda *_: pytest.fail("unexpected live verification"))
+    monkeypatch.setattr(cli, "_github_token", lambda: "test-membership-credential")
+    argv = ["merge-shards", str(config), "--vectors-dir", str(vectors), "--data-dir", str(data), "--hosted"]
+    flag = "--allow-public-organizations"
+    if case == "live":
+        monkeypatch.setattr(cli, "_github_token", lambda: pytest.fail("unexpected token lookup"))
+        assert cli.main([*argv, flag]) == 2
+        assert "requires --hosted-decisions" in capsys.readouterr().err
+        assert not data.exists()
+        return
+
+    membership_calls = 0
+
+    def fetch(url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+        nonlocal membership_calls
+        assert case != "protected"
+        assert headers["Authorization"] == "Bearer test-membership-credential"
+        if "/user/memberships/orgs" in url:
+            membership_calls += 1
+            if case == "membership unverified":
+                return 403, {}, b""
+            if case == "partial memberships":
+                return 200, {"x-github-sso": "partial-results"}, b"[]"
+            if case == "member on next page" and "page=2" not in url:
+                next_url = f"{github.API}/user/memberships/orgs?per_page=100&page=2"
+                first_page = [{"state": "active", "organization": {"login": "another-example"}}]
+                return 200, {"link": f'<{next_url}>; rel="next"'}, json.dumps(first_page).encode()
+            memberships = [{"state": "active", "organization": {"login": owner.upper()}}]
+            member = case in {"member", "member on next page"} or (
+                case == "membership changed" and membership_calls > 1
+            )
+            return 200, {}, json.dumps(memberships if member else []).encode()
+        assert case not in {"member", "member on next page", "membership unverified", "partial memberships"}
+        if "/commits/" in url:
+            assert case != "private"
+            return 200, {}, b"a" * 40
+        if "/license?" in url:
+            return 200, {}, b'{"license":{"spdx_id":"MIT"}}'
+        assert url.endswith(f"/repos/{owner}/code")
+        payload = {
+            "full_name": f"{owner}/code",
+            "private": case == "private",
+            "visibility": "private" if case == "private" else "public",
+            "owner": {"login": owner, "type": "Organization"},
+            "license": {"spdx_id": "MIT"},
+        }
+        return 200, {}, json.dumps(payload).encode()
+
+    monkeypatch.setattr(github, "_fetch", fetch)
+    producer = ["hosted-decisions", str(config), "--protected-owners-file", str(protected), "--out", str(out), flag]
+    allowed = case in {"non-member", "default", "unattested"}
+    assert cli.main(producer) == (0 if allowed else 2)
+    log = capsys.readouterr()
+    assert owner not in log.out + log.err
+    if not allowed:
+        assert log.err
+        assert not out.exists()
+        return
+    body = out.read_bytes()
+    record = json.loads(body)["repos"][0]
+    assert record["owner_type"] == "Organization"
+    assert record["non_member"] is True
+    assert b"blocked-example" not in body
+    if case == "unattested":
+        decision = json.loads(body)
+        decision["repos"][0]["non_member"] = False
+        body = json.dumps(decision).encode()
+        out.write_bytes(body)
+    monkeypatch.setattr(cli, "_github_token", lambda: pytest.fail("unexpected token lookup"))
+    monkeypatch.setattr(github, "_fetch", lambda *_: pytest.fail("unexpected API request"))
+    argv += [
+        "--hosted-decisions",
+        str(out),
+        "--hosted-slice-sha256",
+        hashlib.sha256(config.read_bytes()).hexdigest(),
+        "--hosted-decisions-sha256",
+        hashlib.sha256(body).hexdigest(),
+    ]
+    if case in {"default", "unattested"}:
+        rejected_argv = argv if case == "default" else [*argv, flag]
+        assert cli.main(rejected_argv) == 2
+        expected = "public User" if case == "default" else "verified non-membership"
+        assert expected in capsys.readouterr().err
+        assert not data.exists()
+        assert not engine.merge_calls
+    else:
+        assert cli.main([*argv, flag]) == 0
+        assert engine.merge_calls == [(canonical, [])]
+        assert engine.merge_pins == ["a" * 40]
+
+
+@pytest.mark.parametrize(
+    ("metadata", "status", "spdx", "class_and_source"),
+    [
+        (None, 404, None, ("U", "github-no-licence")),
+        ("missing field", 404, None, None),
+        ("unknown spdx field", 404, None, None),
+        ("MIT", 404, None, None),
+        ("NOASSERTION", 404, None, None),
+        (None, 403, None, None),
+        (None, 429, None, None),
+        (None, 500, None, None),
+        (None, 200, "MIT", None),
+        ("MIT", 200, "Apache-2.0", None),
+        ("NOASSERTION", 200, "NOASSERTION", ("P", "licence-file")),
+        ("NOASSERTION", 200, None, ("U", "licence-file")),
+    ],
+)
+def test_hosted_licence_evidence(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    metadata: str | None,
+    status: int,
+    spdx: str | None,
+    class_and_source: tuple[str, str] | None,
+) -> None:
+    config = tmp_path / "slice.toml"
+    config.write_text('[[repos]]\nurl="https://github.com/example/one"\ndefault_branch="main"\n', encoding="utf-8")
+    protected = tmp_path / "protected"
+    protected.write_text("blocked-example", encoding="utf-8")
+    pin = "a" * 40
+    evidence = {"metadata": metadata, "status": status, "spdx": spdx}
+
+    def fetch(url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+        if "/commits/" in url:
+            return 200, {}, pin.encode()
+        if "/license?" in url:
+            assert url.endswith(f"?ref={pin}")
+            if evidence["status"] != 200:
+                return evidence["status"], {}, b""
+            info = {"license": {"spdx_id": evidence["spdx"]}}
+            if evidence["spdx"] is not None:
+                info.update(encoding="base64", content=b64encode(b"licence contents").decode())
+            return 200, {}, json.dumps(info).encode()
+        repo_info = {
+            "full_name": "example/one",
+            "private": False,
+            "visibility": "public",
+            "owner": {"login": "example", "type": "User"},
+        }
+        observed = evidence["metadata"]
+        if observed == "unknown spdx field":
+            repo_info["license"] = {"spdx_id": None}
+        elif observed != "missing field":
+            repo_info["license"] = None if observed is None else {"spdx_id": observed}
+        return 200, {}, json.dumps(repo_info).encode()
+
+    monkeypatch.setattr(github, "_fetch", fetch)
+    monkeypatch.setattr(github, "detect_licence_file", lambda text: "MIT")
+    monkeypatch.setattr(cli, "_github_token", lambda: "test-credential")
+    out = tmp_path / "decisions.json"
+
+    def issue(path: Path) -> int:
+        return cli.main(
+            ["hosted-decisions", str(config), "--protected-owners-file", str(protected), "--out", str(path)]
+        )
+
+    assert issue(out) == (0 if class_and_source else 2)
+    if class_and_source is None:
+        assert not out.exists()
+        return
+    record = json.loads(out.read_bytes())["repos"][0]
+    assert (record["licence_class"], record["licence_source"]) == class_and_source
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    data = tmp_path / "data"
+    engine = _FakeEngine({})
+    monkeypatch.setattr(shards, "_open_engine", lambda _: engine)
+
+    def merge(path: Path) -> int:
+        return cli.main(
+            [
+                "merge-shards",
+                str(config),
+                "--data-dir",
+                str(data),
+                "--vectors-dir",
+                str(vectors),
+                "--hosted",
+                "--hosted-decisions",
+                str(path),
+                "--hosted-slice-sha256",
+                hashlib.sha256(config.read_bytes()).hexdigest(),
+                "--hosted-decisions-sha256",
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+            ]
+        )
+
+    assert merge(out) == 0
+    with open_registry(data / "registry.sqlite") as conn:
+        assert list_repos(conn)[0].hosted_location_only == (class_and_source[1] if class_and_source[0] == "U" else None)
+    if status == 404:
+        pin = "b" * 40
+        evidence.update(metadata="MIT", status=200, spdx="MIT")
+        newer = tmp_path / "newer-decisions.json"
+        assert issue(newer) == 0
+        update = json.loads(newer.read_bytes())["repos"][0]
+        assert (update["commit"], update["licence_class"], update["licence_source"]) == (pin, "P", "github")
+        assert merge(newer) == 0
+        assert engine.merge_pins == ["a" * 40, "b" * 40]
+        with open_registry(data / "registry.sqlite") as conn:
+            assert list_repos(conn)[0].hosted_location_only is None
 
 
 def test_embed_shards_speed_gate_aborts_when_projected_hours_exceed_cap(tmp_path: Path, monkeypatch) -> None:

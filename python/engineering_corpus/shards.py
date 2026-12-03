@@ -26,12 +26,14 @@ from engineering_corpus.registry import (
     list_repos,
     open_registry,
     set_head_commit,
+    set_hosted_location_only,
     set_labels,
     set_upstream,
 )
 
 if TYPE_CHECKING:
     from engineering_corpus._core import Engine
+    from engineering_corpus.hosted_decisions import HostedDecisions
 
 
 def _open_engine(data_dir: Path) -> Engine:
@@ -293,6 +295,7 @@ def merge_shards(
     github_token: str | None = None,
     engine: Engine | None = None,
     hosted: bool = False,
+    hosted_decisions: HostedDecisions | None = None,
 ) -> int:
     """Indexes repos in `config_path` reusing precomputed `.ecvec` vectors by `embed_key`, with periodic pruning."""
     from engineering_corpus.cli import _forget
@@ -305,12 +308,18 @@ def merge_shards(
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    config = load_slice_config(config_path)
+    if hosted_decisions is not None and not hosted:
+        raise IntakeError("a hosted decision file requires --hosted")
+    location_only: dict[str, str] = {}
+    if hosted_decisions is None:
+        config = load_slice_config(config_path)
+    else:
+        config, location_only = hosted_decisions.verified_slice(config_path)
     verified_labels = {}
     ineligible = {}
     unverified = {}
     registry = data_dir / "registry.sqlite"
-    if hosted:
+    if hosted and hosted_decisions is None:
         config, verified_labels, ineligible, unverified = verify_hosted_slice(
             config, github_token, resolve=fetch_repo_labels
         )
@@ -325,6 +334,8 @@ def merge_shards(
         raise IntakeError("--prune requires conclusive verification of every hosted candidate")
     with open_registry(registry) as conn:
         report = register_slice(conn, config)
+        for repo, source in location_only.items():
+            set_hosted_location_only(conn, repo, source)
         accepted = {repo.canonical_id for repo in report.accepted}
         handled = accepted | ineligible.keys()
         stale = [repo.canonical_id for repo in list_repos(conn) if repo.canonical_id not in handled] if prune else []
@@ -382,11 +393,17 @@ def merge_shards(
             failed += 1
             print(f"failed {repo.canonical_id}: {exc}", file=sys.stderr)
             continue
+        if hosted_decisions is not None and result.head_commit != pins[repo.canonical_id]:
+            failed += 1
+            print(f"failed {repo.canonical_id}: indexed commit differs from the hosted decision", file=sys.stderr)
+            continue
         now = datetime.now(UTC).isoformat(timespec="seconds")
         with open_registry(registry) as conn:
             set_head_commit(
                 conn, repo.canonical_id, result.head_commit, secret_scan, commit_date=result.head_commit_date
             )
+            if hosted_decisions is not None and repo.canonical_id not in location_only:
+                set_hosted_location_only(conn, repo.canonical_id, None)
             if result.upstream_error is None:
                 set_upstream(conn, repo.canonical_id, result.newest_tag, checked_at=now)
             if labels is not None:

@@ -139,6 +139,17 @@ mod bindings {
         (classified.spdx, classified.class.as_str())
     }
 
+    /// Detect a licence file with the same matcher used to classify files at index time.
+    #[pyfunction]
+    fn detect_licence_file(py: Python<'_>, text: &str) -> PyResult<Option<String>> {
+        static DETECTOR: LazyLock<Result<corpus_core::licence::Detector, String>> =
+            LazyLock::new(|| corpus_core::licence::Detector::new().map_err(|err| err.to_string()));
+        py.detach(|| {
+            let detector = DETECTOR.as_ref().map_err(|err| PyRuntimeError::new_err(err.clone()))?;
+            Ok(detector.licence_file(text))
+        })
+    }
+
     #[pyclass(frozen, get_all)]
     struct Hit {
         repo: String,

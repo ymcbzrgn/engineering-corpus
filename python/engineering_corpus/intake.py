@@ -287,9 +287,16 @@ def _licence_overrides(where: str, raw: object) -> tuple[tuple[str, str], ...]:
 def load_slice_config(path: Path) -> SliceConfig:
     """Read a slice config (TOML). Unknown keys, bad types, unsafe values and duplicates are errors."""
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise IntakeError(f"{path}: cannot read: {exc.strerror}") from exc
+    return parse_slice_config(text, path)
+
+
+def parse_slice_config(text: str, path: Path) -> SliceConfig:
+    """Parse slice text already read by the caller."""
+    try:
+        data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
         raise IntakeError(f"{path}: invalid TOML: {exc}") from exc
     except RecursionError as exc:

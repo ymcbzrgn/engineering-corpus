@@ -205,82 +205,145 @@ pub fn parse_report(json: &str, root: &Path, paths: &[&str]) -> Result<Vec<Findi
     Ok(findings)
 }
 
-/// Masks every finding in its file and returns how many it masked; every line number stays where it was. A secret the
-/// file holds as it was reported is replaced wherever it holds it, line by line when it spans several. Any other
-/// finding masks its reported lines whole: Betterleaks decodes base64, hex, percent-encoding and unicode escapes and
-/// reports the decoded value, so the encoded text is only known by its lines, even when the file also holds the secret
-/// in the clear. When those lines are not in the file, every line is masked.
+/// Masks the union of findings in each file without changing its line endings. Verbatim matches are located
+/// in the original text, including overlapping occurrences. A decoded, empty or missing value uses its
+/// reported whole lines, or the whole file if those lines are invalid.
 pub fn mask(files: &mut [FileBlob], findings: &[Finding]) -> usize {
     let mut by_path: HashMap<&str, Vec<&Finding>> = HashMap::new();
     for finding in findings {
         by_path.entry(finding.path.as_str()).or_default().push(finding);
     }
-    let mut masked = 0;
-    for file in files.iter_mut() {
-        let Some(found) = by_path.get(file.path.as_str()) else {
-            continue;
-        };
-        let (mut verbatim, by_lines): (Vec<&Finding>, Vec<&Finding>) = found
-            .iter()
-            .copied()
-            .partition(|f| !f.decoded && !f.secret.is_empty() && file.text.contains(f.secret.as_str()));
-        // A final newline ends the last line rather than starting another.
-        let lines = file.text.strip_suffix('\n').unwrap_or(&file.text).split('\n').count();
-        // 0-based line → the rule whose marker replaces it.
-        let mut whole_lines: BTreeMap<usize, &str> = BTreeMap::new();
-        let mut spans = BTreeSet::new();
-        for finding in by_lines {
-            let (start, end) = (finding.start_line as usize, finding.end_line as usize);
-            let span = if (1..=end).contains(&start) && end <= lines {
-                start - 1..end
-            } else {
-                0..lines
-            };
-            for line in span.clone() {
-                whole_lines.entry(line).or_insert(&finding.rule);
-            }
-            // A report can repeat a finding; count each place once.
-            if spans.insert((span.start, span.end, finding.rule.as_str())) {
-                masked += 1;
-            }
-        }
-        // Longest first, so a secret that contains another is replaced whole.
-        verbatim.sort_by_key(|f| std::cmp::Reverse(f.secret.len()));
-        let mut text = std::mem::take(&mut file.text);
-        for finding in verbatim {
-            let count = text.matches(finding.secret.as_str()).count();
-            if count > 0 {
-                let replacement = finding
-                    .secret
-                    .split('\n')
-                    .map(|line| marker(&finding.rule, line))
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                text = text.replace(finding.secret.as_str(), &replacement);
-                masked += count;
-            }
-        }
-        if !whole_lines.is_empty() {
-            text = text
-                .split('\n')
-                .enumerate()
-                .map(|(number, line)| {
-                    whole_lines
-                        .get(&number)
-                        .map_or_else(|| line.to_owned(), |rule| marker(rule, line))
-                })
-                .collect::<Vec<_>>()
-                .join("\n");
-        }
-        file.text = text;
-    }
-    masked
+    files
+        .iter_mut()
+        .filter_map(|file| {
+            let findings = by_path.get(file.path.as_str())?;
+            let (text, count) = mask_file(&file.text, findings);
+            file.text = text;
+            Some(count)
+        })
+        .sum()
 }
 
-/// What replaces a line, or the part of it, that held a secret under `rule`; a `\r` ending the line stays.
-fn marker(rule: &str, line: &str) -> String {
-    let carriage_return = if line.ends_with('\r') { "\r" } else { "" };
-    format!("‹secret masked: {rule}›{carriage_return}")
+/// Byte offsets in the original file. The longest match names an overlapping group, with the smallest
+/// rule ID as the tie-break. Its original length is kept when the group's coverage expands.
+struct MaskSpan<'a> {
+    start: usize,
+    end: usize,
+    longest: usize,
+    rule: &'a str,
+}
+
+fn mask_file(text: &str, findings: &[&Finding]) -> (String, usize) {
+    // A trailing newline belongs to its line. An empty file has one empty line for a reported whole-line mask.
+    let lines: Vec<_> = if text.is_empty() {
+        vec![""]
+    } else {
+        text.split_inclusive('\n').collect()
+    };
+    let mut verbatim: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut whole_lines: BTreeMap<usize, &str> = BTreeMap::new();
+    let mut reported_spans = BTreeSet::new();
+    for finding in findings {
+        let rule = finding.rule.as_str();
+        if !finding.decoded && !finding.secret.is_empty() && text.contains(finding.secret.as_str()) {
+            verbatim
+                .entry(&finding.secret)
+                .and_modify(|other| *other = (*other).min(rule))
+                .or_insert(rule);
+            continue;
+        }
+
+        let (start, end) = (finding.start_line as usize, finding.end_line as usize);
+        let span = if (1..=end).contains(&start) && end <= lines.len() {
+            start - 1..end
+        } else {
+            0..lines.len()
+        };
+        if !reported_spans.insert((span.start, span.end, rule)) {
+            continue;
+        }
+        for line in span {
+            whole_lines
+                .entry(line)
+                .and_modify(|other| *other = (*other).min(rule))
+                .or_insert(rule);
+        }
+    }
+
+    let mut spans = Vec::new();
+    for (secret, rule) in verbatim {
+        let Some(first) = secret.chars().next() else { continue };
+        let mut from = 0;
+        while let Some(relative) = text[from..].find(secret) {
+            let start = from + relative;
+            spans.push(MaskSpan {
+                start,
+                end: start + secret.len(),
+                longest: secret.len(),
+                rule,
+            });
+            // Advance only one character, so another occurrence of the same value can overlap this one.
+            from = start + first.len_utf8();
+        }
+    }
+    spans.sort_unstable_by_key(|span| span.start);
+    let mut merged: Vec<MaskSpan<'_>> = Vec::new();
+    for span in spans {
+        if let Some(last) = merged.last_mut()
+            && span.start < last.end
+        {
+            last.end = last.end.max(span.end);
+            if span.longest > last.longest || (span.longest == last.longest && span.rule < last.rule) {
+                last.longest = span.longest;
+                last.rule = span.rule;
+            }
+        } else {
+            merged.push(span);
+        }
+    }
+
+    // Count overlapping verbatim matches as one occurrence and duplicate reported ranges once.
+    let count = merged.len() + reported_spans.len();
+    let mut output = String::with_capacity(text.len());
+    let mut offset = 0;
+    let mut first_span = 0;
+    for (number, line) in lines.into_iter().enumerate() {
+        let body = line
+            .strip_suffix("\r\n")
+            .or_else(|| line.strip_suffix('\n'))
+            .unwrap_or(line);
+        if let Some(rule) = whole_lines.get(&number) {
+            // A whole-line finding takes precedence over narrower matches on this line.
+            push_marker(&mut output, rule);
+        } else {
+            while first_span < merged.len() && merged[first_span].end <= offset {
+                first_span += 1;
+            }
+            let mut copied = 0;
+            for span in &merged[first_span..] {
+                if span.start >= offset + body.len() {
+                    break;
+                }
+                let start = span.start.saturating_sub(offset);
+                let end = (span.end - offset).min(body.len());
+                if start < end {
+                    output.push_str(&body[copied..start]);
+                    push_marker(&mut output, span.rule);
+                    copied = end;
+                }
+            }
+            output.push_str(&body[copied..]);
+        }
+        output.push_str(&line[body.len()..]);
+        offset += line.len();
+    }
+    (output, count)
+}
+
+fn push_marker(output: &mut String, rule: &str) {
+    output.push_str("‹secret masked: ");
+    output.push_str(rule);
+    output.push('›');
 }
 
 #[cfg(test)]
@@ -355,6 +418,91 @@ mod tests {
         ];
         assert_eq!(mask(&mut files, &found), 1);
         assert_eq!(files[0].text, "k = '‹secret masked: long›'\n");
+    }
+
+    #[test]
+    fn overlapping_findings_mask_the_union_for_every_order() {
+        use crate::{chunk, index::embed_key};
+
+        let path = "example.ts";
+        let original = "before πWXéYZω after\r\nleft 012345 right\r\nfull two\r\nfull three\nkeep\n";
+        let expected = "before ‹secret masked: alpha› after\r\nleft ‹secret masked: repeat› right\r\n‹secret masked: alpha-line›\r\n‹secret masked: zeta-line›\nkeep\n";
+        let findings = [
+            finding(path, "zeta", "πWXéYZ", 1, 1),
+            finding(path, "alpha", "WXéYZω", 1, 1),
+            finding(path, "repeat", "0123", 2, 2),
+            finding(path, "repeat", "2345", 2, 2),
+            decoded(path, "zeta-line", "fixture-only", 4),
+            Finding {
+                end_line: 4,
+                ..decoded(path, "zeta-line", "fixture-only", 3)
+            },
+            decoded(path, "alpha-line", "fixture-only", 3),
+            decoded(path, "alpha-line", "fixture-only", 3),
+        ];
+        let summarize = |text: &str| {
+            let chunks = chunk::chunk_text(text, &chunk::header("fixture/repo", path), 68, |value| {
+                Ok::<_, std::convert::Infallible>(value.chars().count())
+            })
+            .expect("fixture chunking");
+            let ranges: Vec<_> = chunks.iter().map(|c| (c.start_line, c.end_line)).collect();
+            let mut keys = BTreeMap::new();
+            for c in chunks {
+                *keys.entry(embed_key("fixture", &c.embed_text)).or_insert(0) += 1;
+            }
+            (ranges, keys)
+        };
+        let expected_summary = summarize(expected);
+        let check = |order: &[usize], seed| {
+            let findings: Vec<_> = order.iter().map(|&i| &findings[i]).collect();
+            let findings: Vec<_> = findings
+                .into_iter()
+                .map(|f| Finding {
+                    path: f.path.clone(),
+                    rule: f.rule.clone(),
+                    secret: f.secret.clone(),
+                    decoded: f.decoded,
+                    start_line: f.start_line,
+                    end_line: f.end_line,
+                })
+                .collect();
+            let mut files = [file(path, original)];
+            assert_eq!(mask(&mut files, &findings), 5, "redaction count for permutation {seed}");
+            assert!(files[0].text == expected, "masked bytes for permutation {seed}");
+            assert!(
+                summarize(&files[0].text) == expected_summary,
+                "chunk/key fingerprint for permutation {seed}"
+            );
+        };
+        check(&(0..findings.len()).rev().collect::<Vec<_>>(), 0);
+        for seed in 1..=24_u64 {
+            let mut state = seed;
+            let mut order: Vec<_> = (0..findings.len()).collect();
+            for upper in (1..order.len()).rev() {
+                state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                order.swap(upper, ((state >> 32) as usize) % (upper + 1));
+            }
+            check(&order, seed);
+        }
+    }
+
+    #[test]
+    fn masks_overlapping_occurrences_of_one_finding() {
+        let mut files = [file("a.py", "··⟪λλλλ⟫··\n")];
+        let found = [finding("a.py", "fixture", "λλλ", 1, 1)];
+        assert_eq!(mask(&mut files, &found), 1);
+        assert!(files[0].text == "··⟪‹secret masked: fixture›⟫··\n");
+    }
+
+    #[test]
+    fn overlapping_multiline_matches_keep_line_endings_and_surrounding_text() {
+        let mut files = [file("a.py", "left abc\r\ndef right\nlast")];
+        let found = [
+            finding("a.py", "alpha", "abc\r\nde", 1, 2),
+            finding("a.py", "zeta", "bc\r\ndef", 1, 2),
+        ];
+        assert_eq!(mask(&mut files, &found), 1);
+        assert!(files[0].text == "left ‹secret masked: alpha›\r\n‹secret masked: alpha› right\nlast");
     }
 
     #[test]

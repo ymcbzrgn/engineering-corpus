@@ -1194,6 +1194,16 @@ def _licence(licence_class: LicenceClass, spdx: str | None, source: str) -> Lice
     return Licence(licence_class=licence_class.value, spdx=spdx, source=source, verdict=_VERDICTS[licence_class])
 
 
+def _hosted_location_only(record: RepoLike | None) -> str | None:
+    return getattr(record, "hosted_location_only", None)
+
+
+def _repo_licence(record: RepoLike) -> Licence:
+    if source := _hosted_location_only(record):
+        return _licence(LicenceClass.U, None, source)
+    return _licence(LicenceClass(record.licence_class), record.licence_spdx, record.licence_source)
+
+
 def _hit_licence(licence_class: LicenceClass, spdx: str | None, source: str) -> HitLicence:
     return HitLicence(licence_class=licence_class.value, spdx=spdx, source=source)
 
@@ -1289,11 +1299,12 @@ def to_hit(
     max_lines: int | None = None,
     query: str = "",
     kind: DocKind | None = None,
+    hosted_location_only: str | None = None,
 ) -> Hit:
     """The hit as the tools show it. With `max_lines` the snippet is the window of the chunk that holds the most of the
     words of `query`, and `start_line`, `end_line` and the permalink are the lines it shows; without it, the whole
     chunk. `kind` is the kind the search asked for, which every hit of it has; otherwise the path says the kind."""
-    licence_class = LicenceClass(hit.licence_class)
+    licence_class = LicenceClass.U if hosted_location_only else LicenceClass(hit.licence_class)
     start_line, end_line = hit.start_line, hit.end_line
     snippet: str | None = None
     truncated = False
@@ -1322,10 +1333,14 @@ def to_hit(
         start_line=start_line,
         end_line=end_line,
         permalink=permalink,
-        licence=_hit_licence(licence_class, hit.licence_spdx, hit.licence_source),
+        licence=_hit_licence(
+            licence_class,
+            None if hosted_location_only else hit.licence_spdx,
+            hosted_location_only or hit.licence_source,
+        ),
         score=round(hit.score if score is None else score, 4),
         score_type="reranked" if reranked else "hybrid",
-        why=_why(hit),
+        why="location only" if hosted_location_only else _why(hit),
         similarity=None if hit.similarity is None else round(hit.similarity, 4),
         snippet=snippet,
         snippet_truncated=truncated,
@@ -1340,7 +1355,7 @@ def to_hit(
                 constraint=None if package.constraint is None else show_invisible(package.constraint),
                 permalink=_file_link(hit.repo, hit.commit, package.path, package.line),
             )
-            for package in packages
+            for package in (() if hosted_location_only else packages)
         ],
     )
 
@@ -1354,6 +1369,8 @@ class _FileLicences:
 
     def of(self, record: "RepoLike", path: str) -> tuple[LicenceClass, Licence]:
         """The class and the verdict of `path`; the repo's for a path the index holds none for."""
+        if source := _hosted_location_only(record):
+            return LicenceClass.U, _licence(LicenceClass.U, None, source)
         repo = record.canonical_id
         if repo not in self._repos:
             self._repos[repo] = self._read(repo)
@@ -1573,9 +1590,14 @@ def build_server(
         for repo in kept:
             best = kept[repo][:COMPARE_CHUNKS]
             files = {hit.path: hit for hit in best}
-            used = sorted({package.name for hit in files.values() for package in imported(hit)})
+            location_only = _hosted_location_only(records[repo])
+            used = (
+                [] if location_only else sorted({package.name for hit in files.values() for package in imported(hit)})
+            )
             # Terms are text from the file, so a location-only file gives none.
-            texts = [hit.text for hit in best if LicenceClass(hit.licence_class).allows_snippet]
+            texts = (
+                [] if location_only else [hit.text for hit in best if LicenceClass(hit.licence_class).allows_snippet]
+            )
             try:
                 vectors = chunk_vectors(repo, [(hit.path, hit.start_line, hit.end_line) for hit in best])
             except (ValueError, RuntimeError) as exc:
@@ -1710,6 +1732,7 @@ def build_server(
                     max_lines=SNIPPET_LINES if rank <= FULL_SNIPPET_RANKS else SNIPPET_LINES_AFTER,
                     query=query,
                     kind=kind,
+                    hosted_location_only=_hosted_location_only(records.get(hit.repo)),
                 )
                 for rank, hit in enumerate(kept, start=1)
             ],
@@ -1767,7 +1790,16 @@ def build_server(
                 found.append(
                     Approach(
                         repos=group,
-                        hits=[to_hit(hit, (), hit_warning(hit, records), imported(hit)) for hit in shown],
+                        hits=[
+                            to_hit(
+                                hit,
+                                (),
+                                hit_warning(hit, records),
+                                imported(hit),
+                                hosted_location_only=_hosted_location_only(records[hit.repo]),
+                            )
+                            for hit in shown
+                        ],
                         packages=[
                             PackageUse(name=show_invisible(name), repos=count) for name, count in uses.most_common()
                         ],
@@ -1775,7 +1807,9 @@ def build_server(
                         distinctive_packages=[show_invisible(name) for name in distinctive],
                         lines=sum(size(hit) for hit in shown),
                         has_tests=any(kind_of(hit.path) == "test" for repo in group for hit in kept[repo]),
-                        licence_classes=sorted({hit.licence_class for hit in shown}),
+                        licence_classes=sorted(
+                            {"U" if _hosted_location_only(records[hit.repo]) else hit.licence_class for hit in shown}
+                        ),
                     )
                 )
         except (ValueError, RuntimeError) as exc:
@@ -1853,7 +1887,14 @@ def build_server(
                         repos=group,
                         backing=len({lineages[member] for member in members}),
                         hits=[
-                            to_hit(hit, (), hit_warning(hit, records), imported(hit), with_snippet=at == 0)
+                            to_hit(
+                                hit,
+                                (),
+                                hit_warning(hit, records),
+                                imported(hit),
+                                with_snippet=at == 0,
+                                hosted_location_only=_hosted_location_only(records[hit.repo]),
+                            )
                             for at, hit in enumerate(best[:EXPLORE_HITS])
                         ],
                         packages=[
@@ -1867,7 +1908,14 @@ def build_server(
                             repos_with_tests=sum(
                                 any(kind_of(hit.path) == "test" for hit in kept[repo]) for repo in group
                             ),
-                            licence_mix=dict(sorted(Counter(hit.licence_class for hit in best).items())),
+                            licence_mix=dict(
+                                sorted(
+                                    Counter(
+                                        "U" if _hosted_location_only(records[hit.repo]) else hit.licence_class
+                                        for hit in best
+                                    ).items()
+                                )
+                            ),
                             newest_push=max(pushes, default=None),
                             archived_repos=sum(bool(records[repo].archived) for repo in group),
                         ),
@@ -2032,7 +2080,7 @@ def build_server(
         return GrepResult(
             repo=repo,
             commit=commit,
-            licence=_licence(LicenceClass(record.licence_class), record.licence_spdx, record.licence_source),
+            licence=_repo_licence(record),
             literal=literal,
             files_searched=searched,
             files_not_scanned=not_scanned,
@@ -2173,7 +2221,11 @@ def build_server(
             matches, _, _, _ = grep(focus.repo, focus.commit, re.escape(name), None, False, 50)
         except (ValueError, RuntimeError) as exc:
             raise ToolError(str(exc)) from exc
-        callees = list(dict.fromkeys(s.name for s in inside if s.name != name))[:CONTEXT_CALLEES]
+        callees = (
+            []
+            if _hosted_location_only(record)
+            else list(dict.fromkeys(s.name for s in inside if s.name != name))[:CONTEXT_CALLEES]
+        )
         outside = [
             s
             for s in references
@@ -2254,7 +2306,7 @@ def build_server(
             return PackageRepo(
                 repo=repo,
                 commit=facts[0].commit,
-                licence=_licence(LicenceClass(record.licence_class), record.licence_spdx, record.licence_source),
+                licence=_repo_licence(record),
                 ecosystem=ecosystem,
                 name=show_invisible(facts[0].name),
                 versions=[show_invisible(v) for v in sorted(versions, key=_version_key)],
@@ -2449,7 +2501,6 @@ def build_server(
         for record in sorted(catalog(), key=lambda r: r.canonical_id):
             if record.head_commit is None:
                 continue
-            licence_class = LicenceClass(record.licence_class)
             upstream = None
             if record.newest_tag and record.newest_tag_commit and record.upstream_checked_at:
                 upstream = UpstreamTag(
@@ -2467,7 +2518,7 @@ def build_server(
                     newest_tag=upstream,
                     archived=record.archived,
                     pushed_at=record.pushed_at,
-                    licence=_licence(licence_class, record.licence_spdx, record.licence_source),
+                    licence=_repo_licence(record),
                     secret_scan=record.secret_scan,
                     warning=_scan_warning(record.secret_scan),
                 )

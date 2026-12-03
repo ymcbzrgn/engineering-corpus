@@ -1,0 +1,26 @@
+name: Suggest a repo
+description: Suggest a public GitHub repository for the hosted library.
+title: "[Repo] "
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository URL
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why should it be in the library?
+      description: What would someone learn from this repository?
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: Give the license name or a link to its file. Write Unknown if you could not find one.
+      placeholder: MIT, Apache-2.0, or Unknown
+    validations:
+      required: true

@@ -75,6 +75,7 @@ class FakeRepo:
     labels_checked_at: str | None = None
     fork: bool | None = None
     fork_source: str | None = None
+    hosted_location_only: str | None = None
 
 
 def _no_read(repo: str, commit: str, path: str) -> tuple[str, str]:
@@ -609,6 +610,32 @@ async def test_read_of_a_restricted_repo_is_location_only() -> None:
     assert (data["text"], data["licence"]["class"]) == (None, "R")
     assert "location only" in data["licence"]["verdict"]
     assert "three" not in json.dumps(data)
+
+
+async def test_hosted_unknown_repo_never_serves_a_permissive_files_text() -> None:
+    repo = INDEXED[0]
+    code = "unique_hosted_code()"
+    hit = FakeHit(repo=repo, path="src/a.py", text=code, matched_terms=[code])
+    record = FakeRepo(repo, hosted_location_only="github-no-licence")
+    async with Client(
+        build_server(
+            lambda *_: [hit],
+            lambda: [record],
+            lambda *_: ("b" * 40, code + "\n"),
+            lambda *_: ([("src/a.py", 1, code)], 1, 0, False),
+            file_licences=lambda _: {"src/a.py": ("P", "MIT", "header")},
+        )
+    ) as client:
+        search = (await client.call_tool("corpus_search", {"query": "find code"})).structured_content
+        read = (await client.call_tool("corpus_read", {"repo": repo, "path": hit.path})).structured_content
+        grep = (await client.call_tool("corpus_grep", {"repo": repo, "pattern": "code"})).structured_content
+    for result, field in ((search["hits"][0], "snippet"), (read, "text"), (grep["matches"][0], "text")):
+        assert result[field] is None
+        assert code not in json.dumps(result)
+        assert result["licence"]["class"] == "U"
+        verdict = search["licence_verdicts"]["U"] if field == "snippet" else result["licence"]["verdict"]
+        assert "location only" in verdict
+        assert result["permalink"]
 
 
 async def test_read_marks_invisible_characters() -> None:

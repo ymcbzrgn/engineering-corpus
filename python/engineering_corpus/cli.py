@@ -283,6 +283,25 @@ def _parser() -> argparse.ArgumentParser:
     )
     mrg.add_argument("--allow-unscanned", action="store_true", help=UNSCANNED_HELP)
     mrg.add_argument("--hosted", action="store_true", help="require verified public personal GitHub repos")
+    mrg.add_argument(
+        "--hosted-decisions", type=Path, help="with --hosted, verify a fresh decision file without API calls"
+    )
+    mrg.add_argument("--hosted-decisions-sha256", help="trusted expected SHA256 of the hosted decision file")
+    mrg.add_argument("--hosted-slice-sha256", help="trusted expected SHA256 of the slice file")
+    mrg.add_argument(
+        "--allow-public-organizations",
+        action="store_true",
+        help="with --hosted-decisions, accept verified non-member organizations",
+    )
+    decisions = commands.add_parser("hosted-decisions", help="verify a hosted slice on GitHub and write its decisions")
+    decisions.add_argument("config", type=Path, help="the exact slice to be merged")
+    decisions.add_argument("--protected-owners-file", type=Path, required=True, help="file of excluded owner prefixes")
+    decisions.add_argument("--out", type=Path, required=True, help="new file for the verified decisions")
+    decisions.add_argument(
+        "--allow-public-organizations",
+        action="store_true",
+        help="also verify public repositories from organizations the user has not joined",
+    )
     stars = commands.add_parser("stars", help="write a slice config from a GitHub user's public stars, for `index`")
     stars.add_argument("login", help="the GitHub user whose stars to list")
     stars.add_argument("--out", type=Path, default=Path("stars.toml"), help="default: ./stars.toml")
@@ -1142,9 +1161,40 @@ def main(argv: Sequence[str] | None = None) -> int:
                 max_hours=args.max_hours,
                 total_chunks=args.total_chunks,
             )
+        if args.command == "hosted-decisions":
+            from engineering_corpus.hosted_decisions import create_hosted_decisions
+
+            slice_sha, decision_sha = create_hosted_decisions(
+                args.config,
+                args.protected_owners_file,
+                args.out,
+                _github_token(),
+                allow_public_organizations=args.allow_public_organizations,
+            )
+            print(f"slice_sha256 {slice_sha}")
+            print(f"decisions_sha256 {decision_sha}")
+            return 0
         if args.command == "merge-shards":
+            from engineering_corpus.hosted_decisions import HostedDecisions
             from engineering_corpus.shards import merge_shards
 
+            decisions = None
+            if args.allow_public_organizations and args.hosted_decisions is None:
+                raise IntakeError("--allow-public-organizations requires --hosted-decisions")
+            if any(
+                value is not None
+                for value in (args.hosted_decisions, args.hosted_decisions_sha256, args.hosted_slice_sha256)
+            ):
+                if not args.hosted:
+                    raise IntakeError("a hosted decision file requires --hosted")
+                if args.hosted_decisions is None:
+                    raise IntakeError("expected hosted hashes require --hosted-decisions")
+                decisions = HostedDecisions(
+                    args.hosted_decisions,
+                    args.hosted_decisions_sha256,
+                    args.hosted_slice_sha256,
+                    allow_public_organizations=args.allow_public_organizations,
+                )
             return merge_shards(
                 args.config,
                 args.vectors_dir,
@@ -1153,8 +1203,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prune=args.prune,
                 prune_every=args.prune_every,
                 prune_age_seconds=args.prune_age_seconds,
-                github_token=_github_token(),
+                github_token=_github_token() if decisions is None else None,
                 hosted=args.hosted,
+                hosted_decisions=decisions,
             )
         if args.command == "eval":
             return _eval(args.queries, args.out, args.data_dir, args.baseline, args.tolerance, args.deep)
