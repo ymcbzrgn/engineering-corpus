@@ -12,15 +12,24 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 import time
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from engineering_corpus.github import RATE_LIMITED, fetch_repo_labels, verify_hosted_slice
-from engineering_corpus.intake import IntakeError, filter_repos, load_slice_config, register_slice
+from engineering_corpus.intake import (
+    IntakeError,
+    SliceConfig,
+    filter_repos,
+    is_canonical_id,
+    load_slice_config,
+    register_slice,
+)
 from engineering_corpus.registry import (
     SecretScan,
     list_repos,
@@ -46,12 +55,54 @@ DEFAULT_SHARD_SIZE = 100_000
 DEFAULT_PRUNE_EVERY = 25
 DEFAULT_PRUNE_AGE_SECONDS = 0
 MANIFEST_VERSION = 1
+# Repos an export or merge must not bring back: the data folder's own list, plus the one this variable names, for jobs
+# that work in a temporary store.
+REPO_DENYLIST = "repo-denylist.txt"
+REPO_DENYLIST_ENV = "ENGINEERING_CORPUS_REPO_DENYLIST"
 
 
 def _write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     tmp = path.with_name(f"{path.name}.tmp")
     tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     tmp.replace(path)
+
+
+def _read_repo_denylist(data_dir: Path) -> frozenset[str] | None:
+    """The denied repo ids, or None when there is no list. A list that is there, or was named, but cannot be read is an
+    error: carrying on would restore what it removes."""
+    named = os.environ.get(REPO_DENYLIST_ENV)
+    own = data_dir / REPO_DENYLIST
+    paths = [own] if own.exists() or own.is_symlink() else []
+    if named is not None:
+        paths.append(Path(named))
+    denied = set()
+    for path in paths:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise IntakeError(f"{path}: cannot read the repo denylist: {exc.strerror}") from exc
+        except UnicodeDecodeError as exc:
+            raise IntakeError(f"{path}: the repo denylist must be UTF-8") from exc
+        for number, line in enumerate(text.splitlines(), start=1):
+            canonical_id = line.partition("#")[0].strip().lower()
+            if not canonical_id:
+                continue
+            if not is_canonical_id(canonical_id):
+                raise IntakeError(f"{path}:{number}: expected a repo ID in the form github.com/owner/repo")
+            denied.add(canonical_id)
+    return frozenset(denied) if paths else None
+
+
+def _without_denied(config: SliceConfig, denied: frozenset[str] | None) -> SliceConfig:
+    if not denied:
+        return config
+    kept = []
+    for spec in config.repos:
+        if spec.canonical_id in denied:
+            print(f"skipped {spec.canonical_id}: repo denylist", file=sys.stderr)
+        else:
+            kept.append(spec)
+    return replace(config, repos=tuple(kept))
 
 
 def export_shards(
@@ -68,7 +119,11 @@ def export_shards(
     """Exports chunks missing from `data_dir`'s index into `out_dir/shard-NNNN.jsonl` + `manifest.json`."""
     if shard_size < 1:
         raise IntakeError("shard_size must be at least 1")
-    config = load_slice_config(config_path)
+    denied = _read_repo_denylist(data_dir)
+    # embed-shards reads every shard-*.jsonl in the folder, so leftovers could carry a denied repo's text.
+    if denied is not None and ((out_dir / "manifest.json").exists() or any(out_dir.glob("shard-*.jsonl"))):
+        raise IntakeError(f"{out_dir}: use a fresh output directory with the repo denylist")
+    config = _without_denied(load_slice_config(config_path), denied)
     hosted_failures = []
     if hosted:
         config, _, ineligible, unverified = verify_hosted_slice(config, github_token, resolve=fetch_repo_labels)
@@ -310,11 +365,16 @@ def merge_shards(
 
     if hosted_decisions is not None and not hosted:
         raise IntakeError("a hosted decision file requires --hosted")
+    denied = _read_repo_denylist(data_dir)
     location_only: dict[str, str] = {}
     if hosted_decisions is None:
         config = load_slice_config(config_path)
     else:
         config, location_only = hosted_decisions.verified_slice(config_path)
+    # After the decision file is verified: it is bound to the whole slice.
+    config = _without_denied(config, denied)
+    if denied:
+        location_only = {repo: source for repo, source in location_only.items() if repo not in denied}
     verified_labels = {}
     ineligible = {}
     unverified = {}
@@ -339,6 +399,9 @@ def merge_shards(
         accepted = {repo.canonical_id for repo in report.accepted}
         handled = accepted | ineligible.keys()
         stale = [repo.canonical_id for repo in list_repos(conn) if repo.canonical_id not in handled] if prune else []
+        left = sorted(repo.canonical_id for repo in list_repos(conn) if denied and repo.canonical_id in denied)
+    if left and not prune:
+        print(f"warning: denied but still registered: run `corpus remove {' '.join(left)}`", file=sys.stderr)
     if prune and not accepted:
         raise IntakeError(
             f"--prune would remove every registered repo, since {config_path} accepts none; "

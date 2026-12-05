@@ -80,9 +80,11 @@ Index format: 1
   has more than 46,251 lines, so the new ceiling stops only data tables and generated files of short lines.
 - A file whose path `corpus_read` would refuse, one with a `..` or `.` folder or a path over 4,096 bytes, is skipped as
   `unsafe_path` instead of being indexed and then unreadable. `--list-skipped` accepts the new reason.
+- Hosted shard exports and merges skip repositories on the repo denylist.
 
 ### Fixed
 
+- `corpus demo` without Git installed now exits with a clear message that Git is required and where to get it.
 - A repo that holds a file whose name is longer than 255 bytes failed to index with `File name too long (os error 63)`. The secret
   scan now reads such a file under a neutral name, and the repo indexes.
 

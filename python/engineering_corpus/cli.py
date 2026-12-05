@@ -9,6 +9,7 @@ import math
 import os
 import re
 import shlex
+import shutil
 import sys
 from collections import Counter
 from collections.abc import Sequence
@@ -913,6 +914,13 @@ def _demo_engine(data_dir: Path) -> Engine:
 
 def _demo(data_dir: Path) -> int:
     """Index the bundled demo repos once, show a few searches, and print how to connect an agent."""
+    if shutil.which("git") is None:
+        print(
+            "Git is required to run the demo. Install it from https://git-scm.com/downloads, "
+            "then run the command again.",
+            file=sys.stderr,
+        )
+        return 1
     data_dir.mkdir(parents=True, exist_ok=True)
     config_path = data_dir / "demo.toml"
     demo = resources.files("engineering_corpus").joinpath("demo.toml").read_text(encoding="utf-8")

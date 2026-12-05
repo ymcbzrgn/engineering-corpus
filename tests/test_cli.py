@@ -778,6 +778,28 @@ def test_chunks_pass_the_secret_scan_choice(tmp_path: Path) -> None:
     assert FakeEngine.last is not None and FakeEngine.last.scans == [False]
 
 
+def test_demo_without_git_fails_before_the_model_or_a_clone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    empty = tmp_path / "bin"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+
+    def stop(*args: object, **kwargs: object) -> None:
+        pytest.fail("the demo started the engine or a clone without git")
+
+    monkeypatch.setattr(cli, "_demo_engine", stop)
+    monkeypatch.setattr(cli, "_index", stop)
+    data_dir = tmp_path / "demo"
+    assert cli.main(["demo", "--data-dir", str(data_dir)]) != 0
+    err = capsys.readouterr().err
+    assert (
+        "Git is required to run the demo. Install it from https://git-scm.com/downloads, then run the command again."
+        in err
+    )
+    assert not data_dir.exists()
+
+
 def test_demo_indexes_the_prescanned_repos_once_and_shows_searches(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

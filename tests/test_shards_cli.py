@@ -13,7 +13,8 @@ import pytest
 
 from engineering_corpus import _onnxruntime, cli, github, shards
 from engineering_corpus.github import RepoLabels, fetch_repo_labels
-from engineering_corpus.intake import load_slice_config, register_slice
+from engineering_corpus.hosted_decisions import HostedDecisions
+from engineering_corpus.intake import IntakeError, load_slice_config, register_slice
 from engineering_corpus.registry import SecretScan, list_repos, open_registry, set_head_commit
 from engineering_corpus.shards import embed_shards, export_shards, merge_shards
 
@@ -55,6 +56,7 @@ class _FakeReport:
 class _FakeEngine:
     def __init__(self, missing_by_repo: dict[str, list[tuple[str, str]]]) -> None:
         self.missing_by_repo = missing_by_repo
+        self.export_calls: list[str] = []
         self.embed_shard_calls: list[tuple[str, str]] = []
         self.merge_calls: list[tuple[str, list[str]]] = []
         self.merge_pins: list[str | None] = []
@@ -75,6 +77,7 @@ class _FakeEngine:
     def export_missing_chunks(
         self, canonical_id: str, url: str, branch: str, commit: str | None = None, scan_secrets: bool = True
     ) -> list[tuple[str, str]]:
+        self.export_calls.append(canonical_id)
         return self.missing_by_repo.get(canonical_id, [])
 
     def embed_shard(self, input_path: Path, output_path: Path) -> tuple[int, int, str]:
@@ -685,3 +688,212 @@ def test_onnxruntime_detects_cuda_provider_beside_library(tmp_path: Path) -> Non
     assert not _onnxruntime.has_cuda_provider(capi)
     (capi / "libonnxruntime_providers_cuda.so").write_bytes(b"")
     assert _onnxruntime.has_cuda_provider(capi)
+
+
+DENIED = "github.com/example/one"
+KEPT = "github.com/example/one-more"
+_PUBLIC = RepoLabels(archived=False, pushed_at=None, owner_type="User", public_confirmed=True)
+
+
+def _denylist_slice(tmp_path: Path) -> Path:
+    config = tmp_path / "stars.toml"
+    _write_slice(
+        config,
+        [("Example/One", "https://github.com/Example/One.git"), ("example/one-more", f"https://{KEPT}")],
+    )
+    return config
+
+
+def _record_label_calls(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    calls: list[str] = []
+
+    def labels(owner: str, name: str, token: str | None):
+        calls.append(f"github.com/{owner}/{name}".lower())
+        return _PUBLIC, None
+
+    monkeypatch.setattr(shards, "fetch_repo_labels", labels)
+    return calls
+
+
+def _registered(data: Path) -> list[str]:
+    with open_registry(data / "registry.sqlite") as conn:
+        return [repo.canonical_id for repo in list_repos(conn)]
+
+
+@pytest.mark.parametrize("hosted", [False, True])
+def test_export_denylist_excludes_exact_repo_before_chunking(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hosted: bool
+) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "repo-denylist.txt").write_text(
+        "# Hosted removals\n \nGitHub.com/Example/One # opt-out\n", encoding="utf-8"
+    )
+    out = tmp_path / "out"
+    engine = _FakeEngine({DENIED: [(_key(1), "removed text")], KEPT: [(_key(2), "kept text")]})
+    requested = _record_label_calls(monkeypatch)
+
+    assert export_shards(_denylist_slice(tmp_path), out, data, engine=engine, hosted=hosted) == 0
+    assert requested == ([KEPT] if hosted else [])
+    assert engine.export_calls == [KEPT]
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["repo_shards"] == {KEPT: ["shard-0000.ecvec"]}
+    assert "removed text" not in (out / "shard-0000.jsonl").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("hosted", [False, True])
+def test_merge_denylist_prevents_restore_after_corpus_remove(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], hosted: bool
+) -> None:
+    config = _denylist_slice(tmp_path)
+    data = tmp_path / "data"
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    # The plan and the vectors made before the opt-out are still there.
+    plan = {DENIED: ["shard-0000.ecvec"], KEPT: ["shard-0001.ecvec"]}
+    (vectors / "manifest.json").write_text(json.dumps({"repo_shards": plan}), encoding="utf-8")
+    for name in ("shard-0000.ecvec", "shard-0001.ecvec"):
+        (vectors / name).touch()
+    engine = _FakeEngine({})
+    labels_calls = _record_label_calls(monkeypatch)
+    monkeypatch.setattr(cli, "Engine", lambda _data: engine)
+    assert merge_shards(config, vectors, data, engine=engine, hosted=hosted) == 0
+
+    (data / "repo-denylist.txt").write_text(f"{DENIED}\n", encoding="utf-8")
+    capsys.readouterr()
+    # Listed but not removed yet: nothing is merged for it, and the operator is told what is left to do.
+    assert merge_shards(config, vectors, data, engine=engine, hosted=hosted) == 0
+    assert f"still registered: run `corpus remove {DENIED}" in capsys.readouterr().err
+
+    assert cli.main(["remove", DENIED, "--data-dir", str(data)]) == 0
+    assert engine.removed == [DENIED]
+    engine.merge_calls.clear()
+    labels_calls.clear()
+    capsys.readouterr()
+
+    assert merge_shards(config, vectors, data, engine=engine, hosted=hosted) == 0
+    assert engine.merge_calls == [(KEPT, ["shard-0001.ecvec"])]
+    assert labels_calls == [KEPT]
+    assert _registered(data) == [KEPT]
+    assert "still registered" not in capsys.readouterr().err
+
+
+def test_named_denylist_covers_a_fresh_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Export and merge jobs work in temporary stores, which hold no list of their own."""
+    named = tmp_path / "policy.txt"
+    named.write_text(f"{DENIED}\n", encoding="utf-8")
+    monkeypatch.setenv("ENGINEERING_CORPUS_REPO_DENYLIST", str(named))
+    config = _denylist_slice(tmp_path)
+    engine = _FakeEngine({DENIED: [(_key(1), "removed text")], KEPT: [(_key(2), "kept text")]})
+
+    assert export_shards(config, tmp_path / "out", tmp_path / "fresh", engine=engine) == 0
+    assert engine.export_calls == [KEPT]
+
+    # The folder's own list still counts: the two add up.
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "repo-denylist.txt").write_text(f"{KEPT}\n", encoding="utf-8")
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    _record_label_calls(monkeypatch)
+    assert merge_shards(config, vectors, data, engine=engine) == 0
+    assert engine.merge_calls == []
+    assert _registered(data) == []
+
+
+@pytest.mark.parametrize("value", ["missing.txt", ""])
+def test_named_denylist_that_cannot_be_read_stops_both_commands(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("ENGINEERING_CORPUS_REPO_DENYLIST", str(tmp_path / value) if value else "")
+    config = _denylist_slice(tmp_path)
+    data = tmp_path / "data"
+    engine = _FakeEngine({})
+
+    with pytest.raises(IntakeError, match="denylist"):
+        export_shards(config, tmp_path / "out", data, engine=engine)
+    with pytest.raises(IntakeError, match="denylist"):
+        merge_shards(config, tmp_path, data, engine=engine)
+    assert not (tmp_path / "out").exists()
+    assert not data.exists()
+
+
+@pytest.mark.parametrize("invalid", [b"example/one\n", b"https://github.com/example/one\n", b"\xff"])
+def test_denylist_error_precedes_export_or_merge_writes(tmp_path: Path, invalid: bytes) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "repo-denylist.txt").write_bytes(invalid)
+    config = _denylist_slice(tmp_path)
+    engine = _FakeEngine({})
+
+    with pytest.raises(IntakeError, match=r"repo-denylist\.txt"):
+        export_shards(config, tmp_path / "out", data, engine=engine)
+    assert not (tmp_path / "out").exists()
+    with pytest.raises(IntakeError, match=r"repo-denylist\.txt"):
+        merge_shards(config, tmp_path, data, engine=engine)
+    assert not (data / "registry.sqlite").exists()
+    assert engine.removed == []
+
+
+def test_denylist_export_refuses_old_shard_output(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "repo-denylist.txt").touch()
+    out = tmp_path / "out"
+    out.mkdir()
+    previous = out / "shard-0000.jsonl"
+    previous.write_text("previous export", encoding="utf-8")
+
+    with pytest.raises(IntakeError, match="fresh output directory"):
+        export_shards(_denylist_slice(tmp_path), out, data, engine=_FakeEngine({}))
+    assert previous.read_text(encoding="utf-8") == "previous export"
+    assert not (out / "manifest.json").exists()
+
+
+@pytest.mark.parametrize("only_the_denied_repo", [False, True])
+def test_denylist_applies_after_a_hosted_decision_file(tmp_path: Path, only_the_denied_repo: bool) -> None:
+    """The decision file is bound to the whole slice, so a denied repo is dropped after it is verified, its
+    location-only mark included."""
+    names = ["one"] if only_the_denied_repo else ["one", "two"]
+    config = tmp_path / "slice.toml"
+    _write_slice(config, [(f"example/{n}", f"https://github.com/example/{n}") for n in names])
+    config.write_text(
+        config.read_text(encoding="utf-8").replace('licence = "MIT"', f'licence = "MIT"\ncommit = "{"a" * 40}"'),
+        encoding="utf-8",
+    )
+    slice_sha = hashlib.sha256(config.read_bytes()).hexdigest()
+    records = [
+        {
+            "canonical_id": f"github.com/example/{n}",
+            "visibility": "public",
+            "owner_type": "User",
+            "licence_spdx": None,
+            "licence_class": "U",
+            "licence_source": "github-no-licence",
+            "verified_at": datetime.now(UTC).isoformat(),
+            "commit": "a" * 40,
+        }
+        for n in names
+    ]
+    body = json.dumps({"version": 1, "slice_sha256": slice_sha, "repos": records}).encode()
+    decisions = tmp_path / "decisions.json"
+    decisions.write_bytes(body)
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "repo-denylist.txt").write_text(f"{DENIED}\n", encoding="utf-8")
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    engine = _FakeEngine({})
+
+    rc = merge_shards(
+        config,
+        vectors,
+        data,
+        engine=engine,
+        hosted=True,
+        hosted_decisions=HostedDecisions(decisions, hashlib.sha256(body).hexdigest(), slice_sha),
+    )
+    kept = [f"github.com/example/{n}" for n in names[1:]]
+    assert rc == 0
+    assert [repo for repo, _shards in engine.merge_calls] == kept
+    assert _registered(data) == kept
