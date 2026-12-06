@@ -303,6 +303,12 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also verify public repositories from organizations the user has not joined",
     )
+    decisions.add_argument(
+        "--licence-admit",
+        type=Path,
+        help="reviewed (repo, pin) list; those pins may be accepted when GitHub names no licence for the pin but the "
+        "licence file is the same blob GitHub names today (source github-current-same-blob)",
+    )
     stars = commands.add_parser("stars", help="write a slice config from a GitHub user's public stars, for `index`")
     stars.add_argument("login", help="the GitHub user whose stars to list")
     stars.add_argument("--out", type=Path, default=Path("stars.toml"), help="default: ./stars.toml")
@@ -1170,7 +1176,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 total_chunks=args.total_chunks,
             )
         if args.command == "hosted-decisions":
-            from engineering_corpus.hosted_decisions import create_hosted_decisions
+            from engineering_corpus.hosted_decisions import create_hosted_decisions, load_licence_admit
 
             slice_sha, decision_sha = create_hosted_decisions(
                 args.config,
@@ -1178,6 +1184,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.out,
                 _github_token(),
                 allow_public_organizations=args.allow_public_organizations,
+                licence_admit=load_licence_admit(args.licence_admit) if args.licence_admit else None,
             )
             print(f"slice_sha256 {slice_sha}")
             print(f"decisions_sha256 {decision_sha}")

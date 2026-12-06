@@ -17,8 +17,9 @@ import re
 import urllib.error
 import urllib.request
 from base64 import b64decode
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from email.message import Message
 from urllib.parse import quote
 
@@ -264,10 +265,102 @@ def _scan_license_response(document: dict[str, object]) -> str | None:
     return detect_licence_file(text)
 
 
+# Root names that look like a licence; the first three kinds are also compared blob by blob.
+_LICENCE_LIKE = re.compile(r"(licen[cs]e|copying|unlicen[cs]e|notice|copyright)", re.IGNORECASE)
+_LICENCE_BLOB = re.compile(r"(licen[cs]e|copying|unlicense)", re.IGNORECASE)
+SAME_BLOB_SOURCE = "github-current-same-blob"
+
+
+def _get_json(url: str, token: str) -> object | None:
+    status, _, body = _fetch(url, _headers(token))
+    if status != 200 or len(body) > MAX_BODY_BYTES:
+        return None
+    return json.loads(body)
+
+
+def _root_entries(url: str, ref: str | None, token: str) -> dict[str, str] | None:
+    """Name to blob sha of the files in a repo's root, at `ref` or at the default branch; None when unreadable."""
+    listing = _get_json(f"{url}/contents" + (f"?ref={quote(ref, safe='')}" if ref else ""), token)
+    if not isinstance(listing, list):
+        return None
+    entries: dict[str, str] = {}
+    for item in listing:
+        if not (isinstance(item, dict) and isinstance(item.get("name"), str) and isinstance(item.get("sha"), str)):
+            return None
+        if item.get("type") == "file":  # a directory such as REUSE's LICENSES/ has no licence blob to compare
+            entries[item["name"]] = item["sha"]
+    return entries
+
+
+def _same_blob_evidence(
+    url: str, spec: RepoSpec, commit: str, pin_document: dict[str, object], repo_spdx: str, token: str, reviewed: dict
+) -> dict[str, object] | None:
+    """Re-check, now, the conditions a reviewer accepted for this one (repo, pin); None when any of them fails.
+
+    GitHub names no licence for the pin but names `repo_spdx` today. Accepted only when the licence file is the same
+    path and the same blob at the pin and now, the reviewed name and class still hold, the engine's own detector reads
+    the pin's file as the class GitHub's name has, and the root's licence-like names (and the licence blobs) are the
+    same at the pin and at the default branch's head.
+    """
+    if reviewed.get("repo_spdx") not in (None, repo_spdx):
+        return None
+    path_pin, sha_pin = pin_document.get("path"), pin_document.get("sha")
+    now = _get_json(f"{url}/license", token)
+    if not (isinstance(path_pin, str) and isinstance(sha_pin, str) and isinstance(now, dict)):
+        return None
+    path_now, sha_now = now.get("path"), now.get("sha")
+    if path_now != path_pin or sha_now != sha_pin or _license_spdx(now["license"]) != repo_spdx:
+        return None
+    detected = _scan_license_response(pin_document)
+    detected_class = classify_spdx(detected).licence_class
+    if detected_class != classify_spdx(repo_spdx).licence_class:
+        return None
+    if reviewed.get("class_detected") not in (None, detected_class.value):
+        return None
+    pin_root, head_root = _root_entries(url, commit, token), _root_entries(url, None, token)
+    if pin_root is None or head_root is None:
+        return None
+    like_pin = sorted(name for name in pin_root if _LICENCE_LIKE.match(name))
+    like_head = sorted(name for name in head_root if _LICENCE_LIKE.match(name))
+    if like_pin != like_head or any(
+        pin_root[name] != head_root[name] for name in like_pin if _LICENCE_BLOB.match(name)
+    ):
+        return None
+    head_ref = quote("heads/" + spec.default_branch, safe="")
+    status, _, head_body = _fetch(f"{url}/commits/{head_ref}", _headers(token, "application/vnd.github.sha"))
+    if status != 200 or not re.fullmatch(rb"[0-9a-f]{40}", head_body.strip()):
+        return None
+    return {
+        "repo": spec.canonical_id,
+        "pin": commit,
+        "head": head_body.strip().decode("ascii"),
+        "path_pin": path_pin,
+        "sha_pin": sha_pin,
+        "path_now": path_now,
+        "sha_now": sha_now,
+        "pin_spdx": "NOASSERTION",
+        "repo_spdx": repo_spdx,
+        "detected": detected,
+        "detected_class": detected_class.value,
+        "root_files_pin": like_pin,
+        "root_files_head": like_head,
+        "checked_at": datetime.now(UTC).isoformat(),
+    }
+
+
 def fetch_hosted_evidence(
-    spec: RepoSpec, token: str, *, allow_public_organizations: bool = False
+    spec: RepoSpec,
+    token: str,
+    *,
+    allow_public_organizations: bool = False,
+    licence_admit: Mapping[tuple[str, str], dict] | None = None,
+    evidence_out: dict[str, object] | None = None,
 ) -> tuple[str, str | None, str, str] | None:
-    """Check canonical public ownership, resolve the commit, and read the licence at that commit."""
+    """Check canonical public ownership, resolve the commit, and read the licence at that commit.
+
+    `licence_admit` maps reviewed (canonical id, pin) pairs to their review record; only those pins may take the
+    `github-current-same-blob` path, and the proof it needs is stored into `evidence_out`.
+    """
     url = f"{API}/repos/{quote(spec.owner, safe='')}/{quote(spec.name, safe='')}"
     owner_types = ("User", "Organization") if allow_public_organizations else ("User",)
     try:
@@ -299,6 +392,20 @@ def fetch_hosted_evidence(
                     return None
             elif repo_spdx is not None and repo_spdx == pin_spdx:
                 spdx, source = pin_spdx, "github"
+            elif (
+                pin_spdx == "NOASSERTION"
+                and repo_spdx is not None
+                and licence_admit is not None
+                and (spec.canonical_id, commit) in licence_admit
+            ):
+                proof = _same_blob_evidence(
+                    url, spec, commit, document, repo_spdx, token, licence_admit[(spec.canonical_id, commit)]
+                )
+                if proof is None:
+                    return None
+                spdx, source = repo_spdx, SAME_BLOB_SOURCE
+                if evidence_out is not None:
+                    evidence_out.update(proof)
             else:
                 return None
         else:
