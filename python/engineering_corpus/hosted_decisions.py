@@ -4,13 +4,14 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from engineering_corpus.github import fetch_hosted_evidence, fetch_organization_memberships
+from engineering_corpus.github import SAME_BLOB_SOURCE, fetch_hosted_evidence, fetch_organization_memberships
 from engineering_corpus.intake import (
     MAX_LICENCE_BYTES,
     IntakeError,
@@ -36,6 +37,98 @@ _RECORD_KEYS = {
     "commit",
 }
 _MAX_AGE = timedelta(hours=48)
+_EVIDENCE_KEYS = {
+    "repo",
+    "pin",
+    "head",
+    "path_pin",
+    "sha_pin",
+    "path_now",
+    "sha_now",
+    "pin_spdx",
+    "repo_spdx",
+    "detected",
+    "detected_class",
+    "root_files_pin",
+    "root_files_head",
+    "checked_at",
+}
+_CLASSES = {"P", "B", "W", "C", "R", "U", "L"}
+
+
+def load_licence_admit(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    """Read a licence review file into {(canonical id, pin): review record}.
+
+    No pin outside it can use the same-blob path.
+    """
+    try:
+        document = json.loads(_read_file(path, "licence review file"), object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError):
+        raise IntakeError("invalid licence review file") from None
+    entries = document.get("admit") if isinstance(document, dict) else None
+    if not isinstance(entries, list):
+        raise IntakeError("licence review file needs an admit list")
+    admitted: dict[tuple[str, str], dict[str, Any]] = {}
+    for number, entry in enumerate(entries, 1):
+        prefix = f"licence review entry {number}"
+        if not isinstance(entry, dict):
+            raise IntakeError(f"{prefix}: invalid record")
+        repo, pin = entry.get("repo"), entry.get("pin")
+        spdx, klass = entry.get("repo_spdx"), entry.get("class_detected")
+        canonical = f"github.com/{repo.lower()}" if isinstance(repo, str) else None
+        if (
+            canonical is None
+            or not is_canonical_id(canonical)
+            or not isinstance(pin, str)
+            or not _COMMIT.fullmatch(pin)
+            or not isinstance(spdx, str)
+            or not _SPDX_ID.fullmatch(spdx)
+            or spdx == "NOASSERTION"
+            or klass not in _CLASSES
+        ):
+            raise IntakeError(f"{prefix}: needs repo, a 40-hex pin, a known SPDX name and a licence class")
+        if (canonical, pin) in admitted:
+            raise IntakeError(f"{prefix}: duplicate repository and pin")
+        admitted[(canonical, pin)] = entry
+    return admitted
+
+
+def _check_evidence(evidence: object, canonical: str, commit: str, spdx: str | None, klass: str) -> None:
+    """The same-blob proof must be self-consistent and bound to this repo, pin and decision."""
+    fail = IntakeError("licence evidence is missing or inconsistent")
+    if not isinstance(evidence, dict) or evidence.keys() != _EVIDENCE_KEYS:
+        raise fail
+    strings = (
+        *("repo", "pin", "head", "path_pin", "sha_pin", "path_now", "sha_now"),
+        *("pin_spdx", "repo_spdx", "checked_at"),
+    )
+    if not all(isinstance(evidence[key], str) for key in strings):
+        raise fail
+    if (
+        evidence["repo"] != canonical
+        or evidence["pin"] != commit
+        or not _COMMIT.fullmatch(evidence["head"])
+        or evidence["path_pin"] != evidence["path_now"]
+        or evidence["sha_pin"] != evidence["sha_now"]
+        or evidence["pin_spdx"] != "NOASSERTION"
+        or evidence["repo_spdx"] != spdx
+        or evidence["detected_class"] != klass
+        or not (evidence["detected"] is None or isinstance(evidence["detected"], str))
+    ):
+        raise fail
+    names_pin, names_head = evidence["root_files_pin"], evidence["root_files_head"]
+    if not (
+        isinstance(names_pin, list)
+        and all(isinstance(name, str) for name in names_pin)
+        and names_pin == names_head
+    ):
+        raise fail
+    try:
+        checked = datetime.fromisoformat(evidence["checked_at"])
+    except ValueError:
+        raise fail from None
+    if checked.utcoffset() != timedelta(0):
+        raise fail
 
 
 def _read_file(path: Path, description: str) -> bytes:
@@ -64,7 +157,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 def _approved_licence(spdx: object, source: object, declared: str | None) -> Licence | None:
     if spdx is not None and (not isinstance(spdx, str) or len(spdx.encode()) > MAX_LICENCE_BYTES):
         return None
-    if source == "github":
+    if source in ("github", SAME_BLOB_SOURCE):
         if not isinstance(spdx, str) or not _SPDX_ID.fullmatch(spdx) or spdx == "NOASSERTION":
             return None
     elif source == "github-no-licence":
@@ -141,6 +234,8 @@ def _apply_decisions(
         ):
             raise IntakeError(f"{prefix}: requires a public User repository or an explicitly permitted Organization")
         keys = _RECORD_KEYS | {"non_member"} if organization else _RECORD_KEYS
+        if record.get("licence_source") == SAME_BLOB_SOURCE:
+            keys = keys | {"licence_evidence"}
         if record.keys() != keys:
             raise IntakeError(f"{prefix}: invalid record fields")
         if organization and record["non_member"] is not True:
@@ -169,6 +264,12 @@ def _apply_decisions(
         licence = _approved_licence(record["licence_spdx"], source, spec.licence)
         if licence is None or licence.licence_class.value != record["licence_class"]:
             raise IntakeError(f"{prefix}: licence differs from the slice declaration or is invalid")
+        if source == SAME_BLOB_SOURCE:
+            try:
+                klass = licence.licence_class.value
+                _check_evidence(record["licence_evidence"], repo, commit, record["licence_spdx"], klass)
+            except IntakeError as exc:
+                raise IntakeError(f"{prefix}: {exc}") from None
         if licence.licence_class == LicenceClass.U:
             location_only[repo] = source
         pins[repo] = commit
@@ -179,7 +280,13 @@ def _apply_decisions(
 
 
 def create_hosted_decisions(
-    path: Path, protected_owners_file: Path, out: Path, token: str | None, *, allow_public_organizations: bool = False
+    path: Path,
+    protected_owners_file: Path,
+    out: Path,
+    token: str | None,
+    *,
+    allow_public_organizations: bool = False,
+    licence_admit: Mapping[tuple[str, str], dict[str, Any]] | None = None,
 ) -> tuple[str, str]:
     """Write one decision per approved repo, without emitting input names or API errors."""
     if not token:
@@ -213,7 +320,14 @@ def create_hosted_decisions(
         if owner in memberships:
             raise IntakeError(f"hosted slice entry {number}: organization membership excludes this repository")
         verified = datetime.now(UTC)
-        evidence = fetch_hosted_evidence(repo, token, allow_public_organizations=allow_public_organizations)
+        proof: dict[str, object] = {}
+        evidence = fetch_hosted_evidence(
+            repo,
+            token,
+            allow_public_organizations=allow_public_organizations,
+            licence_admit=licence_admit,
+            evidence_out=proof,
+        )
         if evidence is None:
             raise IntakeError(
                 f"hosted slice entry {number}: cannot confirm canonical public ownership, commit and licence"
@@ -222,7 +336,7 @@ def create_hosted_decisions(
         licence = _approved_licence(spdx, source, repo.licence)
         if licence is None:
             raise IntakeError(f"hosted slice entry {number}: licence differs from the slice declaration")
-        record: dict[str, str | bool | None] = {
+        record: dict[str, object] = {
             "canonical_id": repo.canonical_id,
             "visibility": "public",
             "owner_type": owner_type,
@@ -232,6 +346,8 @@ def create_hosted_decisions(
             "verified_at": verified.isoformat(),
             "commit": commit,
         }
+        if source == SAME_BLOB_SOURCE:
+            record["licence_evidence"] = proof
         if owner_type == "Organization":
             organizations.setdefault(owner, number)
             record["non_member"] = True
