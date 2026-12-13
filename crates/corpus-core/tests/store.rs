@@ -790,6 +790,72 @@ async fn symbols_are_found_by_exact_name_per_repo() {
     );
 }
 
+/// `usage` asks for the references to one name in every dependent repo at once. Read in one pass, each repo must give
+/// what its own query gave: the same rows up to the cap, chosen in the same order, sorted the same way.
+#[tokio::test]
+async fn references_by_repo_give_what_one_query_per_repo_gave() {
+    const CAP: usize = 50;
+    let dir = tempfile::tempdir().expect("tempdir");
+    let store = open(&dir).await;
+    let repos: Vec<String> = (0..4).map(|n| format!("github.com/fixture/r{n}")).collect();
+    for (n, repo) in repos.iter().enumerate() {
+        // Under, at and over the cap; written against path order, so the first rows read are not the first sorted.
+        let mut rows: Vec<SymbolRow> = (0..20 + 30 * n as u32)
+            .rev()
+            .map(|i| symbol(repo, &format!("src/f{:03}.rs", (i * 37) % 101), "get", false, i + 1))
+            .collect();
+        rows.push(symbol(repo, "src/def.rs", "get", true, 1));
+        rows.push(symbol(repo, "src/other.rs", "post", false, 2));
+        store.replace_symbols(repo, &rows).await.expect("write");
+    }
+    let asked = &repos[..3];
+
+    let together = store.references_by_repo("get", asked, CAP).await.expect("together");
+    for repo in &repos {
+        let alone: Vec<(String, String, u32)> = store
+            .symbols("get", false, Some(std::slice::from_ref(repo)), CAP)
+            .await
+            .expect("alone")
+            .into_iter()
+            .map(|row| (row.commit, row.path, row.name_line))
+            .collect();
+        let read = together.get(repo).map(|references| {
+            references
+                .iter()
+                .map(|r| (r.commit.clone(), r.path.clone(), r.name_line))
+                .collect::<Vec<_>>()
+        });
+        if asked.contains(repo) {
+            assert_eq!(read, Some(alone), "{repo}");
+        } else {
+            assert_eq!(read, None, "{repo} was not asked for");
+        }
+    }
+    let counts: Vec<usize> = asked.iter().map(|repo| together[repo].len()).collect();
+    assert_eq!(counts, [20, CAP, CAP]);
+
+    assert!(
+        store
+            .references_by_repo("", asked, CAP)
+            .await
+            .expect("no name")
+            .is_empty()
+    );
+    assert!(
+        store
+            .references_by_repo("get", &[], CAP)
+            .await
+            .expect("no repos")
+            .is_empty()
+    );
+    assert!(
+        store
+            .references_by_repo("get", &["../escape".to_owned()], CAP)
+            .await
+            .is_err()
+    );
+}
+
 #[tokio::test]
 async fn references_inside_a_definition_are_its_callees() {
     let dir = tempfile::tempdir().expect("tempdir");

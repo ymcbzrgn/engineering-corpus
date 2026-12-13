@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
+use std::ops::DerefMut;
 
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -632,8 +633,8 @@ pub async fn read_scanned(
         None => {
             // Not a walked file: give the error any read would (no such file, binary), else say why it is refused.
             read::read_file(&dir, commit, path)?;
-            let recorded = store.file_rows(repo).await?;
-            Err(if recorded.first().is_some_and(|row| row.commit == commit) {
+            let recorded = store.files_commit(repo).await?;
+            Err(if recorded.is_some_and(|at| at == commit) {
                 ReadError::NotScanned(path.to_owned())
             } else {
                 ReadError::NotRecorded
@@ -781,6 +782,10 @@ pub async fn usage(
         let name = module.map_or_else(|| module_of(ecosystem, &fact.name), str::to_owned);
         modules.entry(ecosystem).or_default().insert(name);
     }
+    // The references of every dependent in one read: looked up one repo at a time, the name's whole list was walked
+    // again for each.
+    let asked: Vec<String> = dependents.keys().cloned().collect();
+    let mut references_of = store.references_by_repo(api, &asked, USAGE_REFERENCES_PER_REPO).await?;
     let mut call_sites = Vec::new();
     let (mut without_calls, mut unread, mut files_unread) = (Vec::new(), Vec::new(), 0);
     for (repo, (versions, modules)) in &dependents {
@@ -788,9 +793,7 @@ pub async fn usage(
             unread.push(repo.clone());
             continue;
         }
-        let references = store
-            .symbols(api, false, Some(std::slice::from_ref(repo)), USAGE_REFERENCES_PER_REPO)
-            .await?;
+        let references = references_of.remove(repo).unwrap_or_default();
         // No call site means none only when every reference was read, and every file that holds one.
         let mut read_all = references.len() < USAGE_REFERENCES_PER_REPO;
         let mut by_file: BTreeMap<(String, String), Vec<u32>> = BTreeMap::new();
@@ -1107,8 +1110,50 @@ pub async fn search(
     store: &Store,
 ) -> Result<Vec<SearchHit>, IndexError> {
     let vector = embedder.embed_query(query)?;
+    search_by_vector(query, &vector, k, repos, kind, store).await
+}
+
+/// `search` for threads that share one embedder behind a lock: `embedder` is the lock's guard, and it is dropped as
+/// soon as the query is embedded, before the lists are read. Reading them takes most of a search's time on a large
+/// index, and other searches run in it. `None` when no model is loaded.
+pub async fn search_releasing<E: TextEmbedder>(
+    query: &str,
+    k: usize,
+    repos: Option<&[String]>,
+    kind: Option<DocKind>,
+    embedder: impl DerefMut<Target = Option<E>>,
+    store: &Store,
+) -> Result<Option<Vec<SearchHit>>, IndexError> {
+    let Some(vector) = embed_releasing(query, embedder)? else {
+        return Ok(None);
+    };
+    search_by_vector(query, &vector, k, repos, kind, store).await.map(Some)
+}
+
+/// The vector of `query`, from the model behind the lock `embedder` guards; None when no model is loaded. The guard
+/// is taken by value so it is dropped here: a guard held as a local of an async function lives to its end.
+fn embed_releasing<E: TextEmbedder>(
+    query: &str,
+    mut embedder: impl DerefMut<Target = Option<E>>,
+) -> Result<Option<Vec<f32>>, IndexError> {
+    embedder
+        .as_mut()
+        .map(|model| model.embed_query(query))
+        .transpose()
+        .map_err(IndexError::from)
+}
+
+/// The lists of `search` for a query already embedded as `vector`, fused: no embedder is needed here.
+async fn search_by_vector(
+    query: &str,
+    vector: &[f32],
+    k: usize,
+    repos: Option<&[String]>,
+    kind: Option<DocKind>,
+    store: &Store,
+) -> Result<Vec<SearchHit>, IndexError> {
     let plan = KindPlan::of(kind, repos, store).await?;
-    let lists = retrieve(query, &vector, k, repos, &plan, store).await?;
+    let lists = retrieve(query, vector, k, repos, &plan, store).await?;
     let mut fused = fusion::fuse(
         lists.dense,
         lists.full_text,
@@ -1131,7 +1176,31 @@ pub async fn candidates(
     store: &Store,
 ) -> Result<Vec<SearchHit>, IndexError> {
     let vector = embedder.embed_query(query)?;
-    let lists = retrieve(query, &vector, DEPTH, repos, &KindPlan::Any, store).await?;
+    candidates_by_vector(query, &vector, repos, store).await
+}
+
+/// `candidates` for threads that share one embedder behind a lock, given back once the query is embedded, as
+/// `search_releasing` does. `None` when no model is loaded.
+pub async fn candidates_releasing<E: TextEmbedder>(
+    query: &str,
+    repos: Option<&[String]>,
+    embedder: impl DerefMut<Target = Option<E>>,
+    store: &Store,
+) -> Result<Option<Vec<SearchHit>>, IndexError> {
+    let Some(vector) = embed_releasing(query, embedder)? else {
+        return Ok(None);
+    };
+    candidates_by_vector(query, &vector, repos, store).await.map(Some)
+}
+
+/// The lists of `candidates` for a query already embedded as `vector`, fused and uncut.
+async fn candidates_by_vector(
+    query: &str,
+    vector: &[f32],
+    repos: Option<&[String]>,
+    store: &Store,
+) -> Result<Vec<SearchHit>, IndexError> {
+    let lists = retrieve(query, vector, DEPTH, repos, &KindPlan::Any, store).await?;
     let fused = fusion::fuse(lists.dense, lists.full_text, lists.depth, DENSE_WEIGHT, usize::MAX);
     Ok(search_hits(fused, &lists.query_terms))
 }
