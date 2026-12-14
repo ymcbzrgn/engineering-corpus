@@ -6,7 +6,9 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
-use arrow_array::{Array, BooleanArray, FixedSizeListArray, Float32Array, RecordBatch, StringArray, UInt32Array};
+use arrow_array::{
+    Array, BooleanArray, FixedSizeListArray, Float32Array, RecordBatch, StringArray, UInt32Array, UInt64Array,
+};
 use arrow_schema::{ArrowError, DataType, Field, Schema, SchemaRef};
 use futures::TryStreamExt;
 use lancedb::database::CreateTableMode;
@@ -105,6 +107,14 @@ pub struct SymbolRow {
     pub doc: Option<String>,
 }
 
+/// Where a reference to a name sits: the part of a `SymbolRow` that `usage` reads.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NameReference {
+    pub commit: String,
+    pub path: String,
+    pub name_line: u32,
+}
+
 /// One dependency fact: a package a lockfile or manifest of the repo names, with the file and line.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DependencyRow {
@@ -148,6 +158,22 @@ pub struct FileRow {
     pub licence_source: String,
 }
 
+/// A file's licence class, SPDX expression and where the verdict came from.
+pub type FileLicenceRow = (String, Option<String>, String);
+
+/// Bytes of decoded `masked_text` one take of `file_rows` aims at. On a repo whose one masked text Lance repeats over
+/// every row, 16 to 32 rows of a 0.76 to 1.2 MB text read fastest (pylance 13.0.0, 13 Dec); eight reads at once hold
+/// under 0.2 GiB of it.
+const MASKED_TEXT_BUDGET: usize = 24 << 20;
+/// Rows of the first take, before its cost per row is known: 8 of the largest file the walk keeps (2 MB) is 16 MB.
+const MASKED_TEXT_FIRST_ROWS: usize = 8;
+/// Rows of one take at most. The size of the next take comes from the last one, but a page Lance repeats can start
+/// after it, so this bounds the worst take: 128 of the largest file the walk keeps (2 MB) is 256 MB. A repo of 65,000
+/// files without a repeated text takes 1.2 s at 128 against 0.2 s in one take (pylance 13.0.0).
+const MASKED_TEXT_MAX_ROWS: usize = 128;
+/// Lance's row id column, asked for with `with_row_id`.
+const ROW_ID: &str = "_rowid";
+
 /// A dependency file of the repo that gave no facts, and why: a receipt instead of a guess.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NotParsedRow {
@@ -189,6 +215,8 @@ pub enum StoreError {
     NonFinite,
     /// A result batch without an expected column.
     MissingColumn(&'static str),
+    /// A table that changed between two reads of one call, which read the same version.
+    Changed(&'static str),
     /// An `ENGINEERING_CORPUS_ANN_*` setting that is not a number in its range.
     InvalidSetting {
         name: &'static str,
@@ -205,6 +233,7 @@ impl fmt::Display for StoreError {
             Self::Dimension { expected, got } => write!(f, "vector has {got} dimensions, the index expects {expected}"),
             Self::NonFinite => write!(f, "vector has NaN or infinite values"),
             Self::MissingColumn(name) => write!(f, "index result has no {name} column"),
+            Self::Changed(name) => write!(f, "the {name} table changed while it was read"),
             Self::InvalidSetting { name, value } => write!(f, "{name}={value:?} is not a whole number in its range"),
         }
     }
@@ -725,13 +754,132 @@ impl Store {
     }
 
     /// Every file recorded for `repo`, ordered by path; none for a repo indexed before files were recorded.
+    ///
+    /// Two reads. The filter runs over the files of every repo, so it reads all but `masked_text` in full batches, with
+    /// row ids; an 8-row batch there cost 36 s on 1,020 repos. Then `masked_text` comes by row id, only from this
+    /// repo's rows, a few at a time: when a write holds a single masked text, Lance 13 gives it to every row it decodes
+    /// (`ConstantPageDecoder`), so a read costs its rows times that text however few of them are masked. The first take
+    /// is small; each next one is sized from what the last one decoded, aiming at `MASKED_TEXT_BUDGET`, and none holds
+    /// more than `MASKED_TEXT_MAX_ROWS` rows.
     pub async fn file_rows(&self, repo: &str) -> Result<Vec<FileRow>, StoreError> {
+        let Some(table) = self.table_in(FILES, Some(&[repo.to_owned()])).await? else {
+            return Ok(Vec::new());
+        };
+        let batches: Vec<RecordBatch> = table
+            .query()
+            .only_if(format!("repo = {}", sql_literal(repo)))
+            .select(Select::columns(&[
+                "repo",
+                "commit",
+                "path",
+                "blob_sha",
+                "licence_class",
+                "licence_spdx",
+                "licence_source",
+            ]))
+            .with_row_id()
+            .execute()
+            .await?
+            .try_collect()
+            .await?;
         let mut rows = Vec::new();
-        for batch in &self.rows_of(FILES, repo).await? {
-            rows.extend(files_from(batch)?);
+        let mut ids = Vec::new();
+        for batch in &batches {
+            ids.extend(column::<UInt64Array>(batch, ROW_ID)?.values().iter().copied());
+            rows.extend(files_with(batch, None)?);
+        }
+        drop(batches);
+        let at: HashMap<u64, usize> = ids.iter().enumerate().map(|(i, id)| (*id, i)).collect();
+        let mut done = 0;
+        let mut take = MASKED_TEXT_FIRST_ROWS;
+        while done < ids.len() {
+            let chunk = &ids[done..ids.len().min(done + take)];
+            let mut taken = table
+                .take_row_ids(chunk.to_vec())
+                .select(Select::columns(&["path", "masked_text"]))
+                .with_row_id()
+                .execute()
+                .await?;
+            let (mut seen, mut decoded) = (0, 0);
+            while let Some(batch) = taken.try_next().await? {
+                let (id, path) = (
+                    column::<UInt64Array>(&batch, ROW_ID)?,
+                    column::<StringArray>(&batch, "path")?,
+                );
+                let text = column::<StringArray>(&batch, "masked_text")?;
+                decoded += text.value_data().len();
+                for i in 0..batch.num_rows() {
+                    // The table handle stays at one version, so each id names the row the first read saw.
+                    let row = at
+                        .get(&id.value(i))
+                        .and_then(|&n| rows.get_mut(n))
+                        .filter(|row| row.path == path.value(i))
+                        .ok_or(StoreError::Changed(FILES))?;
+                    row.masked_text = (!text.is_null(i)).then(|| text.value(i).to_owned());
+                    seen += 1;
+                }
+            }
+            if seen != chunk.len() {
+                return Err(StoreError::Changed(FILES));
+            }
+            done += chunk.len();
+            take = (MASKED_TEXT_BUDGET / decoded.div_ceil(chunk.len()).max(1)).clamp(1, MASKED_TEXT_MAX_ROWS);
         }
         rows.sort_by(|a, b| a.path.cmp(&b.path));
         Ok(rows)
+    }
+
+    /// The licence verdict of every recorded file of `repo`, by path. It never asks for `masked_text`, so its cost does
+    /// not depend on what the files hold.
+    pub async fn file_licences(&self, repo: &str) -> Result<HashMap<String, FileLicenceRow>, StoreError> {
+        let mut licences = HashMap::new();
+        let Some(table) = self.table_in(FILES, Some(&[repo.to_owned()])).await? else {
+            return Ok(licences);
+        };
+        let mut batches = table
+            .query()
+            .only_if(format!("repo = {}", sql_literal(repo)))
+            .select(Select::columns(&[
+                "path",
+                "licence_class",
+                "licence_spdx",
+                "licence_source",
+            ]))
+            .execute()
+            .await?;
+        while let Some(batch) = batches.try_next().await? {
+            let text = |name| column::<StringArray>(&batch, name);
+            let (path, class) = (text("path")?, text("licence_class")?);
+            let (spdx, source) = (text("licence_spdx")?, text("licence_source")?);
+            for i in 0..batch.num_rows() {
+                let spdx = (!spdx.is_null(i)).then(|| spdx.value(i).to_owned());
+                let verdict = (class.value(i).to_owned(), spdx, source.value(i).to_owned());
+                licences.insert(path.value(i).to_owned(), verdict);
+            }
+        }
+        Ok(licences)
+    }
+
+    /// The commit the recorded files of `repo` were read at; None when none is recorded.
+    pub async fn files_commit(&self, repo: &str) -> Result<Option<String>, StoreError> {
+        let Some(table) = self.table_in(FILES, Some(&[repo.to_owned()])).await? else {
+            return Ok(None);
+        };
+        let batches: Vec<RecordBatch> = table
+            .query()
+            .only_if(format!("repo = {}", sql_literal(repo)))
+            .select(Select::columns(&["commit"]))
+            .limit(1)
+            .execute()
+            .await?
+            .try_collect()
+            .await?;
+        for batch in &batches {
+            if batch.num_rows() > 0 {
+                return Ok(Some(column::<StringArray>(batch, "commit")?.value(0).to_owned()));
+            }
+        }
+        Ok(None)
     }
 
     /// The file recorded at `path` in `repo`; None when the walk did not read it.
@@ -939,6 +1087,53 @@ impl Store {
         }
         rows.sort_by(|a, b| (&a.repo, &a.path, a.name_line).cmp(&(&b.repo, &b.path, b.name_line)));
         Ok(rows)
+    }
+
+    /// The references to exactly `name` in each of `repos`, at most `per_repo` from one repo, ordered by path and line:
+    /// what `symbols(name, false, Some(&[repo]), per_repo)` gives each repo, read in one pass. With no index on
+    /// `repo`, each of those queries walks every reference to the name in the table (5 s for `get` on 1,020 repos), so
+    /// one per repo repeated that walk. Holds at most `per_repo` references of a repo; a repo without any is absent.
+    pub async fn references_by_repo(
+        &self,
+        name: &str,
+        repos: &[String],
+        per_repo: usize,
+    ) -> Result<HashMap<String, Vec<NameReference>>, StoreError> {
+        let mut found: HashMap<String, Vec<NameReference>> = HashMap::new();
+        let table = match self.table_in(SYMBOLS, Some(repos)).await? {
+            Some(table) if !name.is_empty() && per_repo > 0 => table,
+            _ => return Ok(found),
+        };
+        let mut filter = format!("name = {} AND is_definition = false", sql_literal(name));
+        if let Some(repos) = repo_filter(Some(repos)) {
+            filter = format!("{filter} AND {repos}");
+        }
+        let mut batches = table
+            .query()
+            .only_if(filter)
+            .select(Select::columns(&["repo", "commit", "path", "name_line"]))
+            .execute()
+            .await?;
+        while let Some(batch) = batches.try_next().await? {
+            let text = |name| column::<StringArray>(&batch, name);
+            let (repo, commit, path) = (text("repo")?, text("commit")?, text("path")?);
+            let line = column::<UInt32Array>(&batch, "name_line")?;
+            for i in 0..batch.num_rows() {
+                // Rows come in table order, as a query with a limit takes them: the first `per_repo` are its rows.
+                let references = found.entry(repo.value(i).to_owned()).or_default();
+                if references.len() < per_repo {
+                    references.push(NameReference {
+                        commit: commit.value(i).to_owned(),
+                        path: path.value(i).to_owned(),
+                        name_line: line.value(i),
+                    });
+                }
+            }
+        }
+        for references in found.values_mut() {
+            references.sort_by(|a, b| (&a.path, a.name_line).cmp(&(&b.path, b.name_line)));
+        }
+        Ok(found)
     }
 
     /// Up to `limit` references in `path` of `repo` whose name sits on lines `start_line` to `end_line`: what the
@@ -1292,14 +1487,13 @@ fn files_batch(rows: &[FileRow]) -> Result<RecordBatch, StoreError> {
 }
 
 fn files_from(batch: &RecordBatch) -> Result<Vec<FileRow>, StoreError> {
+    files_with(batch, Some(column::<StringArray>(batch, "masked_text")?))
+}
+
+/// The files of `batch`, with their masked texts from `masked_text`; none when it is None.
+fn files_with(batch: &RecordBatch, masked_text: Option<&StringArray>) -> Result<Vec<FileRow>, StoreError> {
     let text = |name| column::<StringArray>(batch, name);
-    let (repo, commit, path, blob_sha, masked_text) = (
-        text("repo")?,
-        text("commit")?,
-        text("path")?,
-        text("blob_sha")?,
-        text("masked_text")?,
-    );
+    let (repo, commit, path, blob_sha) = (text("repo")?, text("commit")?, text("path")?, text("blob_sha")?);
     let (class, spdx, source) = (text("licence_class")?, text("licence_spdx")?, text("licence_source")?);
     Ok((0..batch.num_rows())
         .map(|i| FileRow {
@@ -1307,7 +1501,9 @@ fn files_from(batch: &RecordBatch) -> Result<Vec<FileRow>, StoreError> {
             commit: commit.value(i).to_owned(),
             path: path.value(i).to_owned(),
             blob_sha: blob_sha.value(i).to_owned(),
-            masked_text: (!masked_text.is_null(i)).then(|| masked_text.value(i).to_owned()),
+            masked_text: masked_text
+                .filter(|masked| !masked.is_null(i))
+                .map(|masked| masked.value(i).to_owned()),
             licence_class: class.value(i).to_owned(),
             licence_spdx: (!spdx.is_null(i)).then(|| spdx.value(i).to_owned()),
             licence_source: source.value(i).to_owned(),

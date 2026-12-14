@@ -921,13 +921,19 @@ mod bindings {
             }
             let kind = parse_kind(kind.as_deref())?;
             let hits = py.detach(|| {
-                let mut guard = self.embedder().map_err(PyRuntimeError::new_err)?;
-                let embedder = guard
-                    .as_mut()
-                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))?;
+                // The guard goes into the search, which gives it back as soon as the query is embedded.
+                let guard = self.embedder().map_err(PyRuntimeError::new_err)?;
                 RUNTIME
-                    .block_on(index::search(&query, k, repos.as_deref(), kind, embedder, &self.store))
-                    .map_err(to_py_err)
+                    .block_on(index::search_releasing(
+                        &query,
+                        k,
+                        repos.as_deref(),
+                        kind,
+                        guard,
+                        &self.store,
+                    ))
+                    .map_err(to_py_err)?
+                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))
             })?;
             Ok(hits.into_iter().map(Hit::from).collect())
         }
@@ -937,13 +943,17 @@ mod bindings {
         #[pyo3(signature = (query, repos = None))]
         fn candidates(&self, py: Python<'_>, query: String, repos: Option<Vec<String>>) -> PyResult<Vec<Hit>> {
             let hits = py.detach(|| {
-                let mut guard = self.embedder().map_err(PyRuntimeError::new_err)?;
-                let embedder = guard
-                    .as_mut()
-                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))?;
+                // The guard goes into the read, which gives it back as soon as the query is embedded.
+                let guard = self.embedder().map_err(PyRuntimeError::new_err)?;
                 RUNTIME
-                    .block_on(index::candidates(&query, repos.as_deref(), embedder, &self.store))
-                    .map_err(to_py_err)
+                    .block_on(index::candidates_releasing(
+                        &query,
+                        repos.as_deref(),
+                        guard,
+                        &self.store,
+                    ))
+                    .map_err(to_py_err)?
+                    .ok_or_else(|| PyRuntimeError::new_err("the embedder is not loaded"))
             })?;
             Ok(hits.into_iter().map(Hit::from).collect())
         }
@@ -1177,13 +1187,8 @@ mod bindings {
 
         /// Each file the index recorded for `canonical_id`, as `{path: (class, spdx, source)}`: its own licence.
         fn file_licences(&self, py: Python<'_>, canonical_id: String) -> PyResult<FileLicences> {
-            let rows = py
-                .detach(|| RUNTIME.block_on(self.store.file_rows(&canonical_id)))
-                .map_err(|err| serve_err(err.into()))?;
-            Ok(rows
-                .into_iter()
-                .map(|row| (row.path, (row.licence_class, row.licence_spdx, row.licence_source)))
-                .collect())
+            py.detach(|| RUNTIME.block_on(self.store.file_licences(&canonical_id)))
+                .map_err(|err| serve_err(err.into()))
         }
 
         /// The text of `path` at `commit` in `canonical_id`, as `(blob_sha, text)`: only a file the index scanned for
