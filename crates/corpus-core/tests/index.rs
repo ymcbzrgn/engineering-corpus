@@ -301,6 +301,32 @@ async fn candidates_lists_every_fused_chunk_in_the_order_search_ranks_them() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn search_matches_candidates_top_k_including_text_and_matched_terms() {
+    let fx = Fixture::new();
+    let store = fx.store().await;
+    let clones = fx.tmp.path().join("clones");
+    index_repo(&fx.repo(&fx.url()), &clones, &mut HashEmbedder, &store)
+        .await
+        .expect("index");
+    let query = "verify hmac signature";
+    let all = candidates(query, None, &mut HashEmbedder, &store)
+        .await
+        .expect("candidates");
+    let kept = search(query, 2, None, None, &mut HashEmbedder, &store)
+        .await
+        .expect("search");
+    assert_eq!(kept.len(), 2);
+    for (a, b) in all[..2].iter().zip(&kept) {
+        assert_eq!(a.hit, b.hit);
+        assert_eq!(a.dense_rank, b.dense_rank);
+        assert_eq!(a.keyword_rank, b.keyword_rank);
+        assert_eq!(a.matched_terms, b.matched_terms);
+        assert_eq!(a.similarity, b.similarity);
+        assert!(!b.hit.text.is_empty());
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn calibrating_an_index_with_no_chunks_keeps_the_calibrated_line() {
     let fx = Fixture::new();
     let store = fx.store().await;

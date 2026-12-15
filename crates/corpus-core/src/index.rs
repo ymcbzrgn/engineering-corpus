@@ -1153,17 +1153,50 @@ async fn search_by_vector(
     store: &Store,
 ) -> Result<Vec<SearchHit>, IndexError> {
     let plan = KindPlan::of(kind, repos, store).await?;
-    let lists = retrieve(query, vector, k, repos, &plan, store).await?;
-    let mut fused = fusion::fuse(
-        lists.dense,
-        lists.full_text,
-        lists.depth,
-        DENSE_WEIGHT,
-        plan.fused_limit(k),
-    );
+    let (depth, query_terms) = retrieve_terms(query, k);
+    let (dense, full_text) = tokio::try_join!(
+        store.nearest_without_text(vector, depth, repos, plan.pushed()),
+        store.matching_without_text(&query_terms, depth, repos, plan.pushed()),
+    )?;
+    let mut row_ids = HashMap::with_capacity(dense.len() + full_text.len());
+    let dense = take_row_ids(dense, &mut row_ids);
+    let full_text = take_row_ids(full_text, &mut row_ids);
+    let mut fused = fusion::fuse(dense, full_text, depth, DENSE_WEIGHT, plan.fused_limit(k));
     plan.keep_kind(&mut fused);
     fused.truncate(k);
-    Ok(search_hits(fused, &lists.query_terms))
+    if !fused.is_empty() {
+        let ids: Vec<u64> = fused
+            .iter()
+            .filter_map(|c| row_ids.get(&hit_key(&c.hit)).copied())
+            .collect();
+        let mut texts = store.chunk_texts(&ids).await?;
+        for chunk in &mut fused {
+            if let Some(text) = row_ids
+                .get(&hit_key(&chunk.hit))
+                .and_then(|id| texts.remove(id))
+            {
+                chunk.hit.text = text;
+            }
+        }
+    }
+    Ok(search_hits(fused, &query_terms))
+}
+
+fn hit_key(hit: &StoredHit) -> (String, String, u32, u32) {
+    (hit.repo.clone(), hit.path.clone(), hit.start_line, hit.end_line)
+}
+
+fn take_row_ids(
+    items: Vec<(u64, StoredHit)>,
+    row_ids: &mut HashMap<(String, String, u32, u32), u64>,
+) -> Vec<StoredHit> {
+    items
+        .into_iter()
+        .map(|(id, hit)| {
+            row_ids.insert(hit_key(&hit), id);
+            hit
+        })
+        .collect()
 }
 
 /// Every chunk of the dense and full-text lists, fused and uncut, best first: what `search` chooses its `k` from. A
@@ -1284,6 +1317,13 @@ impl KindPlan {
     }
 }
 
+fn retrieve_terms(query: &str, k: usize) -> (usize, Vec<String>) {
+    let depth = DEPTH.max(k);
+    let mut seen = HashSet::new();
+    let query_terms: Vec<String> = terms(query).into_iter().filter(|t| seen.insert(t.clone())).collect();
+    (depth, query_terms)
+}
+
 async fn retrieve(
     query: &str,
     vector: &[f32],
@@ -1292,12 +1332,14 @@ async fn retrieve(
     plan: &KindPlan,
     store: &Store,
 ) -> Result<Lists, IndexError> {
-    let depth = DEPTH.max(k);
-    let mut seen = HashSet::new();
-    let query_terms: Vec<String> = terms(query).into_iter().filter(|t| seen.insert(t.clone())).collect();
+    let (depth, query_terms) = retrieve_terms(query, k);
+    let (dense, full_text) = tokio::try_join!(
+        store.nearest(vector, depth, repos, plan.pushed()),
+        store.matching(&query_terms, depth, repos, plan.pushed()),
+    )?;
     Ok(Lists {
-        dense: store.nearest(vector, depth, repos, plan.pushed()).await?,
-        full_text: store.matching(&query_terms, depth, repos, plan.pushed()).await?,
+        dense,
+        full_text,
         depth,
         query_terms,
     })

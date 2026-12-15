@@ -1266,3 +1266,55 @@ async fn remove_repo_refuses_an_id_that_is_not_canonical() {
         ["a.rs"]
     );
 }
+
+#[tokio::test]
+async fn nearest_and_matching_without_text_match_with_text_once_fetched() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let store = open(&dir).await;
+    let mut a = row(ONE, "a.rs", [1.0, 0.0, 0.0, 0.0]);
+    a.text = "alpha beta gamma".to_owned();
+    let mut b = row(ONE, "b.rs", [0.8, 0.6, 0.0, 0.0]);
+    b.text = "beta delta".to_owned();
+    let mut c = row(TWO, "c.rs", [0.0, 1.0, 0.0, 0.0]);
+    c.text = "gamma epsilon".to_owned();
+    store.replace_repo(ONE, &[a, b]).await.expect("one");
+    store.replace_repo(TWO, &[c]).await.expect("two");
+
+    assert!(store.chunk_texts(&[]).await.expect("empty").is_empty());
+
+    let query = normalised([1.0, 0.0, 0.0, 0.0]);
+    let dense_full = store.nearest(&query, 10, None, None).await.expect("nearest");
+    let dense_meta = store
+        .nearest_without_text(&query, 10, None, None)
+        .await
+        .expect("nearest_without_text");
+    assert_eq!(dense_meta.len(), dense_full.len());
+    assert!(dense_meta.iter().all(|(_, h)| h.text.is_empty()));
+
+    let fts_full = store
+        .matching(&terms("gamma beta"), 10, None, None)
+        .await
+        .expect("matching");
+    let fts_meta = store
+        .matching_without_text(&terms("gamma beta"), 10, None, None)
+        .await
+        .expect("matching_without_text");
+    assert_eq!(fts_meta.len(), fts_full.len());
+    assert!(fts_meta.iter().all(|(_, h)| h.text.is_empty()));
+
+    let mut ids: Vec<u64> = dense_meta.iter().chain(&fts_meta).map(|(id, _)| *id).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let texts = store.chunk_texts(&ids).await.expect("chunk_texts");
+
+    let hydrate = |meta: Vec<(u64, corpus_core::store::StoredHit)>| -> Vec<corpus_core::store::StoredHit> {
+        meta.into_iter()
+            .map(|(id, mut h)| {
+                h.text = texts.get(&id).cloned().expect("text for row id");
+                h
+            })
+            .collect()
+    };
+    assert_eq!(hydrate(dense_meta), dense_full);
+    assert_eq!(hydrate(fts_meta), fts_full);
+}
