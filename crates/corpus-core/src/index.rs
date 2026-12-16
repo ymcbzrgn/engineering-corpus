@@ -1171,10 +1171,7 @@ async fn search_by_vector(
             .collect();
         let mut texts = store.chunk_texts(&ids).await?;
         for chunk in &mut fused {
-            if let Some(text) = row_ids
-                .get(&hit_key(&chunk.hit))
-                .and_then(|id| texts.remove(id))
-            {
+            if let Some(text) = row_ids.get(&hit_key(&chunk.hit)).and_then(|id| texts.remove(id)) {
                 chunk.hit.text = text;
             }
         }

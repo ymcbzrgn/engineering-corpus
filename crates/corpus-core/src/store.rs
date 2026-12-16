@@ -1729,11 +1729,7 @@ fn hits_from(batch: &RecordBatch, score: Score, with_text: bool) -> Result<Vec<(
         text("blob_sha")?,
         text("language")?,
     );
-    let (class, spdx, source) = (
-        text("licence_class")?,
-        text("licence_spdx")?,
-        text("licence_source")?,
-    );
+    let (class, spdx, source) = (text("licence_class")?, text("licence_spdx")?, text("licence_source")?);
     let body = with_text.then(|| text("text")).transpose()?;
     let row_ids = (!with_text).then(|| column::<UInt64Array>(batch, ROW_ID)).transpose()?;
     let start = column::<UInt32Array>(batch, "start_line")?;
