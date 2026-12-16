@@ -14,6 +14,7 @@ import functools
 import logging
 import re
 import sqlite3
+import time
 from collections import Counter
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -2830,8 +2831,10 @@ def _warm_up(engine: Any, data_dir: Path) -> None:
     try:
         if not has_indexed_repo(data_dir / "registry.sqlite"):
             return
+        started = time.monotonic()
         engine.search("warm up", 1, None)
         engine.no_match_below()
+        log.info("cold first search (warm-up) took %.2fs", time.monotonic() - started)
     except (ValueError, RuntimeError, OSError) as exc:
         log.warning("warm-up failed: %s", exc)
 

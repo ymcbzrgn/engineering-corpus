@@ -169,3 +169,36 @@ async fn candidates_free_the_embedder_while_the_lists_are_read() {
     assert!(!plain.is_empty());
     assert_eq!(places(&released), places(&plain));
 }
+
+#[tokio::test]
+async fn search_matches_candidates_including_text_and_matched_terms() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let store = Store::open(&dir.path().to_string_lossy(), DIM).await.expect("open");
+    let rows: Vec<ChunkRow> = (0..6)
+        .map(|i| {
+            let mut r = row(i);
+            if i % 2 == 0 {
+                r.text = format!("retry backoff handler {i}");
+            }
+            r
+        })
+        .collect();
+    store.replace_repo("github.com/acme/retry", &rows).await.expect("index");
+
+    let mut model = Fixed::default();
+    let all = candidates("retry backoff", None, &mut model, &store)
+        .await
+        .expect("candidates");
+    let kept = search("retry backoff", 3, None, None, &mut model, &store)
+        .await
+        .expect("search");
+    assert_eq!(kept.len(), 3);
+    for (a, b) in all[..3].iter().zip(&kept) {
+        assert_eq!(a.hit, b.hit);
+        assert_eq!(a.dense_rank, b.dense_rank);
+        assert_eq!(a.keyword_rank, b.keyword_rank);
+        assert_eq!(a.matched_terms, b.matched_terms);
+        assert_eq!(a.similarity, b.similarity);
+        assert!(!b.hit.text.is_empty());
+    }
+}

@@ -501,6 +501,29 @@ impl Store {
         repos: Option<&[String]>,
         kind: Option<DocKind>,
     ) -> Result<Vec<StoredHit>, StoreError> {
+        let hits = self.nearest_with(vector, limit, repos, kind, true).await?;
+        Ok(hits.into_iter().map(|(_, hit)| hit).collect())
+    }
+
+    /// Like `nearest`, without reading the `text` column; each hit carries its Lance row id for `chunk_texts`.
+    pub async fn nearest_without_text(
+        &self,
+        vector: &[f32],
+        limit: usize,
+        repos: Option<&[String]>,
+        kind: Option<DocKind>,
+    ) -> Result<Vec<(u64, StoredHit)>, StoreError> {
+        self.nearest_with(vector, limit, repos, kind, false).await
+    }
+
+    async fn nearest_with(
+        &self,
+        vector: &[f32],
+        limit: usize,
+        repos: Option<&[String]>,
+        kind: Option<DocKind>,
+        with_text: bool,
+    ) -> Result<Vec<(u64, StoredHit)>, StoreError> {
         self.check_vector(vector)?;
         let Some(table) = self.table_for(repos).await? else {
             return Ok(Vec::new());
@@ -527,8 +550,13 @@ impl Store {
                 .minimum_nprobes(self.ann.nprobes)?
                 .refine_factor(self.ann.refine_factor);
         }
-        let query = query.select(Select::columns(&with_score(DISTANCE))).limit(limit);
-        collect_hits(query.execute().await?, Score::Distance).await
+        let mut query = query
+            .select(Select::columns(&with_score(DISTANCE, with_text)))
+            .limit(limit);
+        if !with_text {
+            query = query.with_row_id();
+        }
+        collect_hits(query.execute().await?, Score::Distance, with_text).await
     }
 
     /// The `limit` chunks with the best BM25 scores for `terms`, optionally only from `repos` and only of one `kind`.
@@ -541,6 +569,29 @@ impl Store {
         repos: Option<&[String]>,
         kind: Option<DocKind>,
     ) -> Result<Vec<StoredHit>, StoreError> {
+        let hits = self.matching_with(terms, limit, repos, kind, true).await?;
+        Ok(hits.into_iter().map(|(_, hit)| hit).collect())
+    }
+
+    /// Like `matching`, without reading the `text` column; each hit carries its Lance row id for `chunk_texts`.
+    pub async fn matching_without_text(
+        &self,
+        terms: &[String],
+        limit: usize,
+        repos: Option<&[String]>,
+        kind: Option<DocKind>,
+    ) -> Result<Vec<(u64, StoredHit)>, StoreError> {
+        self.matching_with(terms, limit, repos, kind, false).await
+    }
+
+    async fn matching_with(
+        &self,
+        terms: &[String],
+        limit: usize,
+        repos: Option<&[String]>,
+        kind: Option<DocKind>,
+        with_text: bool,
+    ) -> Result<Vec<(u64, StoredHit)>, StoreError> {
         let Some(table) = self.table_for(repos).await? else {
             return Ok(Vec::new());
         };
@@ -559,8 +610,42 @@ impl Store {
         if let Some(filter) = scope_filter(repos, kind) {
             query = query.only_if(filter);
         }
-        let query = query.select(Select::columns(&with_score(BM25))).limit(limit);
-        collect_hits(query.execute().await?, Score::Bm25).await
+        let mut query = query.select(Select::columns(&with_score(BM25, with_text))).limit(limit);
+        if !with_text {
+            query = query.with_row_id();
+        }
+        collect_hits(query.execute().await?, Score::Bm25, with_text).await
+    }
+
+    /// Reads only the `text` column of the chunks identified by `row_ids`.
+    pub async fn chunk_texts(&self, row_ids: &[u64]) -> Result<HashMap<u64, String>, StoreError> {
+        if row_ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let Some(table) = self.table_for(None).await? else {
+            return Ok(HashMap::new());
+        };
+        let mut unique: Vec<u64> = row_ids.to_vec();
+        unique.sort_unstable();
+        unique.dedup();
+        let mut stream = table
+            .take_row_ids(unique.clone())
+            .select(Select::columns(&["text"]))
+            .with_row_id()
+            .execute()
+            .await?;
+        let mut texts = HashMap::with_capacity(unique.len());
+        while let Some(batch) = stream.try_next().await? {
+            let ids = column::<UInt64Array>(&batch, ROW_ID)?;
+            let bodies = column::<StringArray>(&batch, "text")?;
+            for i in 0..batch.num_rows() {
+                texts.insert(ids.value(i), bodies.value(i).to_owned());
+            }
+        }
+        if texts.len() != unique.len() {
+            return Err(StoreError::Changed(TABLE));
+        }
+        Ok(texts)
     }
 
     /// The stored vectors of `repo` by embed key, for reuse when it is indexed again. Rows written before embed keys
@@ -1600,8 +1685,13 @@ const DISTANCE: &str = "_distance";
 const BM25: &str = "_score";
 
 /// The result columns plus the score column, asked for by name: LanceDB is dropping the implicit one.
-fn with_score(score: &'static str) -> Vec<&'static str> {
-    RESULT_COLUMNS.iter().copied().chain([score]).collect()
+fn with_score(score: &'static str, with_text: bool) -> Vec<&'static str> {
+    let columns = if with_text {
+        &RESULT_COLUMNS[..]
+    } else {
+        &RESULT_COLUMNS[..RESULT_COLUMNS.len() - 1]
+    };
+    columns.iter().copied().chain([score]).collect()
 }
 
 #[derive(Clone, Copy)]
@@ -1613,11 +1703,12 @@ enum Score {
 async fn collect_hits(
     stream: impl futures::Stream<Item = lancedb::Result<RecordBatch>>,
     score: Score,
-) -> Result<Vec<StoredHit>, StoreError> {
+    with_text: bool,
+) -> Result<Vec<(u64, StoredHit)>, StoreError> {
     let batches: Vec<RecordBatch> = stream.try_collect().await?;
     let mut hits = Vec::new();
     for batch in &batches {
-        hits.extend(hits_from(batch, score)?);
+        hits.extend(hits_from(batch, score, with_text)?);
     }
     Ok(hits)
 }
@@ -1629,7 +1720,7 @@ fn column<'a, T: 'static>(batch: &'a RecordBatch, name: &'static str) -> Result<
         .ok_or(StoreError::MissingColumn(name))
 }
 
-fn hits_from(batch: &RecordBatch, score: Score) -> Result<Vec<StoredHit>, StoreError> {
+fn hits_from(batch: &RecordBatch, score: Score, with_text: bool) -> Result<Vec<(u64, StoredHit)>, StoreError> {
     let text = |name| column::<StringArray>(batch, name);
     let (repo, path, commit, blob, language) = (
         text("repo")?,
@@ -1638,12 +1729,9 @@ fn hits_from(batch: &RecordBatch, score: Score) -> Result<Vec<StoredHit>, StoreE
         text("blob_sha")?,
         text("language")?,
     );
-    let (class, spdx, source, body) = (
-        text("licence_class")?,
-        text("licence_spdx")?,
-        text("licence_source")?,
-        text("text")?,
-    );
+    let (class, spdx, source) = (text("licence_class")?, text("licence_spdx")?, text("licence_source")?);
+    let body = with_text.then(|| text("text")).transpose()?;
+    let row_ids = (!with_text).then(|| column::<UInt64Array>(batch, ROW_ID)).transpose()?;
     let start = column::<UInt32Array>(batch, "start_line")?;
     let end = column::<UInt32Array>(batch, "end_line")?;
     let scores = match score {
@@ -1651,22 +1739,28 @@ fn hits_from(batch: &RecordBatch, score: Score) -> Result<Vec<StoredHit>, StoreE
         Score::Bm25 => column::<Float32Array>(batch, BM25)?,
     };
     Ok((0..batch.num_rows())
-        .map(|i| StoredHit {
-            repo: repo.value(i).to_owned(),
-            path: path.value(i).to_owned(),
-            start_line: start.value(i),
-            end_line: end.value(i),
-            commit: commit.value(i).to_owned(),
-            blob_sha: blob.value(i).to_owned(),
-            language: language.value(i).to_owned(),
-            licence_class: class.value(i).to_owned(),
-            licence_spdx: (!spdx.is_null(i)).then(|| spdx.value(i).to_owned()),
-            licence_source: source.value(i).to_owned(),
-            text: body.value(i).to_owned(),
-            score: match score {
-                Score::Distance => 1.0 - scores.value(i),
-                Score::Bm25 => scores.value(i),
-            },
+        .map(|i| {
+            let id = row_ids.map_or(0, |ids| ids.value(i));
+            (
+                id,
+                StoredHit {
+                    repo: repo.value(i).to_owned(),
+                    path: path.value(i).to_owned(),
+                    start_line: start.value(i),
+                    end_line: end.value(i),
+                    commit: commit.value(i).to_owned(),
+                    blob_sha: blob.value(i).to_owned(),
+                    language: language.value(i).to_owned(),
+                    licence_class: class.value(i).to_owned(),
+                    licence_spdx: (!spdx.is_null(i)).then(|| spdx.value(i).to_owned()),
+                    licence_source: source.value(i).to_owned(),
+                    text: body.map_or_else(String::new, |col| col.value(i).to_owned()),
+                    score: match score {
+                        Score::Distance => 1.0 - scores.value(i),
+                        Score::Bm25 => scores.value(i),
+                    },
+                },
+            )
         })
         .collect())
 }

@@ -68,6 +68,13 @@ def test_a_warm_engine_server_runs_one_small_search_and_calibrates_before_it_ret
     assert EVENTS == ["engine built", ("search", "warm up", 1, None), "calibrated"]
 
 
+def test_warm_up_logs_cold_first_search_duration(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    register(tmp_path, indexed=True)
+    with caplog.at_level(logging.INFO, logger="engineering_corpus.server"):
+        assert server_module.engine_server(tmp_path, warm_up=True) == "the server"
+    assert "cold first search (warm-up) took " in caplog.text
+
+
 def test_a_cold_engine_server_does_neither(tmp_path: Path) -> None:
     register(tmp_path, indexed=True)
     server_module.engine_server(tmp_path)
