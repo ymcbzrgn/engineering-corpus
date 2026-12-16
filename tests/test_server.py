@@ -675,6 +675,65 @@ async def test_repos_lists_the_indexed_repos_with_their_licences() -> None:
     assert status["repos_unscanned"] == 0
 
 
+@pytest.mark.parametrize(("arguments", "size"), [({}, 100), ({"limit": 200}, 200)])
+async def test_repos_large_catalog_fits_in_one_mcp_response(arguments: dict[str, int], size: int) -> None:
+    stamp = "2026-10-30T12:00:00+00:00"
+    repos = [
+        FakeRepo(
+            f"github.com/example/project-with-a-descriptive-name-{i:04d}",
+            head_commit_date=stamp,
+            newest_tag="v2.2.0",
+            newest_tag_commit=COMMIT,
+            upstream_checked_at=stamp,
+            pushed_at=stamp,
+            archived=False,
+        )
+        for i in range(1_011)
+    ]
+    server = build_server(lambda q, k, r: [], lambda: repos, _no_read, _no_grep)
+    async with Client(server, raise_exceptions=True) as client:
+        response = await client.call_tool("corpus_repos", arguments)
+    listed = response.structured_content
+    assert listed is not None
+    assert (len(listed["repos"]), listed["total"], listed["next_offset"]) == (size, 1_011, size)
+    raw = response.model_dump_json(by_alias=True).encode("utf-8")
+    assert json.loads(raw)["structuredContent"] == listed
+    assert json.loads(json.loads(raw)["content"][0]["text"]) == listed
+    assert len(raw) < 384 * 1024, f"MCP response was {len(raw):,} bytes"
+
+
+async def test_repos_filters_before_paginating_and_preserves_id_order() -> None:
+    repos = [
+        FakeRepo("github.com/z/my-tool"),
+        FakeRepo("github.com/a/unindexed-tool", head_commit=None),
+        FakeRepo("github.com/c/other"),
+        FakeRepo("github.com/b/toolkit"),
+        FakeRepo("github.com/a/tooling"),
+    ]
+    server = build_server(lambda q, k, r: [], lambda: repos, _no_read, _no_grep)
+    async with Client(server, raise_exceptions=True) as client:
+        first = (await client.call_tool("corpus_repos", {"query": "TOOL", "limit": 2})).structured_content
+        assert first is not None
+        assert [entry["repo"] for entry in first["repos"]] == ["github.com/a/tooling", "github.com/b/toolkit"]
+        assert (first["total"], first["next_offset"]) == (3, 2)
+        last = (
+            await client.call_tool("corpus_repos", {"query": "TOOL", "limit": 2, "offset": first["next_offset"]})
+        ).structured_content
+        empty = (await client.call_tool("corpus_repos", {"query": "TOOL", "offset": 10})).structured_content
+    assert last is not None and empty is not None
+    assert [entry["repo"] for entry in last["repos"]] == ["github.com/z/my-tool"]
+    assert last["total"] == 3 and "next_offset" not in last
+    assert empty == {"repos": [], "total": 3}
+
+
+@pytest.mark.parametrize("arguments", [{"limit": 0}, {"limit": 201}, {"offset": -1}])
+async def test_repos_rejects_out_of_range_pagination(arguments: dict[str, int]) -> None:
+    server = build_server(lambda q, k, r: [], lambda: [], _no_read, _no_grep)
+    async with Client(server, raise_exceptions=False) as client:
+        response = await client.call_tool("corpus_repos", arguments)
+    assert response.is_error
+
+
 @pytest.mark.parametrize(
     ("scan", "warning"),
     [(SecretScan.UNSCANNED, "--allow-unscanned"), (None, "before secret masking"), (SecretScan.PRESCANNED, None)],

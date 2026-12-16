@@ -234,6 +234,17 @@ async fn the_ann_top_20_overlaps_the_exact_top_20_on_200k_clustered_vectors() {
     let high_refine_overlap = mean_overlap(&high_refine, &scan, &mut Data::new(2027), repo, 40).await;
     println!("narrow repo forced ANN refine=256 overlap@20={high_refine_overlap:.4}");
 
+    // Unfiltered, the index reads `nprobes` partitions and no more. Given no maximum, Lance reads every partition (24
+    // here, 1,010 on the library), which made `nprobes` a no-op there and every search a scan of the whole index.
+    let probes = |nprobes| AnnSettings {
+        nprobes,
+        refine_factor: 10,
+        ..AnnSettings::DEFAULT
+    };
+    let one = mean_overlap(&open(&dir, probes(1)).await, &scan, &mut Data::new(2028), None, 40).await;
+    let sixteen = mean_overlap(&open(&dir, probes(16)).await, &scan, &mut Data::new(2028), None, 40).await;
+    println!("unfiltered nprobes=1 overlap@20={one:.4} nprobes=16 overlap@20={sixteen:.4}");
+
     // A new repo crosses the production filtered threshold while excluding the original 200k chunks.
     let broad_repo = "github.com/acme/broad";
     let broad_rows = AnnSettings::DEFAULT.filtered_threshold + 1;
@@ -249,6 +260,7 @@ async fn the_ann_top_20_overlaps_the_exact_top_20_on_200k_clustered_vectors() {
     assert!(overlap >= 0.98, "ANN top 20 vs exact top 20: {overlap}");
     assert!((narrow - 1.0).abs() < f64::EPSILON, "narrow repo is exact: {narrow}");
     assert!(broad >= 0.98, "broad filtered ANN top 20 vs exact top 20: {broad}");
+    assert!(one + 0.1 < sixteen, "1 partition {one} against 16 partitions {sixteen}");
 }
 
 #[test]

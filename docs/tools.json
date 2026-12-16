@@ -4642,9 +4642,32 @@
     {
       "name": "corpus_repos",
       "title": "List the indexed repos",
-      "description": "The indexed repos, with the commit each was indexed at and its licence verdict.",
+      "description": "List a page of indexed repos with their commits and licence verdicts, and use next_offset to continue.",
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "query": {
+            "default": "",
+            "description": "Case-insensitive substring of the canonical repo id.",
+            "maxLength": 4000,
+            "title": "Query",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "description": "Number of repos per page.",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Number of matching repos to skip.",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
         "title": "corpus_reposArguments",
         "type": "object"
       },
@@ -4850,16 +4873,35 @@
         },
         "properties": {
           "repos": {
-            "description": "The indexed repos, by id.",
+            "description": "This page of matching indexed repos, sorted by canonical id.",
             "items": {
               "$ref": "#/$defs/RepoEntry"
             },
             "title": "Repos",
             "type": "array"
+          },
+          "total": {
+            "description": "Number of indexed repos matching the query across all pages.",
+            "title": "Total",
+            "type": "integer"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Offset to pass with the same query and limit to fetch the next page, when available.",
+            "title": "Next Offset"
           }
         },
         "required": [
-          "repos"
+          "repos",
+          "total"
         ],
         "title": "ReposResult",
         "type": "object"
@@ -4957,7 +4999,8 @@
               "secret_scan": "prescanned",
               "warning": null
             }
-          ]
+          ],
+          "total": 4
         },
         "is_error": false
       }

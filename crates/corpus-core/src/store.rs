@@ -540,14 +540,17 @@ impl Store {
             self.ann.threshold
         };
         // A scope under the threshold is scanned exactly, with or without an index: the filter reads its bitmap, so
-        // the scan covers the scope's rows only. A larger one goes through the index, and keeps probing partitions
-        // past `nprobes` when a narrow filter left it short of `limit`.
+        // the scan covers the scope's rows only. A larger one goes through the index. Unfiltered, it reads `nprobes`
+        // partitions and no more: given no maximum, Lance probes every partition. Filtered, it keeps probing past
+        // `nprobes` when a narrow filter left it short of `limit`.
+        let maximum = if filter.is_some() { None } else { Some(self.ann.nprobes) };
         if table.count_rows(filter).await? < threshold {
             query = query.bypass_vector_index();
         } else {
             query = query
                 .maximum_nprobes(None)?
                 .minimum_nprobes(self.ann.nprobes)?
+                .maximum_nprobes(maximum)?
                 .refine_factor(self.ann.refine_factor);
         }
         let mut query = query

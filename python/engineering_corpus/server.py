@@ -895,7 +895,13 @@ class RepoEntry(BaseModel):
 
 
 class ReposResult(BaseModel):
-    repos: list[RepoEntry] = Field(description="The indexed repos, by id.")
+    repos: list[RepoEntry] = Field(description="This page of matching indexed repos, sorted by canonical id.")
+    total: int = Field(description="Number of indexed repos matching the query across all pages.")
+    next_offset: int | None = Field(
+        default=None,
+        exclude_if=lambda offset: offset is None,
+        description="Offset to pass with the same query and limit to fetch the next page, when available.",
+    )
 
 
 class StatusResult(BaseModel):
@@ -2496,12 +2502,26 @@ def build_server(
         title="List the indexed repos",
         annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False),
     )
-    def corpus_repos() -> ReposResult:
-        """The indexed repos, with the commit each was indexed at and its licence verdict."""
+    def corpus_repos(
+        query: Annotated[
+            str, Field(max_length=MAX_QUERY_CHARS, description="Case-insensitive substring of the canonical repo id.")
+        ] = "",
+        limit: Annotated[int, Field(ge=1, le=200, description="Number of repos per page.")] = 100,
+        offset: Annotated[int, Field(ge=0, description="Number of matching repos to skip.")] = 0,
+    ) -> ReposResult:
+        """List a page of indexed repos with their commits and licence verdicts, and use next_offset to continue."""
+        folded = query.casefold()
+        matching = sorted(
+            (
+                record
+                for record in catalog()
+                if record.head_commit is not None and folded in record.canonical_id.casefold()
+            ),
+            key=lambda record: record.canonical_id,
+        )
+        page_end = offset + limit
         entries = []
-        for record in sorted(catalog(), key=lambda r: r.canonical_id):
-            if record.head_commit is None:
-                continue
+        for record in matching[offset:page_end]:
             upstream = None
             if record.newest_tag and record.newest_tag_commit and record.upstream_checked_at:
                 upstream = UpstreamTag(
@@ -2524,7 +2544,8 @@ def build_server(
                     warning=_scan_warning(record.secret_scan),
                 )
             )
-        return ReposResult(repos=entries)
+        total = len(matching)
+        return ReposResult(repos=entries, total=total, next_offset=page_end if page_end < total else None)
 
     @tool(
         title="Corpus status",
