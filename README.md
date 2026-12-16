@@ -8,24 +8,58 @@
 
 [![Engineering Corpus: real code your agent can cite. Research agents read the repos you choose, and every report ends with a receipt: a repository at a pinned commit, a file with its lines, and its license.](https://engineeringcorpus.com/og-en.png)](https://engineeringcorpus.com)
 
-Research agents that cite their sources. My agents kept forgetting the repos I told them to learn from and made up sources, so I built agents that study the public GitHub repos you choose, inside the coding agent you already use, and end every report with a receipt: the repository, the commit, the lines and the license of each source. The engine is MIT and runs on your machine, on the CPU.
-
-On one question, the agent's page shows that deer-flow accepts a server's Retry-After of up to 24 hours while tradingagents caps it at 60 seconds, each cited with its lines.
+Engineering Corpus searches public GitHub repositories for code your agent can cite. Each result includes the
+repository, pinned commit, file lines, and license. The MIT-licensed engine also runs locally on your CPU.
 
 [Docs](https://engineeringcorpus.com/docs/getting-started) ·
 [How the benchmark works](https://engineeringcorpus.com/docs/benchmark-method) ·
 [Limits](https://engineeringcorpus.com/docs/limits) ·
 [Changelog](https://github.com/ymcbzrgn/engineering-corpus/blob/main/CHANGELOG.md)
 
-Try it with one command. It indexes two small repos, runs two searches, needs no account and no key, and the first run downloads an
-embedding model of about 600 MB. On a 16 GB Apple M2 Mac it took 112 seconds, about 20 of them for the download. A slower
-connection adds to that.
+## Quickstart
+
+You need [uv](https://docs.astral.sh/uv/), `git` on your `PATH`, and one of three kinds of machine: an Apple silicon Mac, Linux on x86_64 or aarch64
+with glibc 2.28 or newer, or Windows x64. On any other machine, use the [Docker image](#docker). The demo indexes two small
+repos and runs two searches:
 
 ```sh
 uvx engineering-corpus demo
 ```
 
-The [Quickstart](#quickstart) connects it to Claude Code or Codex.
+The first run downloads about 600 MB of model files. Once the demo finishes, try a search against its index:
+
+```sh
+uvx engineering-corpus search 'verify an HMAC signature' --data-dir ~/.cache/engineering-corpus/demo
+```
+
+The results include paths such as `src/itsdangerous/signer.py:1-60` and the license class for each hit.
+See [demo troubleshooting](#if-the-demo-stops) if you hit an error.
+
+## Connect a client
+
+For the hosted library, [sign in with GitHub](https://engineeringcorpus.com/account) when access is open,
+create an API key, and copy the MCP settings for your client from the account page.
+
+For local use, each client starts `uvx engineering-corpus serve`. To search the demo index, append
+`--data-dir ~/.cache/engineering-corpus/demo` (use the full path in a JSON configuration).
+The default server and the Claude Code and Codex plugins read your own index. Follow
+[Build your own index](#build-your-own-index) to populate it.
+
+- Claude Code: `claude mcp add engineering-corpus -- uvx engineering-corpus serve`
+- Codex: `codex mcp add engineering-corpus -- uvx engineering-corpus serve`
+- Cursor: [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=engineering-corpus&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJlbmdpbmVlcmluZy1jb3JwdXMiLCJzZXJ2ZSJdfQ%3D%3D), or add the server `uvx engineering-corpus serve` in Cursor's MCP settings
+- VS Code: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D) or [VS Code Insiders](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D)
+- Any client that speaks Streamable HTTP: run `uvx engineering-corpus serve --http` and point it at `http://127.0.0.1:8765/mcp`.
+
+On an older Python, edit the entry the Cursor and VS Code links create, and start its `args` with `"--python", "3.12"`.
+
+For the research agents as well as the tools, use the [Claude Code or Codex plugin](#install).
+Then ask your agent to call `corpus_status` to check the connection.
+
+`python -m engineering_corpus.install_links` prints these links. Each release is published to the official MCP Registry as
+`com.engineeringcorpus/engineering-corpus` by the release workflow. The [connect guide](https://engineeringcorpus.com/docs/connect-your-agent) has the
+steps for each client, and the [HTTP and Docker guide](https://engineeringcorpus.com/docs/http-and-docker) covers the HTTP
+server.
 
 What an agent hands back, from hits to receipts:
 
@@ -82,32 +116,6 @@ Beside the steps:
     - Each verdict says it is automated and is not legal advice.
 
 </details>
-
-## One brief
-
-A developer asks:
-
-> my Python agent calls an LLM API and sometimes gets rate limits and timeouts. How do serious projects retry a failed LLM or HTTP request with exponential backoff, and which approach fits an app that runs as one process? I want no new services, and I can only copy code under permissive licenses.
-
-A model can answer that question from memory. Memory holds the general advice. What each project chose is in its code, and the projects differ. One detail of this
-question shows it: how long to wait when a server sends a `Retry-After` header.
-
-- deer-flow accepts a delay of up to 24 hours and falls back to its own backoff above that ([`retry_after.py:7-16`](https://github.com/bytedance/deer-flow/blob/35656d6a9fe2ac76ddcf40335ede7361504ddf5b/backend/packages/harness/deerflow/utils/retry_after.py#L7-L16)).
-- tradingagents caps it at 60 seconds ([`reddit.py:151-165`](https://github.com/tauricresearch/tradingagents/blob/c4544913a14ed3df5f1ed7b9e8483270ce20682a/tradingagents/dataflows/vendors/reddit.py#L151-L165)).
-
-Claude Code ran the `prior-art-researcher` agent on that question on 2026-11-13, against an index of 14 public repos, the set the project uses to test comparisons. The page it returned is in [docs/example-brief.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/docs/example-brief.md), unedited. Its pick, in its words:
-
-> **Pick: B, your own loop, with the SDK's `max_retries=0` whenever an SDK sits underneath.** The deciding constraint is that your client is unknown and the general case is any failed HTTP request. A only exists where an SDK offers the setting. B covers SDK calls and raw httpx/requests/urllib calls with one policy, and adds no dependency or service. Its state stays local, which is all one process needs (inference).
-
-Every source on the page gets a receipt, for example:
-
-```text
-bytedance/deer-flow@35656d6a9fe2ac76ddcf40335ede7361504ddf5b | backend/packages/harness/deerflow/models/claude_provider.py:376-447 | class P (MIT) | pattern only
-```
-
-The agent made 52 calls to the corpus tools in 862 seconds, on Claude Opus 5.5: 99,224 output tokens and 1,802,609 input tokens, 1,539,847 of them cached context read again on later steps. The run cost $3.68 at list prices.
-
-To get a brief for your own question, ask your agent to run the `prior-art-researcher` agent on it.
 
 ## How it works
 
@@ -273,56 +281,9 @@ Published figures:
 
 </details>
 
-## Quickstart
+## Build your own index
 
-You need [uv](https://docs.astral.sh/uv/), `git` on your `PATH`, and one of three kinds of machine: an Apple silicon Mac, Linux on x86_64 or aarch64
-with glibc 2.28 or newer, or Windows x64. On any other machine, use the [Docker image](#docker). The demo indexes two small
-repos and runs two searches:
-
-```sh
-uvx engineering-corpus demo
-```
-
-The first run downloads the embedding model, about 600 MB, and indexes about 170 chunks. A second run reuses both. The searches
-print one line per hit: the score, the repo, the file with its lines, and the license class (`P` is permissive).
-
-```text
-$ corpus search 'verify an HMAC signature'
-1.000  github.com/pallets/itsdangerous  src/itsdangerous/signer.py:1-60  [P]
-0.959  github.com/pallets/itsdangerous  src/itsdangerous/signer.py:51-110  [P]
-0.946  github.com/pallets/itsdangerous  src/itsdangerous/signer.py:201-260  [P]
-```
-
-That output is the demo's own, run on the demo's folder. To search it yourself, give the search that folder. Without `--data-dir`, `search` reads your own data folder, `~/.local/share/engineering-corpus`, where `corpus index` writes your index and the demo's index is not:
-
-```sh
-uvx engineering-corpus search 'verify an HMAC signature' --data-dir ~/.cache/engineering-corpus/demo
-```
-
-It prints eight hits by default. The demo printed the first three.
-
-If the demo stops with an error, see [If the demo stops](#if-the-demo-stops) below.
-
-Then connect your agent. In Claude Code, the plugin brings the seven research agents along with the tools:
-
-```sh
-claude plugin marketplace add ymcbzrgn/engineering-corpus
-claude plugin install engineering-corpus@engineering-corpus
-```
-
-In Codex:
-
-```sh
-codex plugin marketplace add ymcbzrgn/engineering-corpus
-codex plugin add engineering-corpus@engineering-corpus
-```
-
-For the tools alone, with no agents, add the server to Claude Code with
-`claude mcp add engineering-corpus -- uvx engineering-corpus serve` (on an older Python, put `--python 3.12` after `uvx`).
-The plugins start `uvx` themselves, so no flag can be added to them: on a Python older than 3.11, install a newer one first.
-The other clients are under [Connect a client](#connect-a-client).
-
-Then index the repos you would consult for today's task, not all your stars. Indexing needs [Betterleaks](https://github.com/betterleaks/betterleaks) 1.x on your `PATH` (on macOS, `brew install betterleaks`); the demo needs neither it nor a token, and the Docker image carries both git and Betterleaks. Write a slice file with one entry for each, and index it:
+Start with the repositories you would consult for today's task. Indexing needs [Betterleaks](https://github.com/betterleaks/betterleaks) 1.x on your `PATH` (on macOS, `brew install betterleaks`); the demo needs neither it nor a token, and the Docker image carries both git and Betterleaks. Write a slice file with one entry for each, and index it:
 
 ```toml
 # corpus.toml
@@ -371,7 +332,7 @@ If the demo stops at once with `has no wheels with a matching platform tag` (uv)
 engineering-corpus` (pip), the machine is not on that list: an Intel Mac, a machine running Alpine Linux (it uses musl, not
 glibc) and Windows on Arm get this message. On an Intel Mac and on x86_64 Linux, run the Docker image. It is a linux/amd64
 image: a Debian system with the engine in it, and Docker Desktop on an Intel Mac runs it as it is. Windows on Arm and Alpine
-Linux on arm64 have neither a wheel nor an arm64 image in v0.1.
+Linux on arm64 have neither a compatible wheel nor an arm64 image.
 
 If uv stops with `No solution found when resolving tool dependencies` and a hint that it only found `cp311` wheels,
 your Python is older than 3.11. Ask uv for a newer one: it uses one it finds and downloads one if it finds none.
@@ -395,22 +356,6 @@ Wheels are built for Linux x86_64 and aarch64 (glibc 2.28 or newer), macOS on Ap
 Python 3.11 or newer. To use another copy of ONNX Runtime than the `onnxruntime` package, set `ORT_DYLIB_PATH` to its
 `libonnxruntime` library.
 
-### Connect a client
-
-Each client starts the same command, `uvx engineering-corpus serve` (on an older Python, put `--python 3.12` after `uvx`):
-
-- Claude Code: `claude mcp add engineering-corpus -- uvx engineering-corpus serve`
-- Cursor: [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=engineering-corpus&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJlbmdpbmVlcmluZy1jb3JwdXMiLCJzZXJ2ZSJdfQ%3D%3D), or add the server `uvx engineering-corpus serve` in Cursor's MCP settings
-- VS Code: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D) or [VS Code Insiders](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522engineering-corpus%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522engineering-corpus%2522%252C%2522serve%2522%255D%257D)
-- Any client that speaks Streamable HTTP: run `corpus serve --http` and point it at `http://127.0.0.1:8765/mcp`.
-
-On an older Python, edit the entry the Cursor and VS Code links create, and start its `args` with `"--python", "3.12"`.
-
-`python -m engineering_corpus.install_links` prints these links. Each release is published to the official MCP Registry as
-`com.engineeringcorpus/engineering-corpus` by the release workflow. The [connect guide](https://engineeringcorpus.com/docs/connect-your-agent) has the
-steps for each client, and the [HTTP and Docker guide](https://engineeringcorpus.com/docs/http-and-docker) covers the HTTP
-server.
-
 ### Docker
 
 ```sh
@@ -426,8 +371,34 @@ in the `corpus` volume that the `serve` line above reads; the demo keeps its own
 docker run -it --rm -v corpus:/data -v "$PWD/corpus.toml:/data/corpus.toml:ro" ghcr.io/ymcbzrgn/engineering-corpus index corpus.toml
 ```
 
-The image carries git and a pinned Betterleaks, so `corpus index` scans for secrets inside it. The HTTP server has no
-authentication: publish its port on localhost only, as the last line does, or put a proxy with authentication in front.
+The image carries git and a pinned Betterleaks, so `corpus index` scans for secrets inside it. The HTTP example
+publishes its port on localhost. See [Security](#security) to configure authentication with `--token-file`.
+
+## Deep research example
+
+A developer asks:
+
+> my Python agent calls an LLM API and sometimes gets rate limits and timeouts. How do serious projects retry a failed LLM or HTTP request with exponential backoff, and which approach fits an app that runs as one process? I want no new services, and I can only copy code under permissive licenses.
+
+A model can answer that question from memory. Memory holds the general advice. What each project chose is in its code, and the projects differ. One detail of this
+question shows it: how long to wait when a server sends a `Retry-After` header.
+
+- deer-flow accepts a delay of up to 24 hours and falls back to its own backoff above that ([`retry_after.py:7-16`](https://github.com/bytedance/deer-flow/blob/35656d6a9fe2ac76ddcf40335ede7361504ddf5b/backend/packages/harness/deerflow/utils/retry_after.py#L7-L16)).
+- tradingagents caps it at 60 seconds ([`reddit.py:151-165`](https://github.com/tauricresearch/tradingagents/blob/c4544913a14ed3df5f1ed7b9e8483270ce20682a/tradingagents/dataflows/vendors/reddit.py#L151-L165)).
+
+Claude Code ran the `prior-art-researcher` agent on that question on 2026-11-13, against an index of 14 public repos, the set the project uses to test comparisons. The page it returned is in [docs/example-brief.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/docs/example-brief.md), unedited. Its pick, in its words:
+
+> **Pick: B, your own loop, with the SDK's `max_retries=0` whenever an SDK sits underneath.** The deciding constraint is that your client is unknown and the general case is any failed HTTP request. A only exists where an SDK offers the setting. B covers SDK calls and raw httpx/requests/urllib calls with one policy, and adds no dependency or service. Its state stays local, which is all one process needs (inference).
+
+Every source on the page gets a receipt, for example:
+
+```text
+bytedance/deer-flow@35656d6a9fe2ac76ddcf40335ede7361504ddf5b | backend/packages/harness/deerflow/models/claude_provider.py:376-447 | class P (MIT) | pattern only
+```
+
+The agent made 52 calls to the corpus tools in 862 seconds, on Claude Opus 5.5: 99,224 output tokens and 1,802,609 input tokens, 1,539,847 of them cached context read again on later steps. The run cost $3.68 at list prices.
+
+To get a brief for your own question, ask your agent to run the `prior-art-researcher` agent on it.
 
 ## The agents
 
@@ -507,7 +478,7 @@ A search or a read sends your query to nobody, and the engine never checks for u
 
 ## Limits
 
-Queries go in English: the engine is English only, so have your agent translate a question first. The HTTP server has no authentication unless you start it with `--token-file` (see Security), and a hosted version is planned, not built. Every limit, with where it comes from in the code and what to do, is on [the limits page](https://engineeringcorpus.com/docs/limits).
+Queries go in English: the engine is English only, so have your agent translate a question first. The HTTP server has no authentication unless you start it with `--token-file` (see [Security](#security)). Every limit, with where it comes from in the code and what to do, is on [the limits page](https://engineeringcorpus.com/docs/limits).
 
 ## Your data and updates
 
@@ -538,7 +509,8 @@ I have been afraid of licenses for as long as I can remember. Nothing has ever h
 
 Agents do the studying, and every report ends with a receipt for each source: repository, commit, lines, license class. I wanted every claim to be checkable.
 
-Try it and add your own stars. Report errors and send criticism; contribute if you want to. If you insist on paying me, a hosted version is planned. Everything of ours that runs on your machine, the engine, the agents and every tool, stays MIT and free, and no feature moves to a paid tier; the hosted version would charge only for hosting and a ready-made large index. The hosted beta has a [waitlist](https://engineeringcorpus.com/#waitlist).
+Try it with your own stars, or use the [hosted library](https://engineeringcorpus.com/account) when access is open.
+The engine, agents, and tools that run on your machine are MIT licensed and free.
 
 ## Contributing
 

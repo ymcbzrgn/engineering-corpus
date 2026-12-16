@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "engineering-corpus",
   "display_name": "Engineering Corpus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Research agents that study how open-source projects solved your problem and cite every source, on this computer.",
   "long_description": "Engineering Corpus gives Claude seven read-only research agents, one prompt for each, and the tools they use over the open-source repos you choose. Each report cites its sources as owner/repo@commit path:line, names the license of every file and ends with a receipt, one line per source. The verdicts are automated and are not legal advice. It runs on this computer and only reads.\n\nIndex some repos into the folder you choose here first; the guide is at https://engineeringcorpus.com. The first start installs the engine (about 100 MB) and the first search may download the embedding model (about 570 MB) if the folder has none, so the first minutes are slow and later starts are not.\n\nRuns on macOS with Apple silicon, Windows x64, and Linux (x86_64 and aarch64).",
   "author": {

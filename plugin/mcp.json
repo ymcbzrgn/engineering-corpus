@@ -5,7 +5,7 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "engineering-corpus==0.1.0",
+        "engineering-corpus==0.2.0",
         "serve"
       ]
     }

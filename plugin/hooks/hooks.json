@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uvx engineering-corpus==0.1.0 hook write",
+            "command": "uvx engineering-corpus==0.2.0 hook write",
             "timeout": 30
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uvx engineering-corpus==0.1.0 hook prompt",
+            "command": "uvx engineering-corpus==0.2.0 hook prompt",
             "timeout": 30
           }
         ]
