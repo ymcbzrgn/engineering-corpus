@@ -9,9 +9,11 @@ from the previous release's, the section also carries a line `Re-index required:
 that finds an index in another format refuses to read it and prints the same command, so an index it cannot read is
 never served. `tests/test_public_repo.py` keeps these lines in step with the engine.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-16
 
 Index format: 1
+
+Re-index required: no
 
 ### Added
 
@@ -70,6 +72,11 @@ Index format: 1
 
 ### Changed
 
+- Searches release the corpus handle lock before looking up candidates, so other calls can use the handle while search
+  runs. File lookups read only the rows and columns they need, using less memory. ([#4](https://github.com/ymcbzrgn/engineering-corpus/pull/4))
+- Dense and full-text candidate lookups run concurrently. Search fuses the two lists before reading the chunk text for
+  the final hits. The HTTP server logs how long its first warm-up search takes. ([#5](https://github.com/ymcbzrgn/engineering-corpus/pull/5))
+
 - `corpus serve --agent-files` now defaults to `warn`: files written to steer AI agents (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`, ...) are
   served, each with a warning that says so. It was `include`, which served them as they are; `--agent-files include` keeps that and
   `exclude` still hides them. The corpus still holds them, since skill and prompt collections are part of what it is for.
@@ -83,6 +90,9 @@ Index format: 1
 - Hosted shard exports and merges skip repositories on the repo denylist.
 
 ### Fixed
+
+- `corpus_grep` searches across the stored files again. ([#4](https://github.com/ymcbzrgn/engineering-corpus/pull/4))
+- Updated the locked `cookie` and `opentelemetry-api` dependencies to 0.18.3 and 1.45.2.
 
 - `corpus demo` without Git installed now exits with a clear message that Git is required and where to get it.
 - A repo that holds a file whose name is longer than 255 bytes failed to index with `File name too long (os error 63)`. The secret

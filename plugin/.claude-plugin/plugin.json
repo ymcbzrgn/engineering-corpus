@@ -1,6 +1,6 @@
 {
   "name": "engineering-corpus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Seven read-only research agents for Claude Code that study how open-source projects solved your problem and cite every source: repo, commit, lines and license class.",
   "author": {
     "name": "Engineering Corpus",

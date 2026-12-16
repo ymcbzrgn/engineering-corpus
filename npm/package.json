@@ -1,6 +1,6 @@
 {
   "name": "engineering-corpus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Launcher for Engineering Corpus, research agents that study how open-source projects solved your problem and cite every source. Runs the MCP server from npx through uv.",
   "license": "MIT",
   "homepage": "https://engineeringcorpus.com",
