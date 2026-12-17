@@ -1,6 +1,8 @@
 # One brief, as the agent wrote it
 
-The `prior-art-researcher` agent returned this page for one question, unedited. The date, the model, the index and what the run cost come first, so you can judge what you are reading.
+The `prior-art-researcher` agent returned this page for one question, unedited, apart from the dated correction below. The date, the model, the index and what the run cost come first, so you can judge what you are reading.
+
+**Correction (17 December 2026).** The page says tradingagents caps Retry-After at 60 seconds (reddit.py:151-165). That is wrong. At the pinned commit c4544913 tradingagents honours the server's Retry-After as it is, including 0, and waits 60 seconds with 20% jitter only when the header is missing (reddit.py:137-145 and :205-226). The same page says so correctly further down. The page itself is left as the agent wrote it.
 
 ## The run
 

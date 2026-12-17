@@ -301,7 +301,7 @@ def test_the_first_screen_runs_title_marker_badges_one_picture_the_claim_and_the
     assert 150 <= len(alt) <= 250 and len(re.findall(r"[.!?](?:\s|$)", alt)) <= 2, alt
     assert claim.startswith("Research agents that cite their sources. ")
     assert "inside the coding agent you already use" in claim and "The engine is MIT and runs on your machine" in claim
-    assert example.startswith("On one question, the agent's page shows that deer-flow accepts")
+    assert example.startswith("On one question, search shows that deer-flow accepts")
 
 
 def test_the_example_brief_says_which_index_it_ran_on_and_what_price_its_cost_is_at() -> None:
