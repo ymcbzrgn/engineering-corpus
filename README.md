@@ -10,7 +10,7 @@
 
 Research agents that cite their sources. My agents kept forgetting the repos I told them to learn from and made up sources, so I built agents that study the public GitHub repos you choose, inside the coding agent you already use, and end every report with a receipt: the repository, the commit, the lines and the license of each source. The engine is MIT and runs on your machine, on the CPU.
 
-On one question, search shows that deer-flow accepts a server's Retry-After of up to 24 hours while kilocode caps it at 5 minutes, each cited with its lines.
+On one question, search shows that deer-flow accepts a server's Retry-After of up to 24 hours while kilocode's VS Code extension caps it at 5 minutes, each cited with its lines.
 
 [Docs](https://engineeringcorpus.com/docs/getting-started) ·
 [How the benchmark works](https://engineeringcorpus.com/docs/benchmark-method) ·
@@ -93,9 +93,9 @@ A model can answer that question from memory. Memory holds the general advice. W
 question shows it: how long to wait when a server sends a `Retry-After` header.
 
 - deer-flow accepts a delay of up to 24 hours and falls back to its own backoff above that ([`retry_after.py:8` and `:16-22`](https://github.com/bytedance/deer-flow/blob/fc213c8b153c421dd387b1416452b538e750c11a/backend/packages/harness/deerflow/utils/retry_after.py#L8-L22)).
-- kilocode takes the server's value and caps it at 300,000 ms, five minutes ([`retry.ts:13` and `:64`](https://github.com/kilo-org/kilocode/blob/ec682c29a46a58c19928f0340027a33e0036f6dc/packages/kilo-vscode/src/util/retry.ts#L13-L64)).
+- kilocode's VS Code extension takes the server's value and caps it at 300,000 ms, five minutes ([`retry.ts:13` and `:64`](https://github.com/kilo-org/kilocode/blob/ec682c29a46a58c19928f0340027a33e0036f6dc/packages/kilo-vscode/src/util/retry.ts#L13-L64)).
 
-Claude Code ran the `prior-art-researcher` agent on that question on 2026-11-13, against an index of 14 public repos, the set the project uses to test comparisons. The page it returned is in [docs/example-brief.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/docs/example-brief.md), unedited except for a dated correction note at the top: it said tradingagents caps Retry-After at 60 seconds, and that was wrong. Its pick, in its words:
+Claude Code ran the `prior-art-researcher` agent on that question on 2026-11-13, against an index of 14 public repos, the set the project uses to test comparisons. The page it returned is in [docs/example-brief.md](https://github.com/ymcbzrgn/engineering-corpus/blob/main/docs/example-brief.md), unedited except for a dated note at the top about which commit its tradingagents lines belong to. Its pick, in its words:
 
 > **Pick: B, your own loop, with the SDK's `max_retries=0` whenever an SDK sits underneath.** The deciding constraint is that your client is unknown and the general case is any failed HTTP request. A only exists where an SDK offers the setting. B covers SDK calls and raw httpx/requests/urllib calls with one policy, and adds no dependency or service. Its state stays local, which is all one process needs (inference).
 

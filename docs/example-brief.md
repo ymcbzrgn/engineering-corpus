@@ -1,8 +1,8 @@
 # One brief, as the agent wrote it
 
-The `prior-art-researcher` agent returned this page for one question, unedited, apart from the dated correction below. The date, the model, the index and what the run cost come first, so you can judge what you are reading.
+The `prior-art-researcher` agent returned this page for one question, unedited, apart from the dated note below. The date, the model, the index and what the run cost come first, so you can judge what you are reading.
 
-**Correction (17 December 2026).** The page says tradingagents caps Retry-After at 60 seconds (reddit.py:151-165). That is wrong. At the pinned commit c4544913 tradingagents honours the server's Retry-After as it is, including 0, and waits 60 seconds with 20% jitter only when the header is missing (reddit.py:137-145 and :205-226). The same page says so correctly further down. The page itself is left as the agent wrote it.
+**Note (17 December 2026).** The tradingagents lines on this page belong to the pinned commit c4544913. At that commit `_retry_after_seconds` caps the server's Retry-After at 60 seconds (reddit.py:151-165), so "honoured exactly" further down means exactly up to that cap, and the 60 second wait with 20% jitter is only for a header that is missing or cannot be parsed (reddit.py:137-148, :164-165 and :205-226). The current index holds a different commit (121265d), so these links are valid at the pin only. The page itself is left as the agent wrote it.
 
 ## The run
 
